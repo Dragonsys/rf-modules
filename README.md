@@ -1,0 +1,51 @@
+# RealmForge add-ons
+
+Rulesets and modules for [RealmForge](https://github.com/Dragonsys/realmforge), the PHP engine for browser empire
+games. The engine ships with the `demo` ruleset and the example module `chronicle`; the games and the extra modules
+live here, each package versioned and released on its own.
+
+## Rulesets
+
+| Ruleset | Game | Setting | Turn model |
+|---------|------|---------|------------|
+| `barren` | Ashen Baronies | Post-apocalyptic baronies | Daily turns |
+| `falcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns |
+| `solar` | Sovereign Stars | Space empires built on planets | Continuous, with action turns |
+| `arcadia` | Shires of Arcady | Medieval shires, one action per in-game day | World calendar |
+| `corner` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns |
+
+Each ruleset is being built on its own branch (`feature/<key>`) and comes to `main` with its first release. Until
+then a package holds only its identity, and a server running it shows "being forged". The design of each game is in
+RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
+
+## Layout
+
+```
+rulesets/<key>/    a ruleset package (manifest ruleset.json, config.php, lang/, views/, src/, migrations/)
+modules/<name>/    a module (manifest module.json, its class, views/, migrations/)
+```
+
+RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) and
+[MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md) describe both formats.
+
+## Installing
+
+1. Check that the package's manifest takes your engine's version (`engine` in `ruleset.json`, `api` in
+   `module.json`).
+2. Copy the package folder into the same folder of your RealmForge server: `rulesets/<key>/` or `modules/<name>/`.
+3. Add the release's tested-version entry to `config/rulesets.php` or `config/modules.php`. Each release lists it.
+4. Rulesets: install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
+   Modules: install and switch it on from the **Modules** page.
+
+## Versions and releases
+
+Every package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and is released on its own, tagged
+`<key>-v<version>` (for example `barren-v1.0.0`). Its manifest names the engine versions it works with, so a
+breaking engine change shows up as a refused add-on, not a broken game.
+
+## License
+
+Everything here is licensed under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+or any later version, like RealmForge itself: free to share and adapt, not for commercial use. See [LICENSE](LICENSE).
+The games are clean-room remakes of 1990s BBS door games: only their concepts are used, and all names, text and art
+are new.

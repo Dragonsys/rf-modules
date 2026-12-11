@@ -1,0 +1,5 @@
+# Keep LF line endings in the repository on every platform: the tested-version lists hash the files.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.webp binary

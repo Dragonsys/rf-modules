@@ -12,22 +12,27 @@ families.
 
 | Ruleset | Game | Setting | Turn model |
 |---------|------|---------|------------|
-| `barren` | Ashen Baronies | Post-apocalyptic baronies | Daily turns |
-| `falcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns |
-| `solar` | Sovereign Stars | Space empires built on planets | Continuous, with action turns |
-| `arcadia` | Shires of Arcady | Medieval shires, one action per in-game day | World calendar |
-| `corner` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns |
+| `baronies` | Ashen Baronies | Post-apocalyptic baronies | Daily turns |
+| `glassfalcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns |
+| `sovereign` | Sovereign Stars | Space empires built on planets | Continuous, with action turns |
+| `shires` | Shires of Arcady | Medieval shires, one action per in-game day | World calendar |
+| `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns |
 
-Each ruleset is being built on its own branch (`feature/<key>`) and comes to `main` with its first release. Until
-then a package holds only its identity, and a server running it shows "being forged". The design of each game is in
-RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
+Every package is named after its own game, never after the game it is based on. Each ruleset is being built on its
+own branch (`feature/<key>`) and comes to `main` with its first release. Until then a package holds only its
+identity, and a server running it shows "being forged". The design of each game is in RealmForge's
+[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Layout
 
 ```
-rulesets/<key>/    a ruleset package (manifest ruleset.json, config.php, lang/, views/, src/, migrations/)
-modules/<name>/    a module (manifest module.json, its class, views/, migrations/)
+rulesets/<key>/    a ruleset package (README.md, manifest ruleset.json, config.php, lang/, views/, src/, migrations/)
+modules/<name>/    a module (README.md, manifest module.json, its class, views/, migrations/)
 ```
+
+Every package has its own `README.md`: what it is, its state, the engine versions it needs, how to install it, what
+its files hold, and its license. The tested-version entry hashes every file, the README too, so a README change comes
+with a new version like any other change.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) and
 [MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md) describe both formats.
@@ -44,7 +49,7 @@ RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs
 ## Versions and releases
 
 Every package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and is released on its own, tagged
-`<key>-v<version>` (for example `barren-v1.0.0`). Its manifest names the engine versions it works with, so a
+`<key>-v<version>` (for example `baronies-v1.0.0`). Its manifest names the engine versions it works with, so a
 breaking engine change shows up as a refused add-on, not a broken game.
 
 ## License

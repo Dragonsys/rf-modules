@@ -9,7 +9,11 @@ declare(strict_types=1);
  *
  *   php tests/baronies.php <path to realmforge> [<rulesets folder>, default rulesets]
  */
-$engine = $argv[1] ?? exit("Usage: php tests/baronies.php <path to realmforge> [<rulesets folder>]\n");
+if (!isset($argv[1])) {
+    fwrite(STDERR, "Usage: php tests/baronies.php <path to realmforge> [<rulesets folder>]\n");
+    exit(2);
+}
+$engine = $argv[1];
 $dir = $argv[2] ?? dirname(__DIR__) . '/rulesets';
 require "$engine/src/autoload.php";
 use RealmForge\Core\Rulesets;
@@ -87,7 +91,8 @@ echo "after 21 years: ", json_encode(['gold' => $t->resources['gold'], 'rations'
 check('21 years support', $t->unrest, 'loyal');
 
 // Bad sections of the barony's own are refused
-function refused(array $c): array { try { new BaronyRuleset($c); return []; } catch (InvalidRulesetException $e) { return $e->problems; } }
+// What the class refuses in a config: its problems, or one line saying it was accepted
+function refused(array $c): array { try { return ['accepted as ' . (new BaronyRuleset($c))->name()]; } catch (InvalidRulesetException $e) { return $e->problems; } }
 $c = Rulesets::load('baronies', $dir);
 $c['region_bonuses']['ruins'] = ['modifiers' => ['troops' => 1], 'max_share' => 0.1];
 $c['region_bonuses']['coast'] = ['modifiers' => ['luck' => 1], 'max_share' => 2];

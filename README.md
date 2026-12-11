@@ -37,6 +37,9 @@ with a new version like any other change.
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) and
 [MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md) describe both formats.
 
+[docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md) records the changes the add-ons need in the engine, and which package
+waits on each.
+
 ## Installing
 
 1. Check that the package's manifest takes your engine's version (`engine` in `ruleset.json`, `api` in
@@ -51,6 +54,17 @@ RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs
 Every package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and is released on its own, tagged
 `<key>-v<version>` (for example `baronies-v1.0.0`). Its manifest names the engine versions it works with, so a
 breaking engine change shows up as a refused add-on, not a broken game.
+
+## Checks
+
+GitHub Actions ([check.yml](.github/workflows/check.yml)) checks every push to `main` and `dev` and every pull
+request:
+
+- PHP syntax on every supported PHP version, and JSON syntax;
+- each package's checks, `tests/<key>.php`, against RealmForge's `dev` branch. Run one yourself with
+  `php tests/<key>.php <path to realmforge>`;
+- a [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Dragonsys_rf-modules) scan, whose quality gate a pull
+  request must pass.
 
 ## License
 

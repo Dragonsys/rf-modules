@@ -1,8 +1,12 @@
 # RealmForge add-ons
 
-Rulesets and modules for [RealmForge](https://github.com/Dragonsys/realmforge), the PHP engine for browser empire
-games. The engine ships with the `demo` ruleset and the example module `chronicle`; the games and the extra modules
-live here, each package versioned and released on its own.
+Rulesets and modules for [RealmForge](https://github.com/Dragonsys/realmforge), a PHP engine for browser games in the
+style of the 1990s BBS door games. It runs families of games: empire games now, with character RPGs (Saga) and space
+trading (Traders) planned. The engine ships with the `demo` ruleset and the example module `chronicle`; the games and
+the extra modules live here, each package versioned and released on its own.
+
+The rulesets below are all empire games. Saga and Traders rulesets will join them when the engine supports those
+families.
 
 ## Rulesets
 

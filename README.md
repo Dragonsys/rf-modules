@@ -55,6 +55,17 @@ Every package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 `<key>-v<version>` (for example `baronies-v1.0.0`). Its manifest names the engine versions it works with, so a
 breaking engine change shows up as a refused add-on, not a broken game.
 
+## Checks
+
+GitHub Actions ([check.yml](.github/workflows/check.yml)) checks every push to `main` and `dev` and every pull
+request:
+
+- PHP syntax on every supported PHP version, and JSON syntax;
+- each package's checks, `tests/<key>.php`, against RealmForge's `dev` branch. Run one yourself with
+  `php tests/<key>.php <path to realmforge>`;
+- a [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Dragonsys_rf-modules) scan, whose quality gate a pull
+  request must pass.
+
 ## License
 
 Everything here is licensed under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)

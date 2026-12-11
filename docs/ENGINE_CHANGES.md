@@ -13,7 +13,6 @@ Last checked against RealmForge's `feature/ruleset-addons` branch (Dragonsys/rea
 | 2 | [The new ruleset keys in the engine's docs and code](#2-the-new-ruleset-keys) | all rulesets | Nothing; the docs are wrong until then |
 | 3 | [A README in every engine package](#3-a-readme-in-every-engine-package) | `demo`, `chronicle` | Nothing |
 | 4 | [Document a ruleset's own config sections](#4-a-rulesets-own-config-sections) | `baronies` | Nothing; it works today, undocumented |
-| 5 | [PHP 8.4 on the test site](#5-php-84-on-the-test-site) | every package | Reviewing any ruleset on the test site |
 
 ## 1. A battle hook for rulesets
 
@@ -84,9 +83,3 @@ sections it doesn't know. Nothing says so, so a later, stricter schema could ref
 **What to change.** In `docs/RULESETS.md` ("Own rules"), say that a ruleset with a class may add config sections of
 its own, that its class checks them (throwing `InvalidRulesetException` with a path for each problem), and that the
 engine leaves unknown top-level sections alone. A test in `RulesetSchemaTest` should keep that true.
-
-## 5. PHP 8.4 on the test site
-
-Not an engine change, but it blocks reviewing every package. The test site, http://192.168.1.10/rf/, answers 503
-with "RealmForge requires PHP 8.4 or newer; this is PHP 8.3.37". The NAS's web server needs PHP 8.4 for that site
-before a ruleset can be played there.

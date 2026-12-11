@@ -6,5 +6,6 @@
     "family": "empire",
     "engine": "^0.1",
     "author": "Dragonsys",
-    "license": "CC BY-NC-SA 4.0"
+    "license": "CC BY-NC-SA 4.0",
+    "class": "BaronyRuleset"
 }

@@ -8,83 +8,100 @@
 | Version | 0.1.0-dev |
 | Family | empire |
 | Engine | RealmForge `^0.1` |
-| Turn model | Daily turns (40 a day, banked to 100) |
+| Turn model | Daily turns (8 a day, each one a year) |
 | License | CC BY-NC-SA 4.0 or later |
 
 ## The game
 
-Long after the fall, barons scratch new holdings out of the ash. Buy land from a shared market and turn it into
-farmland, mines, settlements, barracks, labs and fortified zones. Raise infantry, armour, aircraft and missiles, each
-strong against one kind and weak against another, and send them to seize a rival's land or raid their stores. Spies
-work in the dark. Let rations or pay run short, and your people's support, and your army's morale with it, falls. A
-round lasts four to eight weeks.
+Long after the fall, barons scratch new holdings out of the ash. Buy regions from a shared market and choose what
+each becomes: salt coasts, ore ridges, sun flats, farmland, river valleys, foundries, cities or labs. Foundries arm
+the barony; labs raise its tech level. Send infantry, jets and tanks to seize a rival's regions, spend gold on spies
+to weaken them, and sign treaties to keep the peace or share the roads. Let rations or upkeep run short, and your
+people's support, and your army's morale with it, falls. A round lasts four to eight weeks.
 
-### A day in the barony
+### A year in the barony
 
-Each turn is one day. The barony's regions produce, the settlements pay their tithes, upkeep is paid, people and
-troops eat, the population grows toward the shelter the regions give, and 1% of the rations spoil. Then you spend
-the turn: a plain day, or one of these.
+Each turn is one year, and a baron has 8 a day; a turn not taken that day is lost. The regions produce, the people pay
+their tithes, every region and troop is paid for, people and troops eat, the people grow toward the shelter the
+regions give, and 5% of the rations spoil. Then you spend the turn: a plain year, or one that turns every foundry to
+one kind of troop, which makes three times as many of it.
 
-| Action | Effect that day |
-|--------|-----------------|
-| Work the fields | +50% rations |
-| Levy the settlements | +50% tithes |
-| Drill recruits | three times the infantry from the barracks |
-| Reclaim the ash | 2 acres of new farmland |
-
-A new baron starts with 100 acres, 1,200 people, 5,000 gold, 2,000 rations, 100 infantry and 10 spies, 40 turns, and
-protection for the first 20 turns.
+A new baron starts with 15 regions (2 farmland, 5 sun flats, 5 ore ridges and 3 salt coasts), 100,000,000 people (the
+game counts them in tens of thousands), 1,000 rations, 2,000 gold, 100 infantry and a 15% tithe, with protection for
+the first 20 years. Regions are the economy and each one pays for itself within a year, so the land you can get is
+what holds you back.
 
 ### Regions
 
-| Region | Gives, per acre |
-|--------|-----------------|
-| Farmland | 8 rations a day; shelter for 5 |
-| Mines | 10 gold a day; shelter for 5 |
-| Settlements | shelter for 40, who pay tithes |
-| Barracks | an infantry every 10 days; shelter for 5 |
-| Labs | +1% to every region's output for each 1% of the land they cover, up to +20%; 2 gold upkeep |
-| Fortified zones | +2% defence for each 1% of the land they cover, up to +50%; 1 gold upkeep |
+Every region costs 913 gold a year to hold and shelters 10,000,000 people.
 
-Land is bought from the wasteland market, shared by every baron: an acre costs 250 gold plus 2 for each acre you
-already hold, 20 acres a turn at most. The market refills through the day, and a protected newcomer can always buy 30
-acres.
+| Region | Gives, each a year |
+|--------|--------------------|
+| Salt coast | 4,330 gold from visitors, falling to 70%, 40% and 10% as support slips |
+| Ore ridge | 3,750 gold; and the foundries make 1% more troops for each 1% of the land in ridges, up to +25% |
+| Sun flats | 4,390 gold |
+| Farmland | 301 rations |
+| River valley | 2,500 gold and 150 rations |
+| Foundry | about 5 infantry, 3 jets, 3 turrets and 1 tank, and 250 gold |
+| City | shelter for three times the people |
+| Lab | a tech point |
+
+Each tech point raises output, tithes, attack and defence by 0.05% and cuts upkeep by 0.025%, up to 1,000 points
+(+50% and -25%).
+
+Regions come from the wasteland market, shared by every baron. It opens empty and gains 1,000 regions a day. A region
+costs 917 gold plus 33 for each one you already hold, up to 500 a turn, and a protected newcomer can always buy 300.
+
+The tithe is yours to set, up to 50%. Above 15%, each point slows the people's growth by 4% of its rate; from 40%
+no one comes at all.
 
 ### War
 
-| Troop | Cost | Attack | Defence | Strong against |
-|-------|------|--------|---------|----------------|
-| Infantry | 60 | 2 | 3 | missiles |
-| Armour | 300 | 8 | 6 | infantry |
-| Aircraft | 500 | 12 | 5 | armour |
-| Missiles | 250 | 10 | 1 | aircraft |
+| Troop | Cost | Attack | Defence | Upkeep | Notes |
+|-------|------|--------|---------|--------|-------|
+| Infantry | 280 | 1 | 1 | 0.4 | cheap, eat the most |
+| Jets | 343 | 2 | 0 | 1 | attack only |
+| Turrets | 376 | 0 | 2 | 0.5 | defend only |
+| Tanks | 2,231 | 4 | 4 | 0.8 | both, cheap to keep |
+| Spies | 706 | – | – | 0.5 | for covert work |
 
-A troop fights at one and a half times its strength against the kind it is strong against. An **assault** sends any
-troops and takes 8% of the target's land; a **raid** sends infantry and armour and carries off 10% of the target's
-stores. A battle has three rounds. You may attack 10 times a day; a barony takes at most 3 hits a day, each repeat on
-the same target takes half as much, and you may only strike barons with at least 30% of your score.
+Troops sell back for a third of their price. Attacking costs no turns. An **assault** takes a fifth of the target's
+regions; a **lightning strike** fights at 110% for half that; a **siege** fights at 85% for a quarter. A battle has
+three rounds and each side loses about 15%. You may attack 10 times a day after declaring war; a barony takes at most
+3 hits a day, each repeat on the same target takes half as much, and you may only strike barons with at least 30% of
+your score.
 
-Spies **scout** a rival, **sow dread** (their troops fight at 85% attack and 90% defence for eight hours), **poison
-the rations** (15% of their stores) or **rob the vaults** (5% of their gold). A mission works when your spies per acre
-outmatch theirs; a failed one loses a tenth of the spies sent and may tell the target who sent them.
+Covert work costs gold, not turns: **scout** a rival (5,000), **stir unrest** (25,000: their tithes fall 15% and
+their growth halves for a day), **buy deserters** (80,000: 5% of their infantry walk off), **sow dread** (80,000: their
+troops fight at 85% for a day) or **sabotage the stores** (100,000: 5% of their gold and rations). A mission works
+when your spies per acre outmatch theirs; a failed one loses a tenth of the spies sent and may tell the target who
+sent them.
 
 ### Rule and diplomacy
 
-Popular support runs from loyal to uneasy, restive and rebellious. A day of hunger or unpaid upkeep pushes it down a
-step each; a good day lifts it one. Your troops fight at 100%, 90%, 75% or 50% of their strength down that ladder.
+Popular support runs from loyal to uneasy, rioting and civil war. A year of hunger or unpaid upkeep pushes it down a
+step each; a good year lifts it one. Your troops fight at 100%, 90%, 75% or 50% of their strength down that ladder.
 
-A **truce** forbids attacks and spying between two barons for at least two days; a **trade route** does the same,
-adds 5% to both barons' tithes and lets aid travel. Up to 5 barons form an alliance. Rations trade on a shared
-market, and barons trade with each other through listings and deals.
+Treaties keep the peace between two barons: a **toll pact** (+2% tithes), **guarded trade** (+2% tithes, and each
+sends a tenth of its army to the other's defence), **open roads** (+6% tithes and aid may travel), a **watch pact**
+(each is harder to spy on), a **works pact** (+10% tech) and a **shield pact** (aid, and a fifth of each army defends
+the other; 3 at most). Up to 5 barons form an alliance. Rations trade on a shared market at 20 gold (it buys back at
+7), and barons trade with each other through listings and deals.
 
-The baron with the highest score (land counts most, then people and troops) leads the round; the Hall of Fame also
-honours the widest barony, the mightiest army and the most people.
+The baron with the highest net worth (regions count most, then people and troops) leads the round; the Hall of Fame
+also honours the widest barony, the mightiest army and the most people.
 
 ### Still to come
 
-Guerrilla strikes, whose damage grows with the target's army so a small barony can hurt a large one, and nuclear
-strikes, which wreck land and people and bring sanctions on the attacker, wait for an engine hook that lets a ruleset
-change how a battle is resolved.
+These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's
+[docs/ENGINE_CHANGES.md](../../docs/ENGINE_CHANGES.md)):
+
+- foundries whose mix each baron sets, instead of a fixed split and a yearly focus;
+- battles that end when a side's losses pass a threshold, as the three attack styles want;
+- missiles (nuclear, chemical and biological), waste land and its clean-up, and guerrilla strikes;
+- bombers and carriers, raider gangs to fight, and paid support and morale;
+- river valleys that change between gold and food, and sun flats that swing with the weather;
+- a bank with interest and investments, and a planetary tax that is shared back out.
 
 ## Based on Barren Realms Elite
 
@@ -93,14 +110,14 @@ successor to his brother Amit Patel's Solar Realms Elite, and owned and sold sin
 it, Ashen Baronies is a game of barons rebuilding after a nuclear war, with daily turns, regions as the economy, and
 war, espionage and diplomacy between players.
 
-It is a clean-room remake: only the original's concepts are used. Every name, line of text and number here is new,
-and nothing is copied from the original game or its files. Barren Realms Elite is a trademark of its owner; this
+It is a clean-room remake. Its rules and their proportions follow the original as I recorded them by playing it;
+every name and line of text is new, and nothing is copied from the original game or its files. Barren Realms Elite is a trademark of its owner; this
 project is not affiliated with or endorsed by John Dailey Software.
 
 ## State
 
-In the build for its first release, `baronies-v0.1.0`, on the `feature/baronies` branch. The whole game is in
-`config.php` and loads on RealmForge 0.1; it has not yet had a test round, so the numbers may change. The design is in
+In the build for its first release, `baronies-v0.1.0`, on the `feature/baronies` branch. The game is in `config.php`
+and its class, and loads on RealmForge 0.1; it has not yet had a test round, so the numbers may change. The design is in
 RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
@@ -121,7 +138,7 @@ format and every config section.
 |------|---------------|
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number |
-| `src/BaronyRuleset.php` | The one rule of its own: labs and fortified zones give bonuses that grow with their share of the land (`region_bonuses` in the config) |
+| `src/BaronyRuleset.php` | The rules of its own: ore ridges speeding the foundries (`region_bonuses`), the tech level (`tech`), coasts that fade with support (`support_output`) and the tax drag on growth (`tax_drag`) |
 | `lang/en.php` | The barony's wording |
 | `README.md` | This page |
 

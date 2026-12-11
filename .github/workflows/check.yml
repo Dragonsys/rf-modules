@@ -3,6 +3,7 @@
 #
 # The packages run on RealmForge (https://github.com/Dragonsys/realmforge), so the checks run against its dev branch,
 # where the engine work the packages need lands first. PHP versions are the ones RealmForge supports.
+# Actions from outside GitHub are pinned to a full commit SHA, with the release in a comment.
 name: Check
 
 on:
@@ -28,7 +29,7 @@ jobs:
         php: ['8.4', '8.5', '8.6']
     steps:
       - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962   # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           coverage: none
@@ -51,7 +52,7 @@ jobs:
           repository: Dragonsys/realmforge
           ref: dev
           path: realmforge
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962   # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring
@@ -84,7 +85,7 @@ jobs:
           fetch-depth: 0   # full history for blame and new-code detection
       - name: Scan
         if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16   # v8.5.1
       - name: No token yet
         if: env.SONAR_TOKEN == ''
         run: echo '::notice::SONAR_TOKEN is not set, so the SonarQube Cloud scan was skipped'

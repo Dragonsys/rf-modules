@@ -38,7 +38,8 @@ RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs
 [MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md) describe both formats.
 
 [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md) records the changes the add-ons need in the engine, and which package
-waits on each.
+waits on each. [docs/RULESET_IDEAS.md](docs/RULESET_IDEAS.md) lists games that could become rulesets or game modes
+later.
 
 ## Installing
 

@@ -1,34 +1,146 @@
 # Shires of Arcady
 
-*Steward a medieval shire one day at a time, season after season.*
+*Steward a medieval shire one day at a time, month after month.*
 
 | | |
 |---|---|
 | Key | `shires` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.1` |
-| Turn model | World calendar (one action per in-game day) |
+| Engine | RealmForge `^0.2` |
+| Turn model | Daily turns (a month of 20 days each real day) |
 | License | CC BY-NC-SA 4.0 or later |
 
 ## The game
 
-Every shire shares one calendar: a new day dawns every two real hours, and each day you take exactly one action.
-Farm, mine, build, train, rally your people, trade, spy, send an envoy or march to war. Plan up to five days ahead;
-a shire with nothing planned farms when food is short and mines otherwise. Morale rises day by day and multiplies
-your army's strength. A season lasts twelve in-game months, about thirty real days, and the largest shire and the
-strongest alliance enter the Hall of Fame.
+Steward a shire in the green country of Arcady. Every acre holds one building: cottages for your folk, grain fields,
+silver mines, market stalls or stone keeps. Spend your days scouting the wilds for land, working the fields or the
+mines, rousing your folk or studying, and raise militia, lancers, bowmen and trebuchets to take land from your
+neighbours or wreck what they've built. Informers work in the shadows, and pacts keep friends close.
+
+### A day in the shire
+
+Each real day is a month of 20 days for every shire, and each day you do one thing. Days left unplayed are lost.
+
+| A day's work | What it does |
+|--------------|--------------|
+| Scout the wilds | 10 new acres, free to build on |
+| Work the fields | each grain field yields 25 bushels |
+| Work the mines | each silver mine yields 50 silver |
+| Rouse the folk | 5% more morale than the day brings anyway |
+| Study (husbandry, mining, building, commerce, the armoury) | a point of that learning |
+| An attack | two days |
+| A spy mission | one day |
+
+Fields and mines yield only on their own day. Every day, whatever you do, the reeve gathers taxes, the shire eats a
+twentieth of a bushel a head, the folk grow toward the room in their cottages, and morale comes back 1%.
+
+A new shire starts with 100 acres (35 of cottages, 15 of fields, 5 of mines, 5 of markets and 40 free), 100 folk taxed
+at 15%, 1,000 silver, 50 bushels of grain, 20 militia and full morale, with protection for its first 60 days.
+
+### Land and buildings
+
+| Building | Price an acre | What it does |
+|----------|---------------|--------------|
+| Cottages | 150 | room for 5 folk |
+| Grain fields | 500 | 25 bushels on a harvest day |
+| Silver mines | 1,000 | 50 silver on a digging day |
+| Market stalls | 1,000 | raise the income each person can reach |
+| Stone keeps | 4,000 | strengthen the shire's defence against an assault |
+
+A building needs a free acre; scouting is the only way to get more besides war.
+
+### Folk and silver
+
+Taxes are folk × income per head × the tax rate. Income per head starts at 5 silver and moves 3% of the way each day
+toward a ceiling of 4.5 silver plus 30 for each market per person (6 at the start). Folk grow 3% a day at a 15% tax,
+4% slower for each point above it (not at all at 40%) and quicker below it. A day of famine loses folk and leaves the
+shire hungry, and hungry troops fight at four fifths, until a day it eats again.
+
+### Learning
+
+Each day of study is a point in one of five kinds of learning, each point worth 1%, up to 50%: husbandry lifts the
+harvest, mining the mines' yield, building the room in cottages, commerce the income ceiling, and the armoury cuts the
+price of troops.
+
+### War
+
+| Troop | Price | Attack | Defence |
+|-------|-------|--------|---------|
+| Militia | 30 | 2 | 2 |
+| Lancers | 60 | 6 | 3 |
+| Bowmen | 60 | 3 | 6 |
+| Trebuchets | 100 | 12 | 4 |
+| Informers | 25 | 0 | 0 |
+
+Troops eat nothing and cost nothing to keep. You must declare war on a shire before you attack it. Morale multiplies
+both sides' strength, and keeps raise defence by five times their share of your acres, up to half again, but only
+against an assault.
+
+| Attack | Who fights whom | On a win |
+|--------|-----------------|----------|
+| Open assault | everyone against everyone | a tenth of the land, and a tenth of each building on it is wrecked |
+| Raid the markets and mines | lancers against militia and lancers, 40% harder | a tenth of the markets and mines wrecked |
+| Harry the countryside | bowmen against lancers and bowmen, 40% harder | a tenth of the markets and cottages wrecked |
+| Fire the cottages | militia against militia, 40% harder | a tenth of the cottages burned |
+| Bombard the keeps | trebuchets against bowmen and trebuchets, 40% harder | a tenth of the keeps knocked down |
+
+### Informers
+
+Informers succeed by how many you have for each acre against the target's. They report on a shire, coax its militia
+away, spread dismay (weaker troops for a day), talk folk into leaving (slower growth and less tax for a day), fire its
+granaries, torch its cottages and hunt its informers. Each mission takes a day.
+
+### Pacts
+
+A truce (any number), a fair-day pact (up to 2, 5% more taxes), a shield pact (up to 2, a fifth of the ally's army
+helps defend you) and a pact to stand aside (up to 3). None of them may attack each other while it binds, a day at
+least. Shires trade goods in deals with no fee.
+
+### Still to come
+
+These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's
+[docs/ENGINE_CHANGES.md](../../docs/ENGINE_CHANGES.md)):
+
+- building, training, each trade deal, each pact offered and declaring war taking a day, while training informers
+  stays free (item 13);
+- days left unplayed spent on the fields when the grain won't last a day and in the mines otherwise; the rule is in the
+  class, waiting for the engine to call it in daily turns (item 11);
+- morale, the income per head and learning shown on the status page (item 8);
+- keeps strengthening bowmen and trebuchets most (item 14);
+- inciting revolts with your own drafted folk, and missions whose effect grows with your informers (item 16);
+- the pact that shares a fifth of a partner's learning, fair-day pacts worth more with a bigger partner, and standing
+  aside overriding a shield pact (item 17);
+- protection that also stops a new shire trading (item 18);
+- tearing buildings down to free the acre (item 20);
+- worth, land and worth per acre ranked beside the score (item 24);
+- abdicating to start over, and idle shires cleared after 7 days (item 26);
+- joint attacks and nations with an elected leader (item 30).
+
+## Based on The Arcadian Legends
+
+Shires of Arcady is based on **The Arcadian Legends**, the BBS door game published by John Dailey Software in the
+mid-1990s. Like it, Shires of Arcady is a game of medieval counties where a real day is a month and every order costs
+days: acres that each take one building, fields and mines that work only on the days you send your people to them,
+income per head climbing toward what your markets allow, four kinds of troops, a land-taking attack and four special
+attacks that strike harder at one target, spies, five fields of research and pacts with limits.
+
+It is a clean-room remake. Its rules and their numbers follow the original as I recorded them by playing it and
+reading its help text; every name and line of text is new, and nothing is copied from the original game or its files.
+The Arcadian Legends belongs to its author; this project is not affiliated with or endorsed by John Dailey Software.
 
 ## State
 
-Being forged. The package holds only its identity (`ruleset.json`) and its turn model (`config.php`), so a server
-running it shows "being forged" and no game pages. It is built on the `feature/shires` branch and comes to `main` with
-its first release, tagged `shires-v<version>`. The design is in RealmForge's
-[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md); the numbers come with the build.
+In the build for its first release, `shires-v0.1.0`, on the `feature/shires` branch. The game is in `config.php` and
+its class, and loads on RealmForge 0.2; it has not yet had a test round, so the numbers may change. The start, the day
+model, prices, troops, the harvest, the mines, food, taxes, and the first three days' growth and income per head follow
+the original (the engine rounds food up where the original rounds down, so a shire eats a bushel more on some days);
+cottage room, the tax's drag on growth, combat shares, missions, learning and keeps are my balance. The design is in
+RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
-1. Check that your RealmForge version is one the manifest's `engine` takes (`^0.1`: 0.1.x).
+1. Check that your RealmForge version is one the manifest's `engine` takes (`^0.2`: 0.2.x).
 2. Copy this folder to `rulesets/shires/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested
@@ -42,8 +154,10 @@ format and every config section.
 
 | File | What it holds |
 |------|---------------|
-| `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license |
-| `config.php` | Every game number; for now only the turn model |
+| `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
+| `config.php` | Every game number, the shire's own rules included (`workdays`, `income`, `people`, `morale`, `research`, `forts`, `damage`, `idle`) |
+| `src/ShiresRuleset.php` | The rules of its own: work days, income per head, the tax's drag on growth, morale, learning, building on free acres, keeps, the attacks' damage and the unplayed day |
+| `lang/en.php` | The shire's wording |
 | `README.md` | This page |
 
 ## License

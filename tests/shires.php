@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Checks for the Shires of Arcady ruleset (rulesets/shires) against a RealmForge checkout: the package loads, the first
+ * days worked out by hand (matching the original's first three days), work days, income per head, tax and growth,
+ * morale, learning, building on free acres, keeps, the attacks' damage, a day left unplayed, and that bad sections of
+ * the shire's own are refused.
+ *
+ *   php tests/shires.php <path to realmforge> [<rulesets folder>, default rulesets]
+ */
+$usage = 'tests/shires.php';
+require __DIR__ . '/lib/check.php';
+use RealmForge\Core\Rulesets;
+use RealmForge\Engine\EmpireFamily;
+use RealmForge\Engine\TickContext;
+use RealmForge\Rulesets\InvalidRulesetException;
+use RealmForge\Rulesets\Shires\ShiresRuleset;
+
+$r = EmpireFamily::ruleset('shires', $dir);
+$s = $r->newEmpire([]);
+check('start', [$s->totalLand(), $s->population, $s->resources['silver'], $s->resources['grain'], $s->unrest, $s->taxRate],
+    [100, 100, 1000, 50, 'fed', 15]);
+check('start buildings and troops', [$s->buildings, $s->units, $r->freeAcres($s)],
+    [['cottage' => 35, 'field' => 15, 'mine' => 5, 'market' => 5], ['militia' => 20], 40]);
+check('start morale, income, room', [$r->morale($s), $r->incomePerHead($s), $r->capacity($s)], [100, 5.0, 175]);
+
+// The original's first three days, by hand: two days scouting, one harvesting.
+//  day 1: +10 acres; income per head 5 + 3% of (6.00 - 5) = 5.03; tax 100 x 5.03 x 15% = 75; 5 bushels eaten; +3 folk
+//  day 2: +10 acres; ceiling 4.5 + 30 x 5/103 = 5.9563, income 5.0578; tax 103 x 5.0578 x 15% = 78;
+//         103 x 0.05 = 5.15, rounded up to 6 eaten; +3 folk
+//  day 3: 15 fields x 25 = 375 bushels; ceiling 5.9151, income 5.0835; tax 106 x 5.0835 x 15% = 81; 6 eaten; +3 folk
+// The original showed 120 acres, 1,235 silver, 410 bushels, about 109 folk and 5.08 a head (it rounds food down).
+$t = $r->tick($s, new TickContext('explore'))->state;
+check('day 1', [$t->totalLand(), $t->resources['silver'], $t->resources['grain'], $t->population, $r->incomePerHead($t)],
+    [110, 1075, 45, 103, 5.03]);
+$t = $r->tick($t, new TickContext('explore'))->state;
+check('day 2', [$t->totalLand(), $t->resources['silver'], $t->resources['grain'], $t->population, $r->incomePerHead($t)],
+    [120, 1153, 39, 106, 5.0578]);
+$report = $r->tick($t, new TickContext('harvest'));
+$t = $report->state;
+check('day 3 harvest', $report->params('produced'), ['target' => 'grain', 'amount' => 375]);
+check('day 3', [$t->resources['silver'], $t->resources['grain'], $t->population, $r->incomePerHead($t)],
+    [1234, 408, 109, 5.0835]);
+check('economy after 3 days', (int)round($t->population * $r->incomePerHead($t)), 554);   // the original's 554
+// Digging: 5 mines x 50 = 250 silver, on top of the day's taxes
+$dug = $r->tick($t, new TickContext('dig'))->state;
+check('digging', $dug->resources['silver'] - $t->resources['silver'] > 250, true);
+
+// Work days: fields and mines yield only on their own day
+check('fields idle unless harvesting', [$r->modifier($s, 'production.grain', 'dig'), $r->modifier($s, 'production.grain'),
+    $r->modifier($s, 'production.grain', 'harvest')], [0.0, 0.0, 1.0]);
+check('mines idle unless digging', [$r->modifier($s, 'production.silver', 'harvest'), $r->modifier($s, 'production.silver', 'dig')],
+    [0.0, 1.0]);
+// Tax and growth: 4% slower growth for each point above 15%, none at 40%; quicker below
+check('growth by tax', [$r->modifier($s->with(['taxRate' => 25]), 'growth'), $r->modifier($s->with(['taxRate' => 40]), 'growth'),
+    $r->modifier($s->with(['taxRate' => 0]), 'growth')], [0.6, 0.0, 1.6]);
+// Income per head: 20 markets for 100 folk lift the ceiling to 10.5
+check('income ceiling', $r->incomeCeiling($s->with(['buildings' => ['market' => 20] + $s->buildings])), 10.5);
+
+// Morale: 1% back a day, 6% on a rally day, never past 100; it scales attack and defence
+$low = $s->with(['extra' => ['morale' => 80] + $s->extra]);
+check('morale comes back', [$r->morale($r->tick($low, new TickContext('dig'))->state),
+    $r->morale($r->tick($low, new TickContext('rally'))->state), $r->morale($r->tick($s, new TickContext('rally'))->state)],
+    [81, 86, 100]);
+check('morale in battle', [$r->modifier($low, 'attack'), $r->modifier($low, 'defence')], [0.8, 0.8]);
+
+// Learning: a day of study is a point, worth 1%, up to 50%
+$report = $r->tick($s, new TickContext('study_fields'));
+check('studied', $report->params('studied'), ['area' => 'fields', 'percent' => 1.0]);
+check('husbandry lifts the harvest', $r->modifier($report->state, 'production.grain', 'harvest'), 1.01);
+$armed = $s->with(['extra' => ['learning' => ['arms' => 80, 'housing' => 10] + $s->extra['learning']] + $s->extra]);
+check('armoury and building', [$r->modifier($armed, 'unit_cost'), $r->capacity($armed)], [0.5, 193]);
+
+// Buildings need a free acre
+check('room to build', $r->cannotBuild($s, 'keep'), null);
+check('no room', $r->cannotBuild($s->with(['buildings' => ['cottage' => 75] + $s->buildings]), 'keep'), 'room');
+
+// Keeps: defence rises 5 x their share of the acres, up to half again; they don't help against the special attacks
+$walled = $s->with(['buildings' => ['keep' => 10] + $s->buildings]);
+check('keeps', [$r->fortFactor($walled), $r->fortFactor($s->with(['buildings' => ['keep' => 30] + $s->buildings])),
+    $r->modifier($walled, 'defence')], [1.5, 1.5, 1.5]);
+check('keeps against assault and raid', [$r->attackPower('assault', 100.0, $s, $walled), $r->attackPower('raid', 100.0, $s, $walled)],
+    [100.0, 150.0]);
+
+// A won assault takes a tenth of the land and wrecks a tenth of each building on it; a raid wrecks markets and mines
+$out = $r->battleOutcome('assault', ['won' => true], 0.1, $s, $s);
+check('assault', [$out['attacker']->totalLand(), $out['defender']->totalLand(), $out['destroyed'], $r->freeAcres($out['attacker'])],
+    [110, 90, ['cottage' => 3, 'field' => 1], 50]);
+$rich = $s->with(['buildings' => ['market' => 20, 'mine' => 30] + $s->buildings]);
+$out = $r->battleOutcome('raid', ['won' => true], 0.1, $s, $rich);
+check('raid', [$out['destroyed'], $out['defender']->totalLand()], [['market' => 2, 'mine' => 3], 100]);
+check('lost raid', $r->battleOutcome('raid', ['won' => false], 0.1, $s, $rich)['destroyed'], []);
+$out = $r->battleOutcome('bombard', ['won' => true], 0.1, $s, $walled);
+check('bombard', $out['destroyed'], ['keep' => 1]);
+
+// Hunger: a famine day leaves the shire hungry, a fed day settles it
+$hungry = $r->tick($s->with(['resources' => ['grain' => 0] + $s->resources]), new TickContext('dig'))->state;
+check('famine', $hungry->unrest, 'hungry');
+check('fed again', $r->tick($hungry->with(['resources' => ['grain' => 100] + $hungry->resources]), new TickContext())->state->unrest,
+    'fed');
+
+// A day left unplayed harvests when the grain won't last a day, and digs otherwise
+check('idle day', [$r->autoAction($s), $r->autoAction($s->with(['resources' => ['grain' => 4] + $s->resources]))], ['dig', 'harvest']);
+
+// Bad sections of the shire's own are refused
+function refused(array $c): array { try { return ['accepted as ' . (new ShiresRuleset($c))->name()]; } catch (InvalidRulesetException $e) { return $e->problems; } }
+$c = Rulesets::load('shires', $dir);
+unset($c['morale']);
+check('missing section refused', refused($c), ['morale: is missing']);
+$c = Rulesets::load('shires', $dir);
+$c['workdays']['production.grain'] = 'plough';
+$c['damage']['siege'] = ['tower'];
+check('bad names refused', refused($c), ["the action 'plough' is not in actions", "the building 'tower' is not in buildings",
+    "the attack type 'siege' is not in attack_types"]);
+
+// The wording uses only the placeholders the engine fills
+check('placeholders filled', unfilledPlaceholders($engine, "$dir/shires/lang/en.php"), []);
+
+[$ok, $why] = Rulesets::offered(false, [], $dir);
+check('offered with verify off', in_array('shires', array_keys($ok), true), true);
+finish();

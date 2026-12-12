@@ -14,12 +14,12 @@ families.
 |---------|------|---------|------------|
 | `baronies` | Ashen Baronies | Post-apocalyptic baronies | Daily turns |
 | `glassfalcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns |
-| `sovereign` | Sovereign Stars | Space empires built on planets | Continuous, with action turns |
-| `shires` | Shires of Arcady | Medieval shires, one action per in-game day | World calendar |
+| `sovereign` | Sovereign Stars | Space empires built on planets | Daily turns |
+| `shires` | Shires of Arcady | Medieval shires, where every order costs days of the month | Daily turns |
 | `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns |
 
 Every package is named after its own game, never after the game it is based on. Each ruleset is being built on its
-own branch (`feature/<key>`) and comes to `main` with its first release. Until then a package holds only its
+own branch (`feature/<key>`) and comes to `main` with its first release. A package not built yet holds only its
 identity, and a server running it shows "being forged". The design of each game is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 

@@ -1,0 +1,197 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Ruleset "shires": Shires of Arcady. Its identity (key, name, tagline, family, version) is in ruleset.json; this file
+ * holds every game number, one section each (RealmForge's docs/RULESETS.md and src/Rulesets/RulesetSchema.php). Its
+ * wording is in lang/en.php; its rules of its own (work days, income per head, morale, research, forts, the special
+ * attacks' damage, building on free acres) are in src/ShiresRuleset.php.
+ *
+ * A turn is one day of the shire's month, and a real day is a month of 20 days. The rules and their numbers follow
+ * the 1990s door game this remakes, as recorded by playing it and reading its help; every name and line of text is
+ * new. Where the original shows no number, the figure is my own balance, marked "balance".
+ */
+
+// Troops: the price on the training screen, attack and defence as the original rates them; no upkeep and no food
+$troop = static fn(int $price, int $attack, int $defence): array =>
+    ['cost' => ['silver' => $price], 'attack' => $attack, 'defence' => $defence];
+
+// Every spy mission takes a day and costs nothing more
+$mission = static fn(float $difficulty, array $effect): array =>
+    ['family' => 'covert', 'agent' => 'informer', 'difficulty' => $difficulty, 'target' => 'enemy', 'turns' => 1] + $effect;
+
+return [
+    'turn_model' => 'DailyTurns',
+    // 20 days a month, a month a real day; days left unplayed are lost. 60 days (three months) of protection.
+    'pace' => [
+        'turns_per_day' => 20,
+        'max_turns' => 20,
+        'start_turns' => 20,
+        'protection_turns' => 60,
+    ],
+
+    // Silver pays for everything; grain feeds the people
+    'resources' => [
+        'silver' => ['start' => 1000, 'role' => 'money'],
+        'grain' => ['start' => 50, 'role' => 'food'],
+    ],
+
+    // 100 people, each eating a twentieth of a bushel a day (5 for the shire). Taxes are worked out from the income per
+    // head (src/ShiresRuleset.php, `income`); tax_per_person is its starting 5 silver. 3% growth a day at a 15% tax,
+    // slower above it (`people` below); each cottage acre houses 5 (balance).
+    'population' => [
+        'start' => 100,
+        'growth' => 0.03,
+        'overcrowd_loss' => 0.1,
+        'food_per_person' => 0.05,
+        'tax_per_person' => 5,
+        'tax_rate' => ['min' => 0, 'default' => 15, 'max' => 100],
+        'starvation_loss' => 0.1,
+        'base_housing' => 0,
+    ],
+
+    // One kind of land: acres. Each building stands on one, and only a free acre takes a new one (src/ShiresRuleset.php).
+    'land' => [
+        'types' => [
+            'acres' => ['start' => 100],
+        ],
+    ],
+
+    // The buildings and their price an acre. Fields yield grain only on a day spent harvesting, mines silver only on a
+    // day spent digging (src/ShiresRuleset.php, `workdays`). Markets lift the income per head; keeps guard the shire.
+    'buildings' => [
+        'cottage' => ['cost' => ['silver' => 150], 'start' => 35, 'housing' => 5],
+        'field' => ['cost' => ['silver' => 500], 'start' => 15, 'produces' => ['grain' => 25]],
+        'mine' => ['cost' => ['silver' => 1000], 'start' => 5, 'produces' => ['silver' => 50]],
+        'market' => ['cost' => ['silver' => 1000], 'start' => 5],
+        'keep' => ['cost' => ['silver' => 4000]],
+    ],
+
+    // Militia are cheap and even; lancers attack, bowmen defend, trebuchets hit hardest. Informers spy.
+    'units' => [
+        'militia' => $troop(30, 2, 2) + ['start' => 20],
+        'lancer' => $troop(60, 6, 3),
+        'bowman' => $troop(60, 3, 6),
+        'trebuchet' => $troop(100, 12, 4),
+        'informer' => ['role' => 'agent'] + $troop(25, 0, 0),
+    ],
+
+    // A day's work: scouting claims up to 10 acres; harvesting and digging set the fields and mines to work; a rally
+    // lifts morale; a day of study adds to one of the five kinds of learning (src/ShiresRuleset.php)
+    'actions' => [
+        'explore' => ['turns' => 1, 'explore' => 10, 'land_type' => 'acres'],
+        'harvest' => ['turns' => 1],
+        'dig' => ['turns' => 1],
+        'rally' => ['turns' => 1],
+        'study_fields' => ['turns' => 1],
+        'study_mines' => ['turns' => 1],
+        'study_housing' => ['turns' => 1],
+        'study_trade' => ['turns' => 1],
+        'study_arms' => ['turns' => 1],
+    ],
+
+    // An assault sends every troop against every troop and takes a tenth of the land; the four special attacks send
+    // one kind of troop against one or two, strike 40% harder, and wreck a tenth of some buildings instead
+    // (src/ShiresRuleset.php, `damage`). The shares are balance. Each takes two days.
+    'attack_types' => [
+        'assault' => ['attackers' => 'all', 'defenders' => 'all', 'takes' => 'land', 'share' => 0.1, 'turns' => 2],
+        'raid' => ['attackers' => ['lancer'], 'defenders' => ['militia', 'lancer'], 'bonus' => 1.4,
+            'takes' => 'buildings', 'share' => 0.1, 'turns' => 2],
+        'harry' => ['attackers' => ['bowman'], 'defenders' => ['lancer', 'bowman'], 'bonus' => 1.4,
+            'takes' => 'buildings', 'share' => 0.1, 'turns' => 2],
+        'burn' => ['attackers' => ['militia'], 'defenders' => ['militia'], 'bonus' => 1.4,
+            'takes' => 'buildings', 'share' => 0.1, 'turns' => 2],
+        'bombard' => ['attackers' => ['trebuchet'], 'defenders' => ['bowman', 'trebuchet'], 'bonus' => 1.4,
+            'takes' => 'buildings', 'share' => 0.1, 'turns' => 2],
+    ],
+
+    // 3 rounds; no daily limit beyond the two days an attack takes. Hungry troops fight at four fifths (balance).
+    'combat' => [
+        'rounds' => 3,
+        'luck' => [0.9, 1.1],
+        'loss_rate' => 0.05,
+        'turns' => 2,
+        'morale' => [1.0, 0.8],
+    ],
+
+    // Spy missions: success from informers per acre against the target's. Every share is balance.
+    'ops' => [
+        'scout' => $mission(0.5, ['effect' => 'reveal']),
+        'desert' => $mission(1.0, ['effect' => 'destroy', 'destroys' => 'units', 'keys' => ['militia'], 'share' => 0.05]),
+        'dishearten' => $mission(1.0, ['effect' => 'modifier', 'modifiers' => ['attack' => 0.85, 'defence' => 0.85],
+            'minutes' => 1440]),
+        'unsettle' => $mission(1.0, ['effect' => 'modifier', 'modifiers' => ['growth' => 0.25, 'income' => 0.9],
+            'minutes' => 1440]),
+        'granary' => $mission(1.2, ['effect' => 'destroy', 'destroys' => 'resources', 'keys' => ['grain'], 'share' => 0.3]),
+        'torch' => $mission(1.2, ['effect' => 'destroy', 'destroys' => 'buildings', 'keys' => ['cottage'], 'share' => 0.05]),
+        'hunt' => $mission(1.0, ['effect' => 'destroy', 'destroys' => 'units', 'keys' => ['informer'], 'share' => 0.1]),
+    ],
+
+    // A truce has no limit; two fair pacts (5% more taxes, balance), two shield pacts (a fifth of the ally's army
+    // defends), three pacts to stand aside. War must be declared before an attack. Treaties bind a day (balance).
+    'treaties' => [
+        'truce' => ['limit' => null, 'binding_hours' => 24, 'peace' => true],
+        'fairs' => ['limit' => 2, 'binding_hours' => 24, 'peace' => true, 'modifiers' => ['income' => 1.05]],
+        'shield' => ['limit' => 2, 'binding_hours' => 24, 'peace' => true, 'defend' => 0.2],
+        'aside' => ['limit' => 3, 'binding_hours' => 24, 'peace' => true],
+    ],
+
+    'diplomacy' => [
+        'require_war' => true,
+    ],
+
+    // Deals between shires wait two days for an answer, with no fee (balance)
+    'trade' => [
+        'fee' => 0,
+        'deal_hours' => 48,
+        'max_deals' => 5,
+    ],
+
+    // Only hunger troubles the shire: a famine day leaves it hungry until it eats again
+    'unrest' => ['levels' => ['fed', 'hungry']],
+
+    // Rules of the shire's own (src/ShiresRuleset.php).
+    //
+    // workdays: fields yield only on harvest days, mines only on digging days
+    'workdays' => ['production.grain' => 'harvest', 'production.silver' => 'dig'],
+    // income per head: starts at 5 silver and moves 3% of the way each day toward a ceiling of 4.5 silver plus 30 for
+    // each market per person (6 at the start), raised by trade learning. Fitted to the original's 5.08 after 3 days.
+    'income' => ['start' => 5.0, 'base' => 4.5, 'per_market' => 30, 'pull' => 0.03, 'market' => 'market'],
+    // growth: each point of tax above 15% slows it by 4% of itself, each point below speeds it (balance)
+    'people' => ['tax_par' => 15, 'tax_drag' => 0.04],
+    // morale: 100% at the start, 1% back a day and 5% more on a rally day; it multiplies attack and defence
+    'morale' => ['start' => 100, 'daily' => 1, 'rally' => 5, 'max' => 100, 'action' => 'rally'],
+    // learning: each day of study is a point, worth 1% up to 50% (balance). Fields and mines yield more, cottages
+    // house more, the income ceiling rises, and troops cost less.
+    'research' => [
+        'actions' => ['study_fields' => 'fields', 'study_mines' => 'mines', 'study_housing' => 'housing',
+            'study_trade' => 'trade', 'study_arms' => 'arms'],
+        'per_point' => 0.01,
+        'max' => 0.5,
+    ],
+    // keeps: defence rises 5 times the share of acres under keeps, up to half again, but only against an assault
+    'forts' => ['building' => 'keep', 'per_share' => 5, 'max' => 0.5, 'against' => ['assault']],
+    // what the special attacks wreck: raids markets and mines, harrying markets and cottages, burning cottages,
+    // bombarding keeps. An assault wrecks the same share of every building on the land it takes.
+    'damage' => [
+        'raid' => ['market', 'mine'],
+        'harry' => ['market', 'cottage'],
+        'burn' => ['cottage'],
+        'bombard' => ['keep'],
+    ],
+    // a day left unplayed (once the engine plays them) harvests when the grain won't last a day, and digs otherwise
+    'idle' => ['harvest' => 'harvest', 'otherwise' => 'dig', 'days' => 1],
+
+    'honours' => ['acres' => 'land', 'armies' => 'military', 'folk' => 'population'],
+
+    // Worth: 10 an acre, 1 a person, the buildings by a hundredth of their price, troops by a hundredth of theirs and
+    // silver by a thousandth (the original counts silver low)
+    'score' => [
+        'land' => 10,
+        'population' => 1,
+        'buildings' => ['cottage' => 1.5, 'field' => 5, 'mine' => 10, 'market' => 10, 'keep' => 40],
+        'units' => ['militia' => 0.3, 'lancer' => 0.6, 'bowman' => 0.6, 'trebuchet' => 1],
+        'resources' => ['silver' => 0.001],
+    ],
+];

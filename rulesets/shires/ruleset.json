@@ -4,7 +4,7 @@
     "tagline": "Steward a medieval shire one day at a time, month after month.",
     "version": "0.1.0-dev",
     "family": "empire",
-    "engine": "^0.2",
+    "engine": "^0.2 || ^0.3",
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0",
     "class": "ShiresRuleset"

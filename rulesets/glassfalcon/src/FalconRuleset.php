@@ -177,20 +177,17 @@ class FalconRuleset extends ConfigRuleset
         if (($s->buildings[$mine['building']] ?? 0) > 0) {
             $gain['silver'] = ($gain['silver'] ?? 0) + (float)$mine['silver'];
         }
-        $resources = $s->resources;
-        $units = $s->units;
+        // The month's output goes to the stores, or to the troops for what is a unit
+        $into = ['resources' => $s->resources, 'units' => $s->units];
         foreach ($gain as $target => $amount) {
             $made = (int)round($amount * $c->scale * $this->modifier($s, "production.$target", $c->action));
-            if ($made <= 0) {
-                continue;
+            if ($made > 0) {
+                $pool = isset($this->resources()[$target]) ? 'resources' : 'units';
+                $into[$pool][$target] = ($into[$pool][$target] ?? 0) + $made;
+                $r->add('produced', ['target' => $target, 'amount' => $made]);
             }
-            if (isset($this->resources()[$target])) {
-                $resources[$target] = ($resources[$target] ?? 0) + $made;
-            } else {
-                $units[$target] = ($units[$target] ?? 0) + $made;
-            }
-            $r->add('produced', ['target' => $target, 'amount' => $made]);
         }
+        ['resources' => $resources, 'units' => $units] = $into;
 
         $troops = $this->trait($s, 'troops') ?? [];
         foreach ($this->config['training'] as $building => $t) {

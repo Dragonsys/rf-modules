@@ -9,23 +9,13 @@ declare(strict_types=1);
  *
  *   php tests/baronies.php <path to realmforge> [<rulesets folder>, default rulesets]
  */
-if (!isset($argv[1])) {
-    fwrite(STDERR, "Usage: php tests/baronies.php <path to realmforge> [<rulesets folder>]\n");
-    exit(2);
-}
-$engine = $argv[1];
-$dir = $argv[2] ?? dirname(__DIR__) . '/rulesets';
-require "$engine/src/autoload.php";
+$usage = "tests/baronies.php";
+require __DIR__ . "/lib/check.php";
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;
 use RealmForge\Rulesets\InvalidRulesetException;
 use RealmForge\Rulesets\Baronies\BaronyRuleset;
-$fail = 0;
-function check(string $what, mixed $got, mixed $want): void { global $fail;
-  $ok = is_float($want) ? abs($got - $want) < 1e-9 : $got === $want;
-  if (!$ok) $fail++;
-  printf("%s %s: got %s, want %s\n", $ok ? 'ok  ' : 'FAIL', $what, json_encode($got), json_encode($want)); }
 $r = EmpireFamily::ruleset('baronies', $dir);
 $s = $r->newEmpire([]);
 check('start regions', $s->totalLand(), 15);
@@ -107,5 +97,4 @@ check('bad tech, support and drag refused', refused($c), ['tech.resource is not 
 
 [$ok, $why] = Rulesets::offered(false, [], $dir);
 check('offered with verify off', in_array('baronies', array_keys($ok), true), true);
-echo $fail ? "$fail FAILED\n" : "all passed\n";
-exit($fail ? 1 : 0);
+finish();

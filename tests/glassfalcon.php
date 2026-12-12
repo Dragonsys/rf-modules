@@ -9,23 +9,13 @@ declare(strict_types=1);
  *
  *   php tests/glassfalcon.php <path to realmforge> [<rulesets folder>, default rulesets]
  */
-if (!isset($argv[1])) {
-    fwrite(STDERR, "Usage: php tests/glassfalcon.php <path to realmforge> [<rulesets folder>]\n");
-    exit(2);
-}
-$engine = $argv[1];
-$dir = $argv[2] ?? dirname(__DIR__) . '/rulesets';
-require "$engine/src/autoload.php";
+$usage = "tests/glassfalcon.php";
+require __DIR__ . "/lib/check.php";
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;
 use RealmForge\Rulesets\InvalidRulesetException;
 use RealmForge\Rulesets\Glassfalcon\FalconRuleset;
-$fail = 0;
-function check(string $what, mixed $got, mixed $want): void { global $fail;
-  $ok = is_float($want) ? abs($got - $want) < 1e-9 : $got === $want;
-  if (!$ok) $fail++;
-  printf("%s %s: got %s, want %s\n", $ok ? 'ok  ' : 'FAIL', $what, json_encode($got), json_encode($want)); }
 $r = EmpireFamily::ruleset('glassfalcon', $dir);
 check('twenty peoples', count($r->races()), 20);
 $s = $r->newEmpire(['race' => 'human']);
@@ -121,5 +111,4 @@ check('bad approval, storage, research refused', refused($c), [
 
 [$ok, $why] = Rulesets::offered(false, [], $dir);
 check('offered with verify off', in_array('glassfalcon', array_keys($ok), true), true);
-echo $fail ? "$fail FAILED\n" : "all passed\n";
-exit($fail ? 1 : 0);
+finish();

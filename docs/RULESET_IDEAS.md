@@ -11,7 +11,7 @@ help and play, never its code, and every name and line of text is new. Open-sour
 covers the code, which we don't copy. Where no original can be studied, a game here is a new design on the same
 premise, and its README says so instead of "Based on".
 
-Last reviewed 2026-12-12.
+Last reviewed 2026-12-12. The last section lists feature ideas for the RPG and Traders families.
 
 ## The ideas
 
@@ -66,3 +66,18 @@ mode.
 - **`glassfalcon` and `shires`** are both medieval counties, but their races, spells, building trees and way of
   spending a day differ, so they stay separate. `shires` is where medieval modes (parishes) would go.
 - **`cornerkings` and `seventh`** have no near neighbour and stay rulesets.
+
+## Feature ideas for the RPG and Traders families
+
+These are features for the Saga (RPG) and Traders families, not games. Each was written as a feature idea for one of my
+own games. Those designs are mine, so they can be reused as designs; names from the original LotGD and BlackNova
+Traders are not. Each would be a module that a server can turn off, so any ruleset in the family can offer it.
+
+| Idea | From | Saga (RPG) | Traders |
+|------|------|------------|---------|
+| Daily contracts | [LotGD Resurrection Enhanced #39](https://github.com/Dragonsys/lotgd-resurrection-enhanced/issues/39) | Three small goals each game day, reset at the new day, for a reward: win a hard fight, bank gold before the day ends, find a forest event. The goals, rewards and count are settings | The same daily goals in trading terms: trade at a given port, sell a load at a profit, scan a sector |
+| Courier contracts board | [bnt-enhanced #78](https://github.com/Dragonsys/bnt-enhanced/issues/78) | Deliveries between towns or places, for rulesets with travel (`honor`, `wastes`) | A board at ports with jobs such as "deliver 500 ore to sector N within T turns". Contracts can be accepted, delivered, expire or fail (with a penalty or alignment loss). NPCs and players can post them, and a player's reward is held in escrow until delivery |
+| Bounty and notoriety board | [LotGD Resurrection Enhanced #40](https://github.com/Dragonsys/lotgd-resurrection-enhanced/issues/40) | A board at the inn listing the realm's most wanted: players who attack others at the inn, and players hoarding gold. It is ranked by a notoriety score the module keeps from PvP and inn attacks | A notoriety score on top of the public bounty board TRADERS_PLAN.md already has, ranking the most wanted captains |
+
+In both families, claiming a bounty or a contract reward is a confirmed form handled on the server, so it can't be paid
+twice. The courier board is also the contracts half of the Solarister *Haulage* mode above.

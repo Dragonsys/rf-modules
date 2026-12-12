@@ -61,8 +61,7 @@ GitHub Actions ([check.yml](.github/workflows/check.yml)) checks every push to `
 request:
 
 - PHP syntax on every supported PHP version, and JSON syntax;
-- each package's checks, `tests/<key>.php`, against RealmForge's `dev` branch, or the branch with engine work a
-  package needs before it reaches `dev` (`REALMFORGE_REF` in the workflow). Run one yourself with
+- each package's checks, `tests/<key>.php`, against RealmForge's `dev` branch. Run one yourself with
   `php tests/<key>.php <path to realmforge>`;
 - a [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Dragonsys_rf-modules) scan, whose quality gate a pull
   request must pass.

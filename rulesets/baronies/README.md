@@ -7,7 +7,7 @@
 | Key | `baronies` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.1` |
+| Engine | RealmForge `^0.1 \|\| ^0.2` |
 | Turn model | Daily turns (8 a day, each one a year) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -122,7 +122,7 @@ RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMF
 
 ## Installing
 
-1. Check that your RealmForge version is one the manifest's `engine` takes (`^0.1`: 0.1.x).
+1. Check that your RealmForge version is one the manifest's `engine` takes (`^0.1 || ^0.2`: 0.1.x or 0.2.x).
 2. Copy this folder to `rulesets/baronies/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

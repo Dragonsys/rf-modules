@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Checks for the Sovereign Stars ruleset (rulesets/sovereign) against a RealmForge checkout: the package loads, the
+ * first two years worked out by hand, inflation, research, pollution, housing on the capitol worlds, the fleets' need
+ * for commanders and tenders, the flagship, raids and invasions, the ladder and civil war, and that bad sections of the
+ * empire's own are refused.
+ *
+ *   php tests/sovereign.php <path to realmforge> [<rulesets folder>, default rulesets]
+ */
+$usage = 'tests/sovereign.php';
+require __DIR__ . '/lib/check.php';
+use RealmForge\Core\Rulesets;
+use RealmForge\Engine\EmpireFamily;
+use RealmForge\Engine\EmpireState;
+use RealmForge\Engine\TickContext;
+use RealmForge\Rulesets\InvalidRulesetException;
+use RealmForge\Rulesets\Sovereign\SovereignRuleset;
+
+$r = EmpireFamily::ruleset('sovereign', $dir);
+$s = $r->newEmpire([]);
+check('start', [$s->totalLand(), $s->population, $s->resources['credits'], $s->resources['food'], $s->unrest],
+    [27, 40, 10000, 0, 'peaceful']);
+check('start worlds', array_filter($s->land), ['ore' => 9, 'tourism' => 9, 'food' => 1, 'urban' => 3, 'education' => 3,
+    'research' => 1, 'government' => 1]);
+check('start room', $r->capacity($s), 324);
+
+// The first year, by hand (one laboratory world lifts planet output by 0.5%):
+//  ore 9 x 2,555 = 22,995 x 1.005 = 23,110; resorts 9 x 2,920 + city trade 3 x 210 = 26,910 x 1.005 = 27,045;
+//  tax 40 x 300 x 23% = 2,760; planets 27 x 980 = 26,460; the frigate the laboratory built costs 10
+//  credits 10,000 + 23,110 + 27,045 + 2,760 - 26,460 - 10 = 36,445
+//  food 53 x 1.005 = 53, less 40 x 0.375 = 15 eaten: 38
+//  people: 3 x 4.2 + 1% of 40 = 13 born; 3 x 17 x (1 - 40/324 x 0.1) = 50.4 -> 50 arrive; none die or leave: 103
+$t = $r->tick($s, new TickContext())->state;
+check('year 1 credits', $t->resources['credits'], 36445);
+check('year 1 food', $t->resources['food'], 38);
+check('year 1 people', $t->population, 103);
+check('year 1 frigate and flagship', [$t->units['light'], $t->resources['command']], [1, 5]);
+// The second year: 12.6 + 1.03 = 14 born; 51 x (1 - 103/324 x 0.1) = 49 arrive; 1 dies; 103 x 103/324 x 0.1 = 3 leave
+$report = $r->tick($t, new TickContext());
+check('year 2 people moves', $report->params('people'), ['born' => 14, 'came' => 49, 'died' => 1, 'left' => 3, 'change' => 59]);
+check('year 2 people', $report->state->population, 162);
+
+// Inflation: craft cost 0.4% more and upkeep 0.2% more for each planet past 27; a small empire pays less, to a floor
+$big = $s->with(['land' => ['ore' => 19] + $s->land]);
+check('inflation at 37', [$r->modifier($big, 'unit_cost'), $r->modifier($big, 'upkeep.credits')], [1.04, 1.02]);
+check('inflation floor', $r->modifier($s->with(['land' => ['ore' => 1]]), 'unit_cost'), 0.9);
+// Research: 0.5% a laboratory world, up to 25%; it lifts credits and food, not craft
+check('research 10', $r->modifier($s->with(['land' => ['research' => 10] + $s->land]), 'production.credits'), 1.05);
+check('research cap', $r->modifier($s->with(['land' => ['research' => 80] + $s->land]), 'production.food'), 1.25);
+check('research leaves craft', $r->modifier($s->with(['land' => ['research' => 10] + $s->land]), 'production.light'), 1.0);
+// Pollution: 10 fuel worlds pollute 10 of 37; 3 scrubber worlds clear 12
+check('pollution', $r->pollution($s->with(['land' => ['petroleum' => 10] + $s->land])), 10 / 37);
+check('scrubbed', $r->pollution($s->with(['land' => ['petroleum' => 10, 'antipollution' => 3] + $s->land])), 0.0);
+$dirty = $r->tick($s->with(['land' => ['petroleum' => 20] + $s->land]), new TickContext())->state;
+$clean = $r->tick($s->with(['land' => ['petroleum' => 20, 'antipollution' => 5] + $s->land]), new TickContext())->state;
+check('pollution costs resort income', $clean->resources['credits'] - $dirty->resources['credits'] > 10000, true);
+
+// Housing: a capitol world holds 50 commanders or 300 operatives; frigates can't be bought
+check('frigates not for sale', $r->mayTrain($s, 'light'), false);
+check('room for commanders', $r->mayTrain($s, 'general'), true);
+check('capitol full', $r->mayTrain($s->with(['units' => ['general' => 25, 'agent' => 150]]), 'agent'), false);
+check('marines need no room', $r->mayTrain($s->with(['units' => ['general' => 50]]), 'soldier'), true);
+
+// An invasion: 100 marines with 1 commander leave 50 behind; 200 strikecraft with 1 tender leave 100 (200 power);
+// a half-built flagship adds half again to 10 battlecruisers (10 x 6 x 0.5 = 30)
+$fleet = $s->with(['units' => ['soldier' => 100, 'general' => 1, 'fighter' => 200, 'carrier' => 1, 'heavy' => 10],
+    'resources' => ['command' => 50] + $s->resources]);
+check('invasion power', $r->attackPower('invasion', 1000.0, $fleet, $s), 1000.0 - 50 - 200 + 30);
+check('raids need no commanders', $r->attackPower('ambush', 100.0, $fleet, $s), 100.0);
+// A won raid takes nobody: the target loses a twentieth of its marines and a step on the ladder
+$target = $s->with(['units' => ['soldier' => 200]]);
+$out = $r->battleOutcome('ambush', ['won' => true], 0.01, $fleet, $target);
+check('raid', [$out['defender']->units['soldier'], $out['defender']->unrest, $out['defender']->population], [190, 'mild', 40]);
+// A won invasion takes a tenth of the planets and of the credits
+$out = $r->battleOutcome('invasion', ['won' => true], 0.1, $fleet, $s);
+check('invasion takes', [$out['gains']['credits'], $out['defender']->resources['credits'], $out['defender']->land['ore']],
+    [1000, 9000, 9]);
+
+// The ladder: hunger is two steps, a tax over 50% one; a quiet year lifts one
+$hungry = $s->with(['land' => ['food' => 0] + $s->land]);
+check('hunger', $r->tick($hungry, new TickContext())->state->unrest, 'riots');
+check('riotous tax', $r->tick($s->with(['taxRate' => 60]), new TickContext())->state->unrest, 'mild');
+check('quiet year', $r->tick($s->with(['unrest' => 'riots']), new TickContext())->state->unrest, 'mild');
+// Unpaid bills: one step, but none with a capitol world for every 10 planets
+$broke = $s->with(['resources' => ['credits' => 0] + $s->resources, 'land' => ['ore' => 0, 'tourism' => 0, 'government' => 0] + $s->land]);
+check('unpaid', $r->tick($broke, new TickContext())->state->unrest, 'mild');
+check('unpaid, calmed', $r->tick($broke->with(['land' => ['government' => 1] + $broke->land]), new TickContext())->state->unrest,
+    'peaceful');
+// Civil war: 2% of planets and people a year at armed uprisings, 4% at revolution, 6% under a junta
+$war = $s->with(['unrest' => 'revolution', 'land' => ['ore' => 100] + $s->land, 'population' => 300,
+    'resources' => ['food' => 0] + $s->resources]);
+$t = $r->tick($war, new TickContext())->state;
+check('civil war', [$t->unrest, $t->land['ore']], ['coup', 94]);   // revolution + 2 steps = coup, 3 steps past uprisings: 6%
+
+// Bad sections of the empire's own are refused
+function refused(array $c): array { try { return ['accepted as ' . (new SovereignRuleset($c))->name()]; } catch (InvalidRulesetException $e) { return $e->problems; } }
+$c = Rulesets::load('sovereign', $dir);
+$c['earnings']['moon'] = ['credits' => 5, 'ladder' => [1]];
+$c['people']['birth_rate'] = -1;
+check('bad earnings and people refused', refused($c), ['people.birth_rate must be a number of 0 or more',
+    'earnings.moon is not a land type', 'earnings.moon.ladder must give one number for every unrest level']);
+$c = Rulesets::load('sovereign', $dir);
+$c['command']['unit'] = 'dreadnought';
+$c['housing']['units']['general'] = 0;
+$c['escorts']['fighter'] = ['tug', 100];
+$c['ladder']['civil_war_from'] = 9;
+check('bad command, housing, escorts, ladder refused', refused($c), ['command.unit is not a unit',
+    'housing.units.general must be a unit and a whole number above 0',
+    'escorts.fighter must be a unit, with an escort unit and how many each escort covers',
+    'ladder.civil_war_from must be a step on the ladder']);
+
+[$ok, $why] = Rulesets::offered(false, [], $dir);
+check('offered with verify off', in_array('sovereign', array_keys($ok), true), true);
+finish();

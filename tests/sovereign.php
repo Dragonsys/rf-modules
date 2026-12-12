@@ -112,6 +112,9 @@ check('bad command, housing, escorts, ladder refused', refused($c), ['command.un
     'escorts.fighter must be a unit, with an escort unit and how many each escort covers',
     'ladder.civil_war_from must be a step on the ladder']);
 
+// The wording uses only the placeholders the engine fills
+check('placeholders filled', unfilledPlaceholders($engine, "$dir/sovereign/lang/en.php"), []);
+
 [$ok, $why] = Rulesets::offered(false, [], $dir);
 check('offered with verify off', in_array('sovereign', array_keys($ok), true), true);
 finish();

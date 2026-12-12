@@ -23,7 +23,7 @@ return [
     'news.famine' => 'Hunger: the granaries came up {short} bushels short and {lost} people perished.',
     'news.unrest_worse' => 'Approval of your rule fell: your people are now {level}.',
     'news.unrest_better' => 'Approval of your rule rose: your people are now {level}.',
-    'news.daily_prize' => 'The Glass Falcon turns its gaze on {empire} for the year to come.',
+    'news.daily_prize' => 'The Glass Falcon turns its gaze on your county: you hold its favour for the year to come.',
 
     // stores and land
     'name.silver' => 'Silver',

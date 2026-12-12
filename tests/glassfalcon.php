@@ -109,6 +109,9 @@ check('bad approval, storage, research refused', refused($c), [
     'approval.steps must give one threshold for every unrest level but the last',
     'storage.granary must be a building that keeps a resource', 'research.resource is not a resource']);
 
+// The wording uses only the placeholders the engine fills
+check('placeholders filled', unfilledPlaceholders($engine, "$dir/glassfalcon/lang/en.php"), []);
+
 [$ok, $why] = Rulesets::offered(false, [], $dir);
 check('offered with verify off', in_array('glassfalcon', array_keys($ok), true), true);
 finish();

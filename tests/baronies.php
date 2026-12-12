@@ -95,6 +95,9 @@ $c['tax_drag']['above'] = -1;
 check('bad tech, support and drag refused', refused($c), ['tech.resource is not a known resource',
     'support_output.coast must give 4 numbers of 0 or more, one per unrest level', 'tax_drag.above must be a whole number of 0 or more']);
 
+// The wording uses only the placeholders the engine fills
+check('placeholders filled', unfilledPlaceholders($engine, "$dir/baronies/lang/en.php"), []);
+
 [$ok, $why] = Rulesets::offered(false, [], $dir);
 check('offered with verify off', in_array('baronies', array_keys($ok), true), true);
 finish();

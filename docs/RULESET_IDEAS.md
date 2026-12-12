@@ -1,0 +1,68 @@
+# Ruleset ideas
+
+Games that could become RealmForge add-ons later, beyond the rulesets already planned in RealmForge's
+[REALMFORGE_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md) (empire),
+[SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md) (character RPGs) and
+[TRADERS_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md) (space trading). Nothing here
+is scheduled. An idea moves into one of those plans when I decide to build it.
+
+Every ruleset is a clean-room remake (RealmForge's `docs/CLEAN_ROOM.md`): its mechanics come from the original's rules,
+help and play, never its code, and every name and line of text is new. Open-source code is no exception: its licence
+covers the code, which we don't copy. Where no original can be studied, a game here is a new design on the same
+premise, and its README says so instead of "Based on".
+
+Last reviewed 2026-12-12.
+
+## The ideas
+
+| Idea | Family | Based on | Source code | What it adds | Fit |
+|------|--------|----------|-------------|--------------|-----|
+| OpenDominion | empire | *Dominion* (Kamikaze Games, about 2000–2012), as remade by [OpenDominion](https://github.com/OpenDominion/OpenDominion) | yes, AGPL-3.0, active | the world ticks hourly and orders take 9–12 hours; realms of players with an elected monarch who declares war; seven land types; capped castle upgrades; 21 races; research, wonders and heroes; 12-day rounds | its own ruleset |
+| Space Merchant Realms | traders | [Space Merchant Realms](https://www.smrealms.de/) | yes, [smrealms/smr](https://github.com/smrealms/smr), AGPL-3.0, active | trade routes between ports, races with their own ships, gangs holding planets, alliances and fleets, a universe generator for new games | its own ruleset, or modes of `traders` (see below) |
+| Dark Galaxy | empire, on a map | *Dark Galaxy*, as carried on by [Infinite Conflict](https://www.infiniteconflict.com/) | no (the game is online only); [dgro](https://sourceforge.net/p/dgro), a public-domain copy of the old Dark Galaxy, is unchecked | one turn an hour over 90-day rounds; worlds on a hex map of systems, up to about 100 each with their own queues; fleets that travel turn by turn; a research tree; combat with no luck; alliances timing landings on one turn | its own ruleset; many numbers will be my own |
+| Deep Space: Eternal Conflict | empire, on a map | [Deep Space](https://universes.deep-space.app/), an OGame-style game | no | planets, research and ships in the OGame style | a mode of the Dark Galaxy ruleset |
+| Once A Day Dynasty | empire | [Once A Day Dynasty](https://onceadaydynasty.com/) | no | one turn a day, each a year; orders sealed during the day and resolved for everyone at midnight; a regent plays for you when you're away | a turn mode for any empire ruleset first |
+| Imperia Borealis | empire | [Imperia Borealis](https://dev.apparatengames.com) (Visby Wild Crew AB) | no | a medieval estate with a running economy; parishes on a map that alliances conquer; three-month seasons | a mode of `shires`, or a new design |
+| Solarister and Torn | traders (Solarister), saga (Torn) | [Solarister](https://solarister.com/), which is inspired by [Torn](https://www.torn.com/) | no | Solarister: hauling between planets in real time (Earth to Mars 80 minutes), contracts, police checks, pirates, a daily dungeon. Torn: a crime RPG | Solarister as a mode of `traders`; Torn as a later saga idea |
+| Dragon Knight | saga | *Dragon Warrior* (NES), as remade by [Dragon Knight](https://github.com/renderse7en/dragon-knight) | yes, MIT, abandoned in 2006 | explore, fight, heal, towns and spells, kept small | a mode of `wyrm`, or a starter ruleset |
+| World of Phaos | saga | [World of Phaos](https://github.com/CarnosOS/PhaosRPG) | yes (licence file not read) | towns with an inn, blacksmith, bank, market and arena; travel by ship; clans | ideas for `honor`'s towns and for clan modules |
+
+## Ruleset or game mode
+
+A **ruleset** is a whole game with its own setting. A **game mode** or **modifier** changes how one ruleset plays for a
+round, and a server picks it when the round starts. `traders` has pluggable modes and modifiers already
+(TRADERS_PLAN.md: Blitz, Citadel Control, Pirate Havens, Smuggling, Scarcity and more). The empire family has modules,
+which can add a mode. An idea earns its own ruleset when its setting and its core loop both differ; otherwise it's a
+mode.
+
+**Better as `traders` modes or modifiers (the BlackNova Traders remake):**
+
+- **Solarister** → a *Haulage* mode: flights in real time instead of turns, hauling and bounty contracts, police
+  checks. `traders` already has the law, bounties and contraband, so the mode is mostly the clock and the contracts.
+- **Space Merchant Realms** → it plays much like `traders`. Its races with their own ships, gang-held planets and alliance
+  wars could each be a `traders` mode or modifier. It earns its own ruleset only if, read in full, its loop turns out
+  clearly different.
+- **Dark Galaxy and Deep Space** don't fit as `traders` modes: their game is building planets, not trading. But their
+  map, travel and planets are closer to the Traders engine's sectors and travel than to the empire engine, so they
+  could run on the Traders engine as their own ruleset, if that is less work than giving the empire engine a map.
+
+**Better as empire modes or modules:**
+
+- **Once A Day Dynasty**'s sealed orders resolved at midnight is a turn model more than a game: a "one turn a day,
+  resolved together" mode that `sovereign` (a year a turn) or `glassfalcon` could offer. It can become its own
+  ruleset later.
+- **Imperia Borealis**'s parishes held by alliances fit `shires` as a mode: a map of parishes that alliances fight
+  over.
+- **OpenDominion**'s realms (players grouped, a monarch, wars between realms) could be a module any empire ruleset
+  offers. OpenDominion itself stays its own ruleset, because its hourly world and seven land types change the core
+  loop.
+
+**Rulesets already built or planned:**
+
+- **`frontier`** (Planets: TEOS) → a mode of `traders`; TRADERS_PLAN.md already leaves that open.
+- **Dragon Knight**, if done, → a mode of `wyrm` (a smaller, classic dragon quest), not its own ruleset.
+- **`baronies` and `sovereign`** (Barren Realms Elite and Solar Realms Elite, by the same author) share a design but
+  differ in setting, turn length and nearly every system, so they stay separate rulesets.
+- **`glassfalcon` and `shires`** are both medieval counties, but their races, spells, building trees and way of
+  spending a day differ, so they stay separate. `shires` is where medieval modes (parishes) would go.
+- **`cornerkings` and `seventh`** have no near neighbour and stay rulesets.

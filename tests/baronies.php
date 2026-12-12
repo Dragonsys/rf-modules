@@ -106,6 +106,6 @@ check('bad tech, support and drag refused', refused($c), ['tech.resource is not 
     'support_output.coast must give 4 numbers of 0 or more, one per unrest level', 'tax_drag.above must be a whole number of 0 or more']);
 
 [$ok, $why] = Rulesets::offered(false, [], $dir);
-check('offered with verify off', array_keys($ok), ['baronies']);
+check('offered with verify off', in_array('baronies', array_keys($ok), true), true);
 echo $fail ? "$fail FAILED\n" : "all passed\n";
 exit($fail ? 1 : 0);

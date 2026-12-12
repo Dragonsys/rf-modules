@@ -4,7 +4,8 @@
     "tagline": "Lead a fantasy county, master its spells and hold the gaze of the Glass Falcon.",
     "version": "0.1.0-dev",
     "family": "empire",
-    "engine": "^0.1",
+    "engine": "^0.2",
     "author": "Dragonsys",
-    "license": "CC BY-NC-SA 4.0"
+    "license": "CC BY-NC-SA 4.0",
+    "class": "FalconRuleset"
 }

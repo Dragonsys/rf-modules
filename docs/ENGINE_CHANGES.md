@@ -9,10 +9,15 @@ Last checked against RealmForge's `feature/ruleset-addons` branch (Dragonsys/rea
 
 | # | Change | Needed by | Blocks |
 |---|--------|-----------|--------|
-| 1 | [A battle hook for rulesets](#1-a-battle-hook-for-rulesets) | `baronies`, `sovereign` | Guerrilla and nuclear strikes |
+| 1 | [A battle hook for rulesets](#1-a-battle-hook-for-rulesets) | `baronies`, `sovereign` | Guerrilla strikes and missiles |
 | 2 | [The new ruleset keys in the engine's docs and code](#2-the-new-ruleset-keys) | all rulesets | Nothing; the docs are wrong until then |
 | 3 | [A README in every engine package](#3-a-readme-in-every-engine-package) | `demo`, `chronicle` | Nothing |
 | 4 | [Document a ruleset's own config sections](#4-a-rulesets-own-config-sections) | `baronies` | Nothing; it works today, undocumented |
+| 5 | [Production a player divides](#5-production-a-player-divides) | `baronies` | Foundries with a mix each baron sets |
+| 6 | [Battles that end at a loss threshold](#6-battles-that-end-at-a-loss-threshold) | `baronies` | The attack styles as the original plays them |
+| 7 | [Changing a region's type](#7-changing-a-regions-type) | `baronies` | Waste land and its clean-up; choosing what captured land becomes |
+| 8 | [Hooks for output and spending](#8-hooks-for-output-and-spending) | `baronies` | Paid support and morale; rivers and sun flats that change from year to year |
+| 9 | [Raiders, a bank and a shared tax](#9-raiders-a-bank-and-a-shared-tax) | `baronies`, `sovereign` | Raider gangs, bank interest and investments, a planetary tax |
 
 ## 1. A battle hook for rulesets
 
@@ -39,8 +44,8 @@ either of them asks about a battle.
   destroyed rather than taken, plus timed effects (`empire_effects`) on either side, such as sanctions on the
   attacker's income.
 
-**Until then.** `baronies` ships assaults and raids only; its README lists guerrilla and nuclear strikes as still to
-come.
+**Until then.** `baronies` ships assaults, lightning strikes and sieges only; its README lists guerrilla strikes and missiles
+(nuclear, chemical and biological) as still to come.
 
 ## 2. The new ruleset keys
 
@@ -76,10 +81,65 @@ how to install it, its files, its license). The packages that ship with the engi
 
 ## 4. A ruleset's own config sections
 
-**Why.** `baronies` keeps the numbers of its region bonuses in a config section of its own, `region_bonuses`, which
-its class (`src/BaronyRuleset.php`) checks. This works because `RulesetSchema::validate()` ignores top-level
+**Why.** `baronies` keeps the numbers of its own rules in config sections of its own (`region_bonuses`, `tech`,
+`support_output`, `tax_drag`), which its class (`src/BaronyRuleset.php`) checks. This works because `RulesetSchema::validate()` ignores top-level
 sections it doesn't know. Nothing says so, so a later, stricter schema could refuse the package.
 
 **What to change.** In `docs/RULESETS.md` ("Own rules"), say that a ruleset with a class may add config sections of
 its own, that its class checks them (throwing `InvalidRulesetException` with a path for each problem), and that the
 engine leaves unknown top-level sections alone. A test in `RulesetSchemaTest` should keep that true.
+
+## 5. Production a player divides
+
+**Why.** In `baronies` a foundry region builds troops, and each baron decides what share of the foundries' work goes
+to each kind of troop, the rest making gold. A land type's `produces` is fixed for everyone today, so `baronies` ships
+a fixed split plus one action a turn that triples one kind.
+
+**What I need.** An empire-level setting the player changes on a page, like the tax rate: a share per target for a
+land type (or building), checked to add up to at most 100%, that `produce()` applies. Config: a `mix` on the land
+type naming the targets it may make and the default shares.
+
+## 6. Battles that end at a loss threshold
+
+**Why.** The original's three attack styles differ by when a side gives up: a normal attack fights until either side
+has lost 15%, a quick strike retreats at 8%, an extended battle fights on to 20%. `Engine\Battle` always fights
+`combat.rounds` rounds at `combat.loss_rate`.
+
+**What I need.** An optional `retreat` share on an attack type (and in `combat`): the battle stops once either side's
+losses reach it, and the side that stopped short of winning is the loser. Without it, battles work as now.
+
+## 7. Changing a region's type
+
+**Why.** Two things in `baronies` turn land of one type into another: a nuclear hit leaves waste land, which costs
+upkeep until a baron pays to clean it back into usable land (a share of it each turn); and land taken in battle is
+re-settled, each region becoming the type its new owner picks. The engine has no way to change land from one type to
+another, and captured land keeps the target's types.
+
+**What I need.** An action effect `convert` (`from`, `to` or the player's choice, `share` or `acres`, a `cost`), and an
+option on an attack type for captured land to arrive as a type the attacker picks.
+
+## 8. Hooks for output and spending
+
+**Why.** `baronies` overrides `ConfigRuleset::produce()` to scale a land type's output by popular support (salt coasts
+earn from visitors, who stay away when the barony riots). It copies the engine's production loop to do so, which
+breaks if that loop changes. Rivers that bring gold some years and food in others, and sun flats that swing with the
+weather, also need output that changes per land type from turn to turn, which needs a random number the tick can use
+(`TickContext` has none). And the original lets a baron pay gold to lift support or the army's morale.
+
+**What I need.**
+
+- `landOutput(EmpireState $s, string $landType, array $produces, TickContext $c): array` on `ConfigRuleset`, called
+  by `produce()` for each land type, returning what that land type makes this turn; the default returns `$produces`.
+- A seeded random source on `TickContext`, so tests stay repeatable.
+- An action that costs resources instead of (or as well as) turns and moves the unrest ladder a step, or lifts a
+  morale modifier for a while.
+
+## 9. Raiders, a bank and a shared tax
+
+**Why.** The original has raider gangs that steal equipment and can be raided for equipment and land, a bank whose
+savings and investments pay interest every ten days, and a planetary tax that every baron pays and that is shared
+back out each day so that sizes even out. `sovereign`'s original has the same kind of bank and pirates.
+
+**What I need.** Neutral raider camps the engine runs (targets with an army and loot, refilled daily, which also
+strike at random), a bank module (savings and an investment rate that can float, interest on a schedule), and a daily
+tax pooled across the round and paid back out.

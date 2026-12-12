@@ -7,7 +7,7 @@
 | Key | `cornerkings` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.1` |
+| Engine | RealmForge `^0.2` |
 | Turn model | Daily turns, counted as minutes of the evening |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -19,6 +19,18 @@ overnight. Bribe an inspector to close a rival's cook, poach their cooks, steal 
 sabotage their stand, and try your luck at the casino. Save enough cash, own the finest style, let your cooks go, and
 the owner of the city's famous diner sells it to you: you win the round.
 
+## Based on PimpWars
+
+Corner Kings is based on **PimpWars**, the BBS door game written by Paul J. Martino and published by Ahpah Software in
+1990 (PimpWars II followed in 1994, and James Coyle of Mystic BBS kept later versions going). Like it, Corner Kings is
+a small daily business war played against an evening clock: a place on a street corner, ten style items that decide
+who will work for you, workers who earn overnight, dirty tricks against rivals, a casino, and buying a famous
+restaurant to win. Corner Kings moves it to rival street-food vendors.
+
+It is a clean-room remake. Its rules will follow the original's mechanics; every name and line of text is new, and
+nothing is copied from the original game or its files. PimpWars belongs to its authors; this project is not affiliated
+with or endorsed by Paul J. Martino, Ahpah Software or James Coyle.
+
 ## State
 
 Being forged. The package holds only its identity (`ruleset.json`) and its turn model (`config.php`), so a server
@@ -28,7 +40,7 @@ its first release, tagged `cornerkings-v<version>`. The design is in RealmForge'
 
 ## Installing
 
-1. Check that your RealmForge version is one the manifest's `engine` takes (`^0.1`: 0.1.x).
+1. Check that your RealmForge version is one the manifest's `engine` takes (`^0.2`: 0.2.x).
 2. Copy this folder to `rulesets/cornerkings/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

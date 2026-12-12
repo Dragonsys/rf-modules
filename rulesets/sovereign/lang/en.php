@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Sovereign Stars' wording. It overrides lines of RealmForge's lang/engine/en.php in the voice of a star empire and
+ * names every item of the ruleset by kind ('land_type.<key>', 'unit.<key>' and so on). All of it is written new for
+ * this game; a turn is a year, people are counted in millions and food in megatons.
+ */
+return [
+    // what a year brings
+    'event.produced' => 'Your worlds yielded {amount} {target} this year.',
+    'event.earnings' => 'Visitors and trade on your worlds brought in {amount} credits.',
+    'event.taxes' => 'Your treasury collected {amount} {resource} in taxes.',
+    'event.upkeep' => 'Keeping the empire running cost {amount} {resource}.',
+    'event.unpaid' => 'The treasury fell {short} {resource} short of the year\'s bills.',
+    'event.fed' => 'Your people and troops ate {amount} megatons of food.',
+    'event.famine' => 'Famine: the stores were {short} megatons short, and {lost} million people starved.',
+    'event.people' => 'Population: {born} million born, {came} million arrived, {died} million died and {left} million left ({change} million in all).',
+    'event.civil_war' => 'Civil war: rebels seized {planets} planets, and {people} million people were lost.',
+    'event.unrest_worse' => 'Order slips across your worlds: the empire is now in {level}.',
+    'event.unrest_better' => 'Order returns to your worlds: the empire is now in {level}.',
+    'news.founded' => 'A new power rises among the stars: {empire}.',
+    'news.famine' => 'Famine: the stores were {short} megatons short, and {lost} million people starved.',
+    'news.unpaid' => 'The treasury could not meet {short} {resource} of the year\'s bills.',
+    'news.unrest_worse' => 'Order slipped across your worlds: the empire is now in {level}.',
+    'news.unrest_better' => 'Order returned to your worlds: the empire is now in {level}.',
+    'news.daily_prize' => 'Your empire led the galaxy today (place {rank}) and receives the Sovereign\'s Purse.',
+
+    // stores
+    'resource.credits' => 'Credits',
+    'resource.food' => 'Food',
+    'resource.command' => 'Flagship (% built)',
+
+    // planets
+    'name.planet' => 'Planet',
+    'land_type.ore' => 'Mining world',
+    'land_type.tourism' => 'Resort world',
+    'land_type.petroleum' => 'Fuel world',
+    'land_type.food' => 'Farm world',
+    'land_type.urban' => 'City world',
+    'land_type.education' => 'Academy world',
+    'land_type.research' => 'Laboratory world',
+    'land_type.government' => 'Capitol world',
+    'land_type.supply' => 'Shipyard world',
+    'land_type.antipollution' => 'Scrubber world',
+
+    // craft
+    'unit.soldier' => 'Marines',
+    'unit.fighter' => 'Strikecraft',
+    'unit.station' => 'Orbital forts',
+    'unit.general' => 'Commanders',
+    'unit.carrier' => 'Tenders',
+    'unit.heavy' => 'Battlecruisers',
+    'unit.light' => 'Frigates',
+    'unit.agent' => 'Operatives',
+
+    // a year's shipyard order
+    'action.supplysoldier' => 'Shipyards: marines',
+    'action.supplyfighter' => 'Shipyards: strikecraft',
+    'action.supplystation' => 'Shipyards: orbital forts',
+    'action.supplygeneral' => 'Shipyards: commanders',
+    'action.supplycarrier' => 'Shipyards: tenders',
+    'action.supplyheavy' => 'Shipyards: battlecruisers',
+
+    // war and covert work
+    'attack_type.invasion' => 'Invasion',
+    'attack_type.ambush' => 'Raid by marines',
+    'op.spy' => 'Gather intelligence',
+    'op.insurgents' => 'Arm the rebels',
+    'op.dissension' => 'Sow desertion',
+    'op.demoralize' => 'Break their spirit',
+    'op.bombing' => 'Burn the food stores',
+    'op.hostages' => 'Seize hostages',
+
+    // treaties
+    'treaty.neutrality' => 'Non-aggression accord',
+    'treaty.freetrade' => 'Open lanes accord',
+    'treaty.minor' => 'Mutual aid pact',
+    'treaty.total' => 'Full defence pact',
+    'treaty.armed' => 'Marine defence pact',
+    'treaty.cruiser' => 'Battlecruiser screen',
+
+    // the ladder
+    'level.peaceful' => 'calm',
+    'level.mild' => 'murmurs of dissent',
+    'level.riots' => 'scattered riots',
+    'level.demonstrations' => 'mass protests',
+    'level.conflict' => 'open factional strife',
+    'level.violence' => 'armed uprisings',
+    'level.revolution' => 'revolution',
+    'level.coup' => 'a military junta',
+
+    // honours
+    'hall.honour.planets' => 'Widest dominion',
+    'hall.honour.weapons' => 'Mightiest fleet',
+    'hall.honour.people' => 'Most populous',
+];

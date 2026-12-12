@@ -4,7 +4,7 @@
     "tagline": "Rebuild a barony from the ashes and take what your neighbours cannot hold.",
     "version": "0.1.0-dev",
     "family": "empire",
-    "engine": "^0.1 || ^0.2",
+    "engine": "^0.1 || ^0.2 || ^0.3",
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0",
     "class": "BaronyRuleset"

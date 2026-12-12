@@ -4,7 +4,7 @@
     "tagline": "Rise as a young god, win followers with miracles, and be the last one still worshipped.",
     "version": "0.1.0-dev",
     "family": "empire",
-    "engine": "^0.2",
+    "engine": "^0.2 || ^0.3",
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0"
 }

@@ -25,10 +25,22 @@ identity, and a server running it shows "being forged". The design of each game 
 
 ## Layout
 
+Packages are grouped by game family (`empire`, `saga`, `traders`). A package made for one game sits in that game's
+folder inside its family; one that works with every game in the family sits in the family's folder.
+
 ```
-rulesets/<key>/    a ruleset package (README.md, manifest ruleset.json, config.php, lang/, views/, src/, migrations/)
-modules/<name>/    a module (README.md, manifest module.json, its class, views/, migrations/)
+rulesets/<family>/<key>/                a ruleset (README.md, manifest ruleset.json, config.php, lang/, views/, src/,
+                                        migrations/), for example rulesets/empire/baronies/
+modules/<family>/<name>/                a module for every game in the family (README.md, manifest module.json, its
+                                        class, views/, migrations/)
+modules/<family>/<key>/<name>/          a module for one game
+themes/<family>/[<key>/]<name>/         a theme, laid out the same way
+addons/<family>/[<key>/]<name>/         any other add-on, laid out the same way
+tests/<family>/<key>.php                a ruleset's checks; tests/lib/ holds what they share
 ```
+
+The family and game folders exist only in this repository. On a server, a package goes straight into the engine's own
+folder, as each package's README says: `rulesets/empire/baronies/` here is `rulesets/baronies/` there.
 
 Every package has its own `README.md`: what it is, its state, the engine versions it needs, how to install it, what
 its files hold, and its license. The tested-version entry hashes every file, the README too, so a README change comes
@@ -45,7 +57,8 @@ later, and feature ideas for the RPG and Traders families.
 
 1. Check that the package's manifest takes your engine's version (`engine` in `ruleset.json`, `api` in
    `module.json`).
-2. Copy the package folder into the same folder of your RealmForge server: `rulesets/<key>/` or `modules/<name>/`.
+2. Copy the package folder into your RealmForge server, without its family or game folder: `rulesets/<key>/` or
+   `modules/<name>/`.
 3. Add the release's tested-version entry to `config/rulesets.php` or `config/modules.php`. Each release lists it.
 4. Rulesets: install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
    Modules: install and switch it on from the **Modules** page.
@@ -62,8 +75,8 @@ GitHub Actions ([check.yml](.github/workflows/check.yml)) checks every push to `
 request:
 
 - PHP syntax on every supported PHP version, and JSON syntax;
-- each package's checks, `tests/<key>.php`, against RealmForge's `dev` branch. Run one yourself with
-  `php tests/<key>.php <path to realmforge>`;
+- each package's checks, `tests/<family>/<key>.php`, against RealmForge's `dev` branch. Run one yourself with
+  `php tests/<family>/<key>.php <path to realmforge>`;
 - a [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Dragonsys_rf-modules) scan, whose quality gate a pull
   request must pass.
 

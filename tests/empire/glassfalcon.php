@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 /**
- * Checks for The Glass Falcon ruleset (rulesets/glassfalcon) against a RealmForge checkout: the package loads, a
+ * Checks for The Glass Falcon ruleset (rulesets/empire/glassfalcon) against a RealmForge checkout: the package loads, a
  * month worked out by hand, hiring and skill, the peoples' traits, approval and its ladder, research, storage,
  * training, the counting house, walls, and that bad sections of the county's own are refused.
  *
- *   php tests/glassfalcon.php <path to realmforge> [<rulesets folder>, default rulesets]
+ *   php tests/empire/glassfalcon.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
-$usage = "tests/glassfalcon.php";
-require __DIR__ . "/lib/check.php";
+$usage = "tests/empire/glassfalcon.php";
+require dirname(__DIR__) . "/lib/check.php";
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;

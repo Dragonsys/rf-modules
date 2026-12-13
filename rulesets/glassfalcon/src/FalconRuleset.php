@@ -204,7 +204,7 @@ class FalconRuleset extends ConfigRuleset
             }
         }
 
-        $bank = $this->config['bank'];
+        $bank = $this->config['bank_interest'];
         if (($s->buildings[$bank['building']] ?? 0) > 0) {
             $interest = (int)round(min($resources['silver'] ?? 0, (int)$bank['max']) * (float)$bank['rate'] * $c->scale);
             if ($interest > 0) {
@@ -400,7 +400,7 @@ class FalconRuleset extends ConfigRuleset
                 $p[] = "storage.$b must be a building that keeps a resource";
             }
         }
-        foreach (['bank', 'mine', 'walls', 'skyhold'] as $k) {
+        foreach (['bank_interest', 'mine', 'walls', 'skyhold'] as $k) {
             if (!in_array($c[$k]['building'] ?? null, $buildings, true)) {
                 $p[] = "$k.building is not a building";
             }

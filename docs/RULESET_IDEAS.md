@@ -35,7 +35,7 @@ round, and a server picks it when the round starts. `starlane` has pluggable mod
 which can add a mode. An idea earns its own ruleset when its setting and its core loop both differ; otherwise it's a
 mode.
 
-**Better as `starlane` modes or modifiers (the BlackNova Traders remake):**
+**Better as `starlane` modes or modifiers (the Trade Wars 2002 and bnt-enhanced remake):**
 
 - **Solarister** → a *Haulage* mode: flights in real time instead of turns, hauling and bounty contracts, police
   checks. `starlane` already has the law, bounties and contraband, so the mode is mostly the clock and the contracts.

@@ -35,7 +35,7 @@ project is not affiliated with or endorsed by Randy Schad or ArenaSoft.
 Being forged. The package holds only its identity (`ruleset.json`) and its turn model (`config.php`), so a server
 running it shows "being forged" and no game pages. It is built on the `feature/seventh` branch and comes to `main` with
 its first release, tagged `seventh-v<version>`. It waits on engine features listed in this repository's
-[docs/ENGINE_CHANGES.md](../../docs/ENGINE_CHANGES.md) (items 10, 15, 16, 25, 26 and 28). The design is in RealmForge's
+[docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md) (items 10, 15, 16, 25, 26 and 28). The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md); the numbers come with the build.
 
 ## Installing

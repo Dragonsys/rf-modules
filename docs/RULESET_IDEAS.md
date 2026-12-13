@@ -30,19 +30,19 @@ Last reviewed 2026-12-12. The last section lists feature ideas for the RPG and T
 ## Ruleset or game mode
 
 A **ruleset** is a whole game with its own setting. A **game mode** or **modifier** changes how one ruleset plays for a
-round, and a server picks it when the round starts. `traders` has pluggable modes and modifiers already
+round, and a server picks it when the round starts. `starlane` has pluggable modes and modifiers already
 (TRADERS_PLAN.md: Blitz, Citadel Control, Pirate Havens, Smuggling, Scarcity and more). The empire family has modules,
 which can add a mode. An idea earns its own ruleset when its setting and its core loop both differ; otherwise it's a
 mode.
 
-**Better as `traders` modes or modifiers (the BlackNova Traders remake):**
+**Better as `starlane` modes or modifiers (the BlackNova Traders remake):**
 
 - **Solarister** → a *Haulage* mode: flights in real time instead of turns, hauling and bounty contracts, police
-  checks. `traders` already has the law, bounties and contraband, so the mode is mostly the clock and the contracts.
-- **Space Merchant Realms** → it plays much like `traders`. Its races with their own ships, gang-held planets and alliance
-  wars could each be a `traders` mode or modifier. It earns its own ruleset only if, read in full, its loop turns out
-  clearly different.
-- **Dark Galaxy and Deep Space** don't fit as `traders` modes: their game is building planets, not trading. But their
+  checks. `starlane` already has the law, bounties and contraband, so the mode is mostly the clock and the contracts.
+- **Space Merchant Realms** → it plays much like `starlane`. Its races with their own ships, gang-held planets and
+  alliance wars could each be a `starlane` mode or modifier. It earns its own ruleset only if, read in full, its loop
+  turns out clearly different.
+- **Dark Galaxy and Deep Space** don't fit as `starlane` modes: their game is building planets, not trading. But their
   map, travel and planets are closer to the Traders engine's sectors and travel than to the empire engine, so they
   could run on the Traders engine as their own ruleset, if that is less work than giving the empire engine a map.
 
@@ -59,8 +59,8 @@ mode.
 
 **Rulesets already built or planned:**
 
-- **`frontier`** (Planets: TEOS) → a mode of `traders`; TRADERS_PLAN.md already leaves that open.
-- **Dragon Knight**, if done, → a mode of `wyrm` (a smaller, classic dragon quest), not its own ruleset.
+- **`frontier`** (Planets: TEOS) → a mode of `starlane`; TRADERS_PLAN.md already leaves that open.
+- **Dragon Knight**, if done, → a mode of `wyrmhaven` (a smaller, classic dragon quest), not its own ruleset.
 - **`baronies` and `sovereign`** (Barren Realms Elite and Solar Realms Elite, by the same author) share a design but
   differ in setting, turn length and nearly every system, so they stay separate rulesets.
 - **`glassfalcon` and `shires`** are both medieval counties, but their races, spells, building trees and way of

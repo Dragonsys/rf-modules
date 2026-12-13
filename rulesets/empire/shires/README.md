@@ -100,7 +100,7 @@ least. Shires trade goods in deals with no fee.
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's
-[docs/ENGINE_CHANGES.md](../../docs/ENGINE_CHANGES.md)):
+[docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md)):
 
 - building, training, each trade deal, each pact offered and declaring war taking a day, while training informers
   stays free (item 13);

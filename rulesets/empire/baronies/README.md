@@ -94,7 +94,7 @@ also honours the widest barony, the mightiest army and the most people.
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's
-[docs/ENGINE_CHANGES.md](../../docs/ENGINE_CHANGES.md)):
+[docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md)):
 
 - foundries whose mix each baron sets, instead of a fixed split and a yearly focus;
 - battles that end when a side's losses pass a threshold, as the three attack styles want;

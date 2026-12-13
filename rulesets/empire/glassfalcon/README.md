@@ -146,7 +146,7 @@ Each day the county with the highest score holds the Falcon's gaze and receives 
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's
-[docs/ENGINE_CHANGES.md](../../docs/ENGINE_CHANGES.md)):
+[docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md)):
 
 - hiring and firing workers freely, without spending a month (item 19);
 - one improvement at a time, taking time and acres of housing land, and pulling improvements down (item 20);

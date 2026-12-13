@@ -468,7 +468,7 @@ return [
     'storage' => ['granary' => 'food', 'barracks' => 'weapons', 'ziggurat' => 'runes'],
     'training' => ['yard' => ['from' => 'levy', 'to' => 0, 'share' => 0.01],
         'warschool' => ['from' => 0, 'to' => 1, 'share' => 0.01]],
-    'bank' => ['building' => 'bank', 'rate' => 0.02, 'max' => 100000],
+    'bank_interest' => ['building' => 'bank', 'rate' => 0.02, 'max' => 100000],
     'mine' => ['building' => 'mine', 'silver' => 300],
     'walls' => ['building' => 'walls', 'share' => 0.9],
     'skyhold' => ['building' => 'skyhold', 'people' => 0.2],

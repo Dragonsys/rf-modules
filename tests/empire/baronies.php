@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 /**
- * Checks for the Ashen Baronies ruleset (rulesets/baronies) against a RealmForge checkout: the package loads, a year
+ * Checks for the Ashen Baronies ruleset (rulesets/empire/baronies) against a RealmForge checkout: the package loads, a year
  * worked out by hand, the foundries and ore ridges, the tech level and its cap, coasts on the support ladder, the tax
  * drag on growth, hunger and unpaid upkeep, and that bad sections of the barony's own are refused.
  *
- *   php tests/baronies.php <path to realmforge> [<rulesets folder>, default rulesets]
+ *   php tests/empire/baronies.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
-$usage = "tests/baronies.php";
-require __DIR__ . "/lib/check.php";
+$usage = "tests/empire/baronies.php";
+require dirname(__DIR__) . "/lib/check.php";
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;

@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 /**
  * What every package check shares: the engine path from the command line, the engine's autoloader, and check(),
- * which prints one line per check and counts the failures in $fail. A check file sets $usage and requires this.
+ * which prints one line per check and counts the failures in $fail. A check file sets $usage (its own path,
+ * tests/<family>/<key>.php) and requires this.
  */
 if (!isset($argv[1])) {
     fwrite(STDERR, "Usage: php $usage <path to realmforge> [<rulesets folder>]\n");
     exit(2);
 }
 $engine = $argv[1];
-$dir = $argv[2] ?? dirname(__DIR__, 2) . '/rulesets';
+// A check lives in tests/<family>/ and its ruleset in rulesets/<family>/<key>/.
+$dir = $argv[2] ?? dirname(__DIR__, 2) . '/rulesets/' . basename(dirname($usage));
 require "$engine/src/autoload.php";
 $fail = 0;
 

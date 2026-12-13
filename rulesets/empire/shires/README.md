@@ -7,7 +7,7 @@
 | Key | `shires` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.2` |
+| Engine | RealmForge `^0.2 \|\| ^0.3` |
 | Turn model | Daily turns (a month of 20 days each real day) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -140,7 +140,7 @@ RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMF
 
 ## Installing
 
-1. Check that your RealmForge version is one the manifest's `engine` takes (`^0.2`: 0.2.x).
+1. Check that your RealmForge version is one the manifest's `engine` takes (`^0.2 || ^0.3`: 0.2.x or 0.3.x).
 2. Copy this folder to `rulesets/shires/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

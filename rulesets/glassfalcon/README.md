@@ -196,7 +196,7 @@ format and every config section.
 | File | What it holds |
 |------|---------------|
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
-| `config.php` | Every game number, the county's own rules included (`labour`, `peoples`, `approval`, `research`, `storage`, `training`, `bank`, `mine`, `walls`, `skyhold`, `books`) |
+| `config.php` | Every game number, the county's own rules included (`labour`, `peoples`, `approval`, `research`, `storage`, `training`, `bank_interest`, `mine`, `walls`, `skyhold`, `books`) |
 | `src/FalconRuleset.php` | The rules of its own: the trades and their skill, the peoples' traits, approval, research, storage, training, the counting house, the mine, the walls and the sky hold |
 | `lang/en.php` | The county's wording |
 | `README.md` | This page |

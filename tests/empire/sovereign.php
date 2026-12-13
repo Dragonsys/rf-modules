@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 /**
- * Checks for the Sovereign Stars ruleset (rulesets/sovereign) against a RealmForge checkout: the package loads, the
+ * Checks for the Sovereign Stars ruleset (rulesets/empire/sovereign) against a RealmForge checkout: the package loads, the
  * first two years worked out by hand, inflation, research, pollution, housing on the capitol worlds, the fleets' need
  * for commanders and tenders, the flagship, raids and invasions, the ladder and civil war, and that bad sections of the
  * empire's own are refused.
  *
- *   php tests/sovereign.php <path to realmforge> [<rulesets folder>, default rulesets]
+ *   php tests/empire/sovereign.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
-$usage = 'tests/sovereign.php';
-require __DIR__ . '/lib/check.php';
+$usage = 'tests/empire/sovereign.php';
+require dirname(__DIR__) . '/lib/check.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\EmpireState;

@@ -60,9 +60,13 @@ jobs:
       - name: Each package's checks
         run: |
           shopt -s nullglob
-          checks=(tests/*.php)
+          # One folder per game family (tests/empire/, ...); tests/lib/ holds what they share.
+          checks=()
+          for t in tests/*/*.php; do
+            [[ $t == tests/lib/* ]] || checks+=("$t")
+          done
           if [ ${#checks[@]} -eq 0 ]; then
-            echo '::notice::No package checks yet (tests/*.php)'
+            echo '::notice::No package checks yet (tests/<family>/*.php)'
             exit 0
           fi
           failed=0

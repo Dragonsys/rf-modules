@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 /**
- * Checks for the Shires of Arcady ruleset (rulesets/shires) against a RealmForge checkout: the package loads, the first
+ * Checks for the Shires of Arcady ruleset (rulesets/empire/shires) against a RealmForge checkout: the package loads, the first
  * days worked out by hand (matching the original's first three days), work days, income per head, tax and growth,
  * morale, learning, building on free acres, keeps, the attacks' damage, a day left unplayed, and that bad sections of
  * the shire's own are refused.
  *
- *   php tests/shires.php <path to realmforge> [<rulesets folder>, default rulesets]
+ *   php tests/empire/shires.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
-$usage = 'tests/shires.php';
-require __DIR__ . '/lib/check.php';
+$usage = 'tests/empire/shires.php';
+require dirname(__DIR__) . '/lib/check.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;

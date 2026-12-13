@@ -18,15 +18,17 @@ ships, settle and defend planets, and fight other captains and the galaxy's own 
 pirate decides where a captain is welcome, and rounds end with a winner. Rounds can be set up with game modes, map
 layouts and modifiers.
 
-## Based on BlackNova Traders
+## Based on Trade Wars 2002 and BlackNova Traders Enhanced Edition
 
-Starlane Traders is based on **BlackNova Traders**, the open-source web game, as extended in my own bnt-enhanced. Like
-them, Starlane Traders is a game of trading and fighting across a galaxy of sectors and ports, with ships to upgrade,
-planets to settle and a law to stay on the right side of.
+Starlane Traders is based, at its root, on **Trade Wars 2002** (TW2002), the BBS door game written by Gary Martin and
+later developed with John Pritchett. It comes to it by way of my own **BlackNova Traders Enhanced Edition**
+(bnt-enhanced), which grew out of the open-source BlackNova Traders. Like them, Starlane Traders is a game of trading
+and fighting across a galaxy of sectors and ports, with ships to upgrade, planets to settle and a law to stay on the
+right side of.
 
-It is a clean-room remake. Its rules will follow the original's mechanics; every name and line of text is new, and
-nothing is copied from the original game or its files. BlackNova Traders belongs to its authors; this project is not
-affiliated with or endorsed by them.
+It is a clean-room remake. Its rules will follow the originals' mechanics; every name and line of text is new, and
+nothing is copied from the original games or their files. Trade Wars 2002 belongs to its owners and BlackNova Traders
+to its authors; this project is not affiliated with or endorsed by them.
 
 ## State
 

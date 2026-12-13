@@ -1,0 +1,10 @@
+{
+    "key": "starlane",
+    "name": "Starlane Traders",
+    "tagline": "Trade between the stars, build up your ship and your fortune, and stay one jump ahead of the law.",
+    "version": "0.1.0-dev",
+    "family": "traders",
+    "engine": "^0.3",
+    "author": "Dragonsys",
+    "license": "CC BY-NC-SA 4.0"
+}

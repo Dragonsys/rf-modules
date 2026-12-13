@@ -5,23 +5,47 @@ style of the 1990s BBS door games. It runs families of games: empire games now, 
 trading (Traders) planned. The engine ships with the `demo` ruleset and the example module `chronicle`; the games and
 the extra modules live here, each package versioned and released on its own.
 
-The rulesets below are all empire games. Saga and Traders rulesets will join them when the engine supports those
-families.
+Every ruleset of the three families is here. The empire games run on today's engine; the Saga and Traders rulesets
+hold only their identity until RealmForge has those families.
 
 ## Rulesets
 
-| Ruleset | Game | Setting | Turn model |
-|---------|------|---------|------------|
-| `baronies` | Ashen Baronies | Post-apocalyptic baronies | Daily turns |
-| `glassfalcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns |
-| `sovereign` | Sovereign Stars | Space empires built on planets | Daily turns |
-| `shires` | Shires of Arcady | Medieval shires, where every order costs days of the month | Daily turns |
-| `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns |
+### Empire
 
-Every package is named after its own game, never after the game it is based on. Each ruleset is being built on its
-own branch (`feature/<key>`) and comes to `main` with its first release. A package not built yet holds only its
-identity, and a server running it shows "being forged". The design of each game is in RealmForge's
-[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
+| Ruleset | Game | Setting | Turn model | State |
+|---------|------|---------|------------|-------|
+| `baronies` | Ashen Baronies | Post-apocalyptic baronies | Daily turns | Built |
+| `glassfalcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns | Built |
+| `sovereign` | Sovereign Stars | Space empires built on planets | Daily turns | Built |
+| `shires` | Shires of Arcady | Medieval shires, where every order costs days of the month | Daily turns | Built |
+| `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns | Being forged |
+| `seventh` | Seventh Day | Optional: young gods competing for followers | Daily turns | Being forged |
+
+### Saga (character RPGs)
+
+| Ruleset | Game | Setting | State |
+|---------|------|---------|-------|
+| `wyrmhaven` | Wyrmhaven | A town-and-forest RPG with a wyrm at the top | Being forged |
+| `cafeteria` | Cafeteria Chaos | A school food fight for points | Being forged |
+| `deckrunner` | Deckrunner | Hacking through a grid of systems guarded by ICE | Being forged |
+| `halvenreach` | Houses of Halvenreach | A town of great houses that give quests | Being forged |
+| `wastes` | Crystal Wastes | Survival, gangs and fortresses on a wasteland map | Being forged |
+| `clanhold` | Clanhold | Leading a clan of fighters and its village | Being forged |
+| `durunghin` | Throne of Durunghin | Optional: a deep dungeon, a living town and a throne | Being forged |
+
+### Traders (space trading)
+
+| Ruleset | Game | Setting | State |
+|---------|------|---------|-------|
+| `starlane` | Starlane Traders | Trading and fighting across sectors and ports | Being forged |
+| `frontier` | Frontier | Exploring uncharted star systems | Being forged |
+
+Every package is named after its own game, never after the game it is based on. A package not built yet holds only
+its identity, and a server running it shows "being forged". Each ruleset is built on its own branch
+(`feature/<key>`) and comes to `main` with its first release. The design of each game is in RealmForge's plans:
+[empire](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md),
+[Saga](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md) and
+[Traders](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md).
 
 ## Layout
 

@@ -1,0 +1,10 @@
+{
+    "key": "wyrmhaven",
+    "name": "Wyrmhaven",
+    "tagline": "Fight through the forest a day at a time, rise level by level, and slay the wyrm to begin again stronger.",
+    "version": "0.1.0-dev",
+    "family": "saga",
+    "engine": "^0.3",
+    "author": "Dragonsys",
+    "license": "CC BY-NC-SA 4.0"
+}

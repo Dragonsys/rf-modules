@@ -98,7 +98,7 @@ Sovereign's Purse of 25,000 credits.
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's
-[docs/ENGINE_CHANGES.md](../../docs/ENGINE_CHANGES.md)):
+[docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md)):
 
 - setting the shipyards' split and the draft rate yourself, and the draft calling up marines when you are invaded
   (item 5);

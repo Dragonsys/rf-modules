@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Ashen Baronies' wording. It overrides lines of RealmForge's lang/engine/en.php in the voice of the wasteland and
+ * names every item of the ruleset ('name.<key>'). All of it is written new for this game.
+ */
+return [
+    // what a day brings
+    'event.explored' => 'Your work gangs cleared {acres} regions of ash into {land_type}.',
+    'event.produced' => 'The barony brought in {amount} {target}.',
+    'event.taxes' => 'The settlements paid {amount} {resource} in tithes this year.',
+    'event.fed' => 'Your people and troops ate {amount} rations.',
+    'event.famine' => 'Hunger: you were {short} rations short and {lost} people did not see the morning.',
+    'event.population' => 'Your people grew by {change} (shelter for {capacity}).',
+    'event.decay' => '{amount} {resource} rotted in the stores.',
+    'event.unrest_worse' => 'Support for your rule slips: your people are now {level}.',
+    'event.unrest_better' => 'Support for your rule returns: your people are now {level}.',
+    'news.founded' => 'A new banner rises over the ash: the barony of {empire}.',
+    'news.famine' => 'Hunger: you were {short} rations short and {lost} people did not see the morning.',
+    'news.unrest_worse' => 'Support for your rule slipped: your people are now {level}.',
+    'news.unrest_better' => 'Support for your rule returned: your people are now {level}.',
+
+    // stores
+    'name.gold' => 'Gold',
+    'name.food' => 'Rations',
+    'name.tech' => 'Tech points',
+    // regions
+    'name.coast' => 'Salt coasts',
+    'name.ridge' => 'Ore ridges',
+    'name.desert' => 'Sun flats',
+    'name.farm' => 'Farmland',
+    'name.river' => 'River valleys',
+    'name.foundry' => 'Foundries',
+    'name.city' => 'Cities',
+    'name.lab' => 'Labs',
+    // troops and spies
+    'name.infantry' => 'Infantry',
+    'name.jet' => 'Jets',
+    'name.turret' => 'Turrets',
+    'name.tank' => 'Tanks',
+    'name.spy' => 'Spies',
+    // what a turn is spent on
+    'action.arm_infantry' => 'Foundries: infantry',
+    'action.arm_jets' => 'Foundries: jets',
+    'action.arm_turrets' => 'Foundries: turrets',
+    'action.arm_tanks' => 'Foundries: tanks',
+    // attacks and espionage
+    'name.assault' => 'Assault',
+    'name.strike' => 'Lightning strike',
+    'name.siege' => 'Siege',
+    'name.scout' => 'Scout',
+    'name.unrest' => 'Stir unrest',
+    'name.desertion' => 'Buy deserters',
+    'name.dread' => 'Sow dread',
+    'name.sabotage' => 'Sabotage the stores',
+    // treaties
+    'name.toll' => 'Toll pact',
+    'name.guarded' => 'Guarded trade',
+    'name.open' => 'Open roads',
+    'name.watch' => 'Watch pact',
+    'name.works' => 'Works pact',
+    'name.shield' => 'Shield pact',
+    // popular support
+    'level.loyal' => 'Loyal',
+    'level.uneasy' => 'Uneasy',
+    'level.rioting' => 'Rioting',
+    'level.civil_war' => 'In civil war',
+    // honours
+    'hall.honour.widest' => 'Widest barony',
+    'hall.honour.mightiest' => 'Mightiest army',
+    'hall.honour.most_people' => 'Most people',
+];

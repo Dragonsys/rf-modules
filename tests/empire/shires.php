@@ -120,4 +120,13 @@ check('placeholders filled', unfilledPlaceholders($engine, "$dir/shires/lang/en.
 
 [$ok, $why] = Rulesets::offered(false, [], $dir);
 check('offered with verify off', in_array('shires', array_keys($ok), true), true);
+// Bonuses in force: the shire's standing rules are listed (not its workdays), and every modifier's parts multiply
+// to its total. A 25% tax, 80% morale, 5 keeps, and learning in housing and arms.
+$bonus = sourcesAddUp($r, $s->with(['taxRate' => 25, 'buildings' => ['keep' => 5] + $s->buildings,
+    'extra' => ['morale' => 80, 'learning' => ['housing' => 2, 'arms' => 1]] + $s->extra]));
+if ($bonus !== null) {
+    check('bonuses: own rules listed', $bonus[0], ['forts', 'learning:arms', 'learning:housing', 'morale', 'tax']);
+    check('bonuses: parts add up', $bonus[1], []);
+}
+
 finish();

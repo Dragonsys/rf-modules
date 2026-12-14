@@ -88,4 +88,10 @@ return [
     'hall.honour.acres' => 'Broadest lands',
     'hall.honour.armies' => 'Strongest host',
     'hall.honour.folk' => 'Most folk',
+    // the shire's own rules in the Bonuses in force panel
+    'rule.learning:housing' => 'Learning in building',
+    'rule.learning:arms' => 'Learning in the armoury',
+    'rule.tax' => 'The tax rate',
+    'rule.morale' => 'Morale',
+    'rule.forts' => 'Keeps',
 ];

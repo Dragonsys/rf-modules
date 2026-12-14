@@ -117,4 +117,11 @@ check('placeholders filled', unfilledPlaceholders($engine, "$dir/sovereign/lang/
 
 [$ok, $why] = Rulesets::offered(false, [], $dir);
 check('offered with verify off', in_array('sovereign', array_keys($ok), true), true);
+// Bonuses in force: size inflation and research are listed, and every modifier's parts multiply to its total.
+$bonus = sourcesAddUp($r, $s->with(['land' => ['research' => 20] + $s->land]));
+if ($bonus !== null) {
+    check('bonuses: own rules listed', $bonus[0], ['inflation', 'research']);
+    check('bonuses: parts add up', $bonus[1], []);
+}
+
 finish();

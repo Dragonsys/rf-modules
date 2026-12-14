@@ -58,3 +58,40 @@ function unfilledPlaceholders(string $engine, string $rulesetLang): array
     }
     return $out;
 }
+
+/**
+ * Where a ruleset's standing modifiers come from must add up: for every modifier any source lists, its parts multiply
+ * to modifier() (or, for a bonus, a `+` name, add up to bonus()). Use a state with no timed effects or treaties, whose
+ * parts the engine lists itself.
+ *
+ * @return array{0:list<string>,1:list<string>}|null the rule keys listed (sorted) and each modifier whose parts don't
+ *     add up, or null on an engine without modifierSources() (before 0.3.0)
+ */
+function sourcesAddUp(object $ruleset, object $state): ?array
+{
+    if (!method_exists(\RealmForge\Rulesets\RulesetInterface::class, 'modifierSources')) {
+        return null;
+    }
+    $parts = [];
+    $rules = [];
+    foreach ($ruleset->modifierSources($state) as $src) {
+        if ($src['kind'] === 'rule') {
+            $rules[] = $src['key'];
+        }
+        foreach ($src['modifiers'] as $name => $value) {
+            $parts[(string)$name][] = (float)$value;
+        }
+    }
+    $wrong = [];
+    foreach ($parts as $name => $values) {
+        $name = (string)$name;
+        $bonus = str_starts_with($name, '+');
+        $got = $bonus ? array_sum($values) : array_product($values);
+        $want = $bonus ? $ruleset->bonus($state, $name) : $ruleset->modifier($state, $name);
+        if (abs($got - $want) > 1e-9) {
+            $wrong[] = "$name: parts $got, total $want";
+        }
+    }
+    sort($rules);
+    return [$rules, $wrong];
+}

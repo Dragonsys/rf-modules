@@ -114,4 +114,13 @@ check('placeholders filled', unfilledPlaceholders($engine, "$dir/glassfalcon/lan
 
 [$ok, $why] = Rulesets::offered(false, [], $dir);
 check('offered with verify off', in_array('glassfalcon', array_keys($ok), true), true);
+// Bonuses in force: dwarves build free (listed under their race) and lore cuts upkeep; every modifier's parts
+// multiply to its total.
+$d = $r->newEmpire(['race' => 'dwarf']);
+$bonus = sourcesAddUp($r, $d->with(['resources' => ['lore' => 500] + $d->resources]));
+if ($bonus !== null) {
+    check('bonuses: own rules listed', $bonus[0], ['research']);
+    check('bonuses: parts add up', $bonus[1], []);
+}
+
 finish();

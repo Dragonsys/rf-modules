@@ -105,6 +105,47 @@ class FalconRuleset extends ConfigRuleset
         return $m;
     }
 
+    /**
+     * The engine's sources (race, buildings, settings) and the county's own: a people that builds for nothing (listed
+     * under its race), and research's cut on every upkeep.
+     */
+    public function modifierSources(EmpireState $state): array
+    {
+        $out = parent::modifierSources($state);
+        if ($this->trait($state, 'free_buildings') === true) {
+            $out[] = ['kind' => 'race', 'key' => (string)$state->race, 'count' => 1,
+                'modifiers' => ['build_cost' => 0.0]];
+        }
+        $cut = $this->researchCut($state);
+        if ($cut > 0) {
+            $mods = [];
+            foreach ($this->upkeepResources() as $resource) {
+                $mods["upkeep.$resource"] = 1 - $cut;
+            }
+            if ($mods !== []) {
+                $out[] = ['kind' => 'rule', 'key' => 'research', 'count' => 1, 'modifiers' => $mods];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Every resource some land, building or unit costs in upkeep.
+     * @return list<string>
+     */
+    private function upkeepResources(): array
+    {
+        $out = [];
+        $defs = [...array_values($this->landTypes()), ...array_values($this->buildings()),
+            ...array_values($this->units())];
+        foreach ($defs as $def) {
+            foreach (array_keys($def['upkeep'] ?? []) as $resource) {
+                $out[] = (string)$resource;
+            }
+        }
+        return array_values(array_unique($out));
+    }
+
     /** The share research takes off every upkeep: lore per acre x per_point, up to max_cut. */
     public function researchCut(EmpireState $s): float
     {

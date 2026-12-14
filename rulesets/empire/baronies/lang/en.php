@@ -71,4 +71,8 @@ return [
     'hall.honour.widest' => 'Widest barony',
     'hall.honour.mightiest' => 'Mightiest army',
     'hall.honour.most_people' => 'Most people',
+    // the barony's own rules in the Bonuses in force panel; a region reads "Regions (Ore ridges)"
+    'rule.region' => 'Regions',
+    'rule.tech' => 'Tech level',
+    'rule.tax' => 'The tithe',
 ];

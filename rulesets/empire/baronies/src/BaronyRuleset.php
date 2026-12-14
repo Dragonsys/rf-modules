@@ -38,6 +38,40 @@ class BaronyRuleset extends ConfigRuleset
     public function modifier(EmpireState $state, string $name, ?string $action = null): float
     {
         $m = parent::modifier($state, $name, $action);
+        foreach ($this->ruleFactors($state, $name) as $factor) {
+            $m *= $factor;
+        }
+        return $m;
+    }
+
+    /**
+     * The engine's sources (race, buildings, settings) and the barony's own rules: each ore-ridge-like region, the
+     * tech level and the tithe drag, with the factor each puts on every modifier it touches now.
+     */
+    public function modifierSources(EmpireState $state): array
+    {
+        $out = parent::modifierSources($state);
+        $rules = [];
+        foreach ($this->ruleNames() as $name) {
+            foreach ($this->ruleFactors($state, $name) as $rule => $factor) {
+                if (abs($factor - 1.0) > 1e-9) {
+                    $rules[$rule][$name] = $factor;
+                }
+            }
+        }
+        foreach ($rules as $rule => $mods) {
+            $out[] = ['kind' => 'rule', 'key' => (string)$rule, 'count' => 1, 'modifiers' => $mods];
+        }
+        return $out;
+    }
+
+    /**
+     * What each of the barony's own rules multiplies a modifier by now, keyed by rule (region:<type>, tech, tax).
+     * modifier() applies all of them; modifierSources() lists them.
+     * @return array<string,float>
+     */
+    private function ruleFactors(EmpireState $state, string $name): array
+    {
         $groups = [$name];
         if (str_starts_with($name, 'production.')) {
             $groups[] = 'production';
@@ -49,13 +83,15 @@ class BaronyRuleset extends ConfigRuleset
             $groups[] = 'upkeep';
         }
 
+        $out = [];
         $total = $state->totalLand();
         if ($total > 0) {
             foreach ($this->config['region_bonuses'] ?? [] as $type => $bonus) {
                 $share = min(($state->land[$type] ?? 0) / $total, (float)$bonus['max_share']);
                 foreach ($groups as $g) {
                     if (isset($bonus['modifiers'][$g])) {
-                        $m *= 1 + (float)$bonus['modifiers'][$g] * $share;
+                        $out["region:$type"] = ($out["region:$type"] ?? 1.0)
+                            * (1 + (float)$bonus['modifiers'][$g] * $share);
                     }
                 }
             }
@@ -66,7 +102,8 @@ class BaronyRuleset extends ConfigRuleset
             $points = min($state->resource($t['resource']), (int)$t['max_points']);
             foreach ($groups as $g) {
                 if (isset($t['modifiers'][$g])) {
-                    $m *= max(0.0, 1 + (float)$t['per_point'] * (float)$t['modifiers'][$g] * $points);
+                    $out['tech'] = ($out['tech'] ?? 1.0)
+                        * max(0.0, 1 + (float)$t['per_point'] * (float)$t['modifiers'][$g] * $points);
                 }
             }
         }
@@ -74,9 +111,32 @@ class BaronyRuleset extends ConfigRuleset
         if ($name === 'growth' && isset($this->config['tax_drag'])) {
             $d = $this->config['tax_drag'];
             $over = max(0, $state->taxRate - (int)$d['above']);
-            $m *= max(0.0, 1 - (float)$d['growth_per_point'] * $over);
+            $out['tax'] = max(0.0, 1 - (float)$d['growth_per_point'] * $over);
         }
-        return $m;
+        return $out;
+    }
+
+    /**
+     * Every modifier name the barony's own rules can touch: the production of whatever its regions and buildings
+     * produce, the upkeep of every resource something costs in upkeep, and income, attack, defence and growth.
+     * @return list<string>
+     */
+    private function ruleNames(): array
+    {
+        $names = ['income', 'attack', 'defence', 'growth'];
+        foreach ([...array_values($this->landTypes()), ...array_values($this->buildings())] as $def) {
+            foreach (array_keys($def['produces'] ?? []) as $target) {
+                $names[] = "production.$target";
+            }
+        }
+        $defs = [...array_values($this->landTypes()), ...array_values($this->buildings()),
+            ...array_values($this->units())];
+        foreach ($defs as $def) {
+            foreach (array_keys($def['upkeep'] ?? []) as $resource) {
+                $names[] = "upkeep.$resource";
+            }
+        }
+        return array_values(array_unique($names));
     }
 
     /** The tech level shown to the player: the points held, up to the cap. */

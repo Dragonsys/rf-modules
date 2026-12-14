@@ -101,18 +101,60 @@ class ShiresRuleset extends ConfigRuleset
         if ($workday !== null && $action !== $workday) {
             return 0.0;
         }
-        $morale = $this->morale($state) / 100;
-        return match ($name) {
-            'production.grain' => $m * (1 + $this->learning($state, 'fields')),
-            'production.silver' => $m * (1 + $this->learning($state, 'mines')),
-            'housing' => $m * (1 + $this->learning($state, 'housing')),
-            'unit_cost' => $m * (1 - $this->learning($state, 'arms')),
-            'growth' => $m * max(0.0, 1 + ($this->config['people']['tax_par'] - $state->taxRate)
-                * $this->config['people']['tax_drag']),
-            'attack' => $m * $morale,
-            'defence' => $m * $morale * $this->fortFactor($state),
-            default => $m,
-        };
+        foreach ($this->ruleFactors($state, $name) as $factor) {
+            $m *= $factor;
+        }
+        return $m;
+    }
+
+    /**
+     * The engine's sources (race, buildings, settings) and the shire's own standing rules: learning, the tax's drag on
+     * growth, morale and the keeps. Workdays are left out, and so is learning on the produce of a workday (grain,
+     * silver): outside a harvest or dig day those modifiers are 0, so they aren't standing bonuses.
+     */
+    public function modifierSources(EmpireState $state): array
+    {
+        $out = parent::modifierSources($state);
+        $rules = [];
+        foreach (['housing', 'unit_cost', 'growth', 'attack', 'defence'] as $name) {
+            foreach ($this->ruleFactors($state, $name) as $rule => $factor) {
+                if (abs($factor - 1.0) > 1e-9) {
+                    $rules[$rule][$name] = $factor;
+                }
+            }
+        }
+        foreach ($rules as $rule => $mods) {
+            $out[] = ['kind' => 'rule', 'key' => (string)$rule, 'count' => 1, 'modifiers' => $mods];
+        }
+        return $out;
+    }
+
+    /**
+     * What each of the shire's own rules multiplies a modifier by now, keyed by rule (learning:<area>, tax, morale,
+     * forts). modifier() applies all of them; modifierSources() lists the standing ones.
+     * @return array<string,float>
+     */
+    private function ruleFactors(EmpireState $state, string $name): array
+    {
+        $learning = ['production.grain' => 'fields', 'production.silver' => 'mines', 'housing' => 'housing',
+            'unit_cost' => 'arms'];
+        $out = [];
+        if (isset($learning[$name])) {
+            $area = $learning[$name];
+            $out["learning:$area"] = $name === 'unit_cost' ? 1 - $this->learning($state, $area)
+                : 1 + $this->learning($state, $area);
+        }
+        if ($name === 'growth') {
+            $out['tax'] = max(0.0, 1 + ($this->config['people']['tax_par'] - $state->taxRate)
+                * $this->config['people']['tax_drag']);
+        }
+        if ($name === 'attack' || $name === 'defence') {
+            $out['morale'] = $this->morale($state) / 100;
+        }
+        if ($name === 'defence') {
+            $out['forts'] = $this->fortFactor($state);
+        }
+        return $out;
     }
 
     /** A building needs an acre with nothing on it. */

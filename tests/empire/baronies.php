@@ -100,4 +100,12 @@ check('placeholders filled', unfilledPlaceholders($engine, "$dir/baronies/lang/e
 
 [$ok, $why] = Rulesets::offered(false, [], $dir);
 check('offered with verify off', in_array('baronies', array_keys($ok), true), true);
+// Bonuses in force: the barony's own rules are listed, and every modifier's parts multiply to its total.
+// 5 of 15 regions are ore ridges (+25% troops at most), 200 tech points, a 25% tithe.
+$bonus = sourcesAddUp($r, $s->with(['taxRate' => 25, 'resources' => ['tech' => 200] + $s->resources]));
+if ($bonus !== null) {
+    check('bonuses: own rules listed', $bonus[0], ['region:ridge', 'tax', 'tech']);
+    check('bonuses: parts add up', $bonus[1], []);
+}
+
 finish();

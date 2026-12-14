@@ -217,4 +217,6 @@ return [
     'hall.honour.widest' => 'Widest county',
     'hall.honour.mightiest' => 'Mightiest army',
     'hall.honour.most_people' => 'Most people',
+    // the county's own rule in the Bonuses in force panel
+    'rule.research' => 'Lore',
 ];

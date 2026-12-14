@@ -71,12 +71,55 @@ class SovereignRuleset extends ConfigRuleset
     public function modifier(EmpireState $state, string $name, ?string $action = null): float
     {
         $m = parent::modifier($state, $name, $action);
+        foreach ($this->ruleFactors($state, $name) as $factor) {
+            $m *= $factor;
+        }
+        return $m;
+    }
+
+    /**
+     * The engine's sources (race, buildings, settings) and the empire's own rules: the size inflation on unit costs
+     * and upkeep, and research's lift on credits and food.
+     */
+    public function modifierSources(EmpireState $state): array
+    {
+        $out = parent::modifierSources($state);
+        $names = ['unit_cost', 'production.credits', 'production.food'];
+        $defs = [...array_values($this->landTypes()), ...array_values($this->buildings()),
+            ...array_values($this->units())];
+        foreach ($defs as $def) {
+            foreach (array_keys($def['upkeep'] ?? []) as $resource) {
+                $names[] = "upkeep.$resource";
+            }
+        }
+        $rules = [];
+        foreach (array_unique($names) as $name) {
+            foreach ($this->ruleFactors($state, $name) as $rule => $factor) {
+                if (abs($factor - 1.0) > 1e-9) {
+                    $rules[$rule][$name] = $factor;
+                }
+            }
+        }
+        foreach ($rules as $rule => $mods) {
+            $out[] = ['kind' => 'rule', 'key' => (string)$rule, 'count' => 1, 'modifiers' => $mods];
+        }
+        return $out;
+    }
+
+    /**
+     * What each of the empire's own rules multiplies a modifier by now, keyed by rule (inflation, research).
+     * modifier() applies all of them; modifierSources() lists them.
+     * @return array<string,float>
+     */
+    private function ruleFactors(EmpireState $state, string $name): array
+    {
         $inflation = $this->config['inflation'];
         return match (true) {
-            $name === 'unit_cost' => $m * $this->sizeFactor($state, (float)$inflation['unit_cost']),
-            str_starts_with($name, 'upkeep.') => $m * $this->sizeFactor($state, (float)$inflation['upkeep']),
-            $name === 'production.credits', $name === 'production.food' => $m * $this->researchLift($state),
-            default => $m,
+            $name === 'unit_cost' => ['inflation' => $this->sizeFactor($state, (float)$inflation['unit_cost'])],
+            str_starts_with($name, 'upkeep.')
+                => ['inflation' => $this->sizeFactor($state, (float)$inflation['upkeep'])],
+            $name === 'production.credits', $name === 'production.food' => ['research' => $this->researchLift($state)],
+            default => [],
         };
     }
 

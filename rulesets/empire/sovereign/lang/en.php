@@ -95,4 +95,7 @@ return [
     'hall.honour.planets' => 'Widest dominion',
     'hall.honour.weapons' => 'Mightiest fleet',
     'hall.honour.people' => 'Most populous',
+    // the empire's own rules in the Bonuses in force panel
+    'rule.inflation' => 'Size of the empire',
+    'rule.research' => 'Laboratory worlds',
 ];

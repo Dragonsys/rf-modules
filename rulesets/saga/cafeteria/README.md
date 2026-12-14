@@ -7,7 +7,7 @@
 | Key | `cafeteria` |
 | Version | 0.1.0-dev |
 | Family | saga |
-| Engine | RealmForge `^0.3` |
+| Engine | RealmForge `^0.3 \|\| ^0.4` |
 | Turn model | Daily turns |
 | License | CC BY-NC-SA 4.0 or later |
 

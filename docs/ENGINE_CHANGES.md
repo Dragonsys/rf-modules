@@ -24,7 +24,7 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 |---|--------|-----------|--------|-------------|
 | 12 | [A daily clock of minutes](#12-a-daily-clock-of-minutes) | `cornerkings` | The whole game's pace | Built in dev for 0.4.0, [#146](https://github.com/Dragonsys/realmforge/pull/146) |
 | 25 | [Rounds that players end](#25-rounds-that-players-end) | `cornerkings`, `seventh` | Buying the diner; the last god standing and the final battle | 0.4.0 part 3, [#136](https://github.com/Dragonsys/realmforge/issues/136) |
-| 26 | [Defeat, death, abdication and idle empires](#26-defeat-death-abdication-and-idle-empires) | `seventh`, `baronies`, `shires`, `glassfalcon` | Banishing and killing gods, dead baronies, starting over | 0.4.0 part 2, [#135](https://github.com/Dragonsys/realmforge/issues/135) |
+| 26 | [Defeat, death, abdication and idle empires](#26-defeat-death-abdication-and-idle-empires) | `seventh`, `baronies`, `shires`, `glassfalcon` | Banishing and killing gods, dead baronies, starting over | Built in dev for 0.4.0, [#147](https://github.com/Dragonsys/realmforge/pull/147) |
 | 27 | [Offers a player answers, and random events](#27-offers-a-player-answers-and-random-events) | `sovereign`, `glassfalcon` (optional) | Black-market superweapons, mercenary offers, yearly events | 0.4.0 part 4, [#137](https://github.com/Dragonsys/realmforge/issues/137) |
 | 29 | [Modules that change an empire](#29-modules-that-change-an-empire) | `cornerkings`, `sovereign`, `baronies` | A casino, a lottery, a bank as a module | 0.4.0 part 5, [#138](https://github.com/Dragonsys/realmforge/issues/138) |
 | 30 | [Group attacks and nations](#30-group-attacks-and-nations) | `shires`, `glassfalcon`, `baronies` (optional) | Joint attacks; nations with an elected leader | Later, with play between servers |
@@ -121,6 +121,11 @@ through `restartState()`; `baronies`' "start again the next day" is `cooldown_ho
 
 **Added to the plan since** ([#144](https://github.com/Dragonsys/realmforge/issues/144)): a private `you_fell` notice
 to the empire that fell, saying who brought it down, why, and whether and when it may start again.
+
+**Built in RealmForge's dev branch** ([#147](https://github.com/Dragonsys/realmforge/pull/147)), so it leaves this
+page with the 0.4.0 release; the `defeat` section is documented in RealmForge's `docs/RULESETS.md` ("Defeat and
+starting over"). `baronies` (overrun, abdicating, starting again the next day), `shires` and `glassfalcon`
+(abdicating, starting over, idle empires cleared after 7 days) use it; `seventh` will when it is built.
 
 ## 27. Offers a player answers, and random events
 
@@ -264,10 +269,10 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
 
 What each ruleset still waits on:
 
-- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Defeat and starting over (26),
-  offers and events (27) and the lottery (29) add fidelity, and group attacks (30) come with play between servers.
+- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Offers and events (27) and the
+  lottery (29) add fidelity, and group attacks (30) come with play between servers.
 - **`cornerkings`:** 25, then 29 for the casino (12 is built in RealmForge's dev branch).
-- **`seventh`:** 25 and 26.
+- **`seventh`:** 25 (26 is built in RealmForge's dev branch).
 
-Item 12 is built, and 25, 26, 27 and 29 are in RealmForge's 0.4.0 plan, which makes `cornerkings` and `seventh`
-playable.
+Items 12 and 26 are built, and 25, 27 and 29 are in RealmForge's 0.4.0 plan, which makes `cornerkings` and
+`seventh` playable.

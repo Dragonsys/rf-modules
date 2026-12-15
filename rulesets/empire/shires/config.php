@@ -183,6 +183,15 @@ return [
     // a day left unplayed harvests when the grain won't last a day, and digs otherwise
     'idle' => ['harvest' => 'harvest', 'otherwise' => 'dig', 'days' => 1],
 
+    // A lord may abdicate and take up a new shire at once, once a round; a shire nobody has played for 7 days is
+    // cleared from the round.
+    'defeat' => [
+        'abdicate' => 'dead',
+        'restart' => ['allowed' => true],
+        'idle_days' => 7,
+        'idle_action' => 'delete',
+    ],
+
     'honours' => ['acres' => 'land', 'armies' => 'military', 'folk' => 'population'],
 
     // Worth: 10 an acre, 1 a person, the buildings by a hundredth of their price, troops by a hundredth of theirs and

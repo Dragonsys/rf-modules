@@ -95,4 +95,10 @@ return [
     'rule.tax' => 'The tax rate',
     'rule.morale' => 'Morale',
     'rule.forts' => 'Keeps',
+
+    // giving up a shire
+    'reason.abdicated' => 'its lord gave up the shire',
+    'reason.idle' => 'it was left untended too long',
+    'status.dead' => 'Abandoned',
+    'news.empire_removed' => '{empire} was cleared from Arcady: nobody tended it for {days} days.',
 ];

@@ -108,4 +108,19 @@ if ($bonus !== null) {
     check('bonuses: parts add up', $bonus[1], []);
 }
 
+// Overrun: a barony with no troops that can defend loses every region to a won battle, and its military but spies
+$bare = $s->with(['units' => ['jet' => 5, 'spy' => 3]]);
+$out = $r->battleOutcome('assault', ['won' => true], 0.2, $s, $bare);
+check('overrun', [$out['defender']->totalLand(), $out['attacker']->totalLand(), $out['defender']->units, $out['destroyed']],
+    [0, 30, ['spy' => 3], ['jet' => 5]]);
+check('defended barony keeps land', $r->battleOutcome('assault', ['won' => true], 0.2, $s, $s)['defender']->totalLand() > 0, true);
+check('battle lost keeps all', $r->battleOutcome('assault', ['won' => false], 0.2, $s, $bare)['defender']->totalLand(), 15);
+if (method_exists($r, 'defeated')) {
+    $d = $r->defeat();
+    check('overrun barony falls', $r->defeated($out['defender']), ['state' => 'dead', 'reason' => 'overrun']);
+    check('standing barony stays', $r->defeated($s), null);
+    check('abdicate, start again next day', [$d['abdicate'], $d['restart']['allowed'], $d['restart']['cooldown_hours']],
+        ['dead', true, 24]);
+}
+
 finish();

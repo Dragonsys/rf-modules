@@ -77,6 +77,11 @@ troops fight at 85% for a day) or **sabotage the stores** (100,000: 5% of their 
 when your spies per acre outmatch theirs; a failed one loses a tenth of the spies sent and may tell the target who
 sent them.
 
+A barony with no troops left that can defend it (infantry, turrets or tanks) that loses a battle is **overrun**: every
+region goes to the attacker and its jets are lost. From RealmForge 0.4, a barony with no land left falls and is listed
+in ashes below the living in the rankings. A baron may also abdicate; either way, a fresh barony may start the next
+day, once a round.
+
 ### Rule and diplomacy
 
 Popular support runs from loyal to uneasy, rioting and civil war. A year of hunger or unpaid upkeep pushes it down a
@@ -139,7 +144,7 @@ format and every config section.
 |------|---------------|
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number |
-| `src/BaronyRuleset.php` | The rules of its own: ore ridges speeding the foundries (`region_bonuses`), the tech level (`tech`), coasts that fade with support (`support_output`) and the tax drag on growth (`tax_drag`) |
+| `src/BaronyRuleset.php` | The rules of its own: ore ridges speeding the foundries (`region_bonuses`), the tech level (`tech`), coasts that fade with support (`support_output`), the tax drag on growth (`tax_drag`) and an army-less barony overrun in battle |
 | `lang/en.php` | The barony's wording |
 | `README.md` | This page |
 

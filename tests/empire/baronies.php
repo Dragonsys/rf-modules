@@ -123,4 +123,10 @@ if (method_exists($r, 'defeated')) {
         ['dead', true, 24]);
 }
 
+// Each round modifier the engine offers for the game (RealmForge 0.4) still loads and plays a day
+$mods = roundModifiersWork($r, []);
+if ($mods !== null) {
+    check('round modifiers work', $mods, []);
+}
+
 finish();

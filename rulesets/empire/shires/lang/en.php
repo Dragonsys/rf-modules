@@ -19,6 +19,7 @@ return [
     'event.unrest_better' => 'Bread is back on every table: the shire is now {level}.',
     'event.rallied' => 'You rode out among your folk and raised their spirits: morale is {morale}%.',
     'event.studied' => 'Your scholars spent the day on {area}: it now gives {percent}%.',
+    'news.turns_auto' => 'Days you left unplayed were spent for you on the fields or in the mines: {turns} of them.',
     'news.founded' => 'A new shire takes its place in Arcady: {empire}.',
     'news.famine' => 'Famine: the granaries came up {short} bushels short, and {lost} folk were lost.',
     'news.unrest_worse' => 'Empty bellies grumbled across the shire: it is now {level}.',

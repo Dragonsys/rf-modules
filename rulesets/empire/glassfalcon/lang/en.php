@@ -225,4 +225,6 @@ return [
     'reason.idle' => 'its throne stood empty too long',
     'status.dead' => 'Passed from the realm',
     'news.empire_removed' => '{empire} has passed from the realm: its throne stood empty for {days} days.',
+    // the Round page's Falling section (RealmForge 0.4)
+    'round.fmt.abdicate' => 'A ruler may lay down the crown, and the county then passes from the realm.',
 ];

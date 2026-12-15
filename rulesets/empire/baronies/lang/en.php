@@ -80,4 +80,8 @@ return [
     'reason.overrun' => 'it was overrun, with no army left to hold its regions',
     'reason.abdicated' => 'its baron gave up the seat',
     'status.dead' => 'In ashes',
+    // the Round page's Falling section (RealmForge 0.4); "the day after" is defeat.restart.cooldown_hours, 24
+    'round.note.defeat' => 'A barony with no army left that loses a battle is overrun: every region goes to the attacker, and the barony lies in ashes.',
+    'round.fmt.abdicate' => 'A baron may give up the seat, and the barony then lies in ashes.',
+    'round.fmt.restart_wait' => 'A fresh barony may be founded {times} a round, the day after the old one fell.',
 ];

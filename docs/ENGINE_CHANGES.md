@@ -5,11 +5,12 @@ engine itself. This page records each change, why it is needed, and which packag
 work can pick them up. A change leaves this page once it is in a RealmForge release; a package that needs it then
 raises its `engine` range.
 
-Last checked on 2026-12-15 against RealmForge's `dev` branch at 0.4.0-dev (e12f86f), with the 0.4.0 plan's parts 1 to
-4 built ([#146](https://github.com/Dragonsys/realmforge/pull/146), [#147](https://github.com/Dragonsys/realmforge/pull/147);
+Last checked on 2026-12-15 against RealmForge's `dev` branch at 0.4.0-dev (0eeb535), with the 0.4.0 plan's parts 1 to
+5 built ([#146](https://github.com/Dragonsys/realmforge/pull/146), [#147](https://github.com/Dragonsys/realmforge/pull/147);
 part 3 in [#150](https://github.com/Dragonsys/realmforge/pull/150), [#152](https://github.com/Dragonsys/realmforge/pull/152)
 and [#155](https://github.com/Dragonsys/realmforge/pull/155); part 4 in [#156](https://github.com/Dragonsys/realmforge/pull/156)
-and [#157](https://github.com/Dragonsys/realmforge/pull/157)), and the rest of the plan (`docs/ENGINE_PLAN.md` in
+and [#157](https://github.com/Dragonsys/realmforge/pull/157); part 5 in [#158](https://github.com/Dragonsys/realmforge/pull/158)
+and [#159](https://github.com/Dragonsys/realmforge/pull/159)), and the rest of the plan (`docs/ENGINE_PLAN.md` in
 RealmForge, [#139](https://github.com/Dragonsys/realmforge/pull/139) and
 [#145](https://github.com/Dragonsys/realmforge/pull/145)). The list
 covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional `cornerkings` and
@@ -29,7 +30,7 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 | 25 | [Rounds that players end](#25-rounds-that-players-end) | `cornerkings`, `seventh` | Buying the diner; the last god standing and the final battle | Built in dev for 0.4.0, [#150](https://github.com/Dragonsys/realmforge/pull/150) |
 | 26 | [Defeat, death, abdication and idle empires](#26-defeat-death-abdication-and-idle-empires) | `seventh`, `baronies`, `shires`, `glassfalcon` | Banishing and killing gods, dead baronies, starting over | Built in dev for 0.4.0, [#147](https://github.com/Dragonsys/realmforge/pull/147) |
 | 27 | [Offers a player answers, and random events](#27-offers-a-player-answers-and-random-events) | `sovereign`, `glassfalcon` (optional) | Black-market superweapons, mercenary offers, yearly events | Built in dev for 0.4.0, [#156](https://github.com/Dragonsys/realmforge/pull/156) and [#157](https://github.com/Dragonsys/realmforge/pull/157) |
-| 29 | [Modules that change an empire](#29-modules-that-change-an-empire) | `cornerkings`, `sovereign`, `baronies` | A casino, a lottery, a bank as a module | 0.4.0 part 5, [#138](https://github.com/Dragonsys/realmforge/issues/138) |
+| 29 | [Modules that change an empire](#29-modules-that-change-an-empire) | `cornerkings`, `sovereign`, `baronies` | A casino, a lottery, a bank as a module | Built in dev for 0.4.0, [#158](https://github.com/Dragonsys/realmforge/pull/158) and [#159](https://github.com/Dragonsys/realmforge/pull/159) |
 | 30 | [Group attacks and nations](#30-group-attacks-and-nations) | `shires`, `glassfalcon`, `baronies` (optional) | Joint attacks; nations with an elected leader | Later, with play between servers |
 | 31 | [Smaller things](#31-smaller-things) | several (optional) | Convenience and flavour | Later, each when its code is touched |
 
@@ -188,6 +189,11 @@ hook points: `empire.turn_ended` (each turn, economy tick, calendar slot or nigh
 the overseer pay 12% of each prize from its round pool (item 9). A module pays into or out of a round pool with
 `Play::pool(string $key, int $amount)`, for the pools its `modules.<name>.allow` names as `pool.<key>`.
 
+**Built in RealmForge's dev branch** (the host and `Play` in [#158](https://github.com/Dragonsys/realmforge/pull/158),
+the hook points `empire.turn_ended` and `round.daily` with `EmpireChange` in
+[#159](https://github.com/Dragonsys/realmforge/pull/159)), so it leaves this page with the 0.4.0 release. The modules
+themselves (`cornerkings`' casino, `sovereign`'s lottery, a `baronies` bank) are not written yet.
+
 ## 30. Group attacks and nations
 
 *Optional.* **Why.** `shires`: several counties pool armies against one county, or against a whole nation, for a
@@ -284,10 +290,11 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
 
 What each ruleset still waits on:
 
-- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Offers and events (27, built
-  in RealmForge's dev branch) and the lottery (29) add fidelity, and group attacks (30) come with play between servers.
-- **`cornerkings`:** 29 for the casino (12 and 25 are built in RealmForge's dev branch).
+- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Offers and events (27) and the
+  lottery (29), both built in RealmForge's dev branch, add fidelity, and group attacks (30) come with play between servers.
+- **`cornerkings`:** nothing in the engine; its casino is a module still to write (12, 25 and 29 are built in
+  RealmForge's dev branch).
 - **`seventh`:** nothing that blocks play (25 and 26 are built in RealmForge's dev branch).
 
-Items 12, 25, 26 and 27 are built, which makes `seventh` playable, and 29 is in RealmForge's 0.4.0 plan; it makes
-`cornerkings` playable.
+Items 12, 25, 26, 27 and 29 are built in RealmForge's dev branch, which makes `seventh` playable, and `cornerkings`
+once its casino module is written.

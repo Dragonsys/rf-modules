@@ -5,10 +5,11 @@ engine itself. This page records each change, why it is needed, and which packag
 work can pick them up. A change leaves this page once it is in a RealmForge release; a package that needs it then
 raises its `engine` range.
 
-Last checked on 2026-12-15 against RealmForge's `dev` branch at 0.4.0-dev (5230608), with the 0.4.0 plan's parts 1, 2
-and 3 built ([#146](https://github.com/Dragonsys/realmforge/pull/146), [#147](https://github.com/Dragonsys/realmforge/pull/147);
+Last checked on 2026-12-15 against RealmForge's `dev` branch at 0.4.0-dev (e12f86f), with the 0.4.0 plan's parts 1 to
+4 built ([#146](https://github.com/Dragonsys/realmforge/pull/146), [#147](https://github.com/Dragonsys/realmforge/pull/147);
 part 3 in [#150](https://github.com/Dragonsys/realmforge/pull/150), [#152](https://github.com/Dragonsys/realmforge/pull/152)
-and [#155](https://github.com/Dragonsys/realmforge/pull/155)), and the rest of the plan (`docs/ENGINE_PLAN.md` in
+and [#155](https://github.com/Dragonsys/realmforge/pull/155); part 4 in [#156](https://github.com/Dragonsys/realmforge/pull/156)
+and [#157](https://github.com/Dragonsys/realmforge/pull/157)), and the rest of the plan (`docs/ENGINE_PLAN.md` in
 RealmForge, [#139](https://github.com/Dragonsys/realmforge/pull/139) and
 [#145](https://github.com/Dragonsys/realmforge/pull/145)). The list
 covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional `cornerkings` and
@@ -27,7 +28,7 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 | 12 | [A daily clock of minutes](#12-a-daily-clock-of-minutes) | `cornerkings` | The whole game's pace | Built in dev for 0.4.0, [#146](https://github.com/Dragonsys/realmforge/pull/146) |
 | 25 | [Rounds that players end](#25-rounds-that-players-end) | `cornerkings`, `seventh` | Buying the diner; the last god standing and the final battle | Built in dev for 0.4.0, [#150](https://github.com/Dragonsys/realmforge/pull/150) |
 | 26 | [Defeat, death, abdication and idle empires](#26-defeat-death-abdication-and-idle-empires) | `seventh`, `baronies`, `shires`, `glassfalcon` | Banishing and killing gods, dead baronies, starting over | Built in dev for 0.4.0, [#147](https://github.com/Dragonsys/realmforge/pull/147) |
-| 27 | [Offers a player answers, and random events](#27-offers-a-player-answers-and-random-events) | `sovereign`, `glassfalcon` (optional) | Black-market superweapons, mercenary offers, yearly events | 0.4.0 part 4, [#137](https://github.com/Dragonsys/realmforge/issues/137) |
+| 27 | [Offers a player answers, and random events](#27-offers-a-player-answers-and-random-events) | `sovereign`, `glassfalcon` (optional) | Black-market superweapons, mercenary offers, yearly events | Built in dev for 0.4.0, [#156](https://github.com/Dragonsys/realmforge/pull/156) and [#157](https://github.com/Dragonsys/realmforge/pull/157) |
 | 29 | [Modules that change an empire](#29-modules-that-change-an-empire) | `cornerkings`, `sovereign`, `baronies` | A casino, a lottery, a bank as a module | 0.4.0 part 5, [#138](https://github.com/Dragonsys/realmforge/issues/138) |
 | 30 | [Group attacks and nations](#30-group-attacks-and-nations) | `shires`, `glassfalcon`, `baronies` (optional) | Joint attacks; nations with an elected leader | Later, with play between servers |
 | 31 | [Smaller things](#31-smaller-things) | several (optional) | Convenience and flavour | Later, each when its code is touched |
@@ -151,6 +152,12 @@ tab to accept or decline. An `events` section (`year_days`, `per_year`, `list` w
 gives or takes), with `hook: true` events handed to `worldEvent(string $key, World $world, array $empires, Random
 $random)`. `sovereign`'s black-market superweapon for empires with more agents than planets is an `offersFor()` hook;
 `glassfalcon`'s yearly events are an `events` section with `year_days` to match its calendar. Nothing left out.
+
+**Built in RealmForge's dev branch** (offers in [#156](https://github.com/Dragonsys/realmforge/pull/156), round-wide
+events in [#157](https://github.com/Dragonsys/realmforge/pull/157)), so it leaves this page with the 0.4.0 release; the
+`offers` and `events` sections and the hooks `offersFor()` and `worldEvent()` are documented in RealmForge's
+`docs/RULESETS.md`. `sovereign` uses offers for its passing freighters. Its black-market superweapon waits for item
+15's superweapons, and `glassfalcon`'s events and mercenary offers are not written yet.
 
 ## 29. Modules that change an empire
 
@@ -277,10 +284,10 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
 
 What each ruleset still waits on:
 
-- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Offers and events (27) and the
-  lottery (29) add fidelity, and group attacks (30) come with play between servers.
+- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Offers and events (27, built
+  in RealmForge's dev branch) and the lottery (29) add fidelity, and group attacks (30) come with play between servers.
 - **`cornerkings`:** 29 for the casino (12 and 25 are built in RealmForge's dev branch).
 - **`seventh`:** nothing that blocks play (25 and 26 are built in RealmForge's dev branch).
 
-Items 12, 25 and 26 are built, which makes `seventh` playable, and 27 and 29 are in RealmForge's 0.4.0 plan; 29 makes
+Items 12, 25, 26 and 27 are built, which makes `seventh` playable, and 29 is in RealmForge's 0.4.0 plan; it makes
 `cornerkings` playable.

@@ -95,6 +95,13 @@ return [
     'hall.honour.planets' => 'Widest dominion',
     'hall.honour.weapons' => 'Mightiest fleet',
     'hall.honour.people' => 'Most populous',
+    // passing freighters (RealmForge 0.4's offers)
+    'offer.grain_freighter' => 'A grain freighter',
+    'offer.grain_freighter.desc' => 'A bulk freighter has dropped out of the void above your capitol with holds full of grain. Its captain will sell 100 megatons at half the market price before the ship moves on.',
+    'offer.food_hauler' => 'A food hauler',
+    'offer.food_hauler.desc' => 'A hauler bound for the famine worlds is buying food. Its captain pays nearly twice what the market would for 100 megatons from your stores.',
+    'offer.merchant_convoy' => 'A merchant convoy',
+    'offer.merchant_convoy.desc' => 'A merchant convoy asks leave to trade on your worlds. Grant it a charter, and the trade it brings lifts your tax and the credits of your worlds by 5% for a day.',
     // the empire's own rules in the Bonuses in force panel
     'rule.inflation' => 'Size of the empire',
     'rule.research' => 'Laboratory worlds',

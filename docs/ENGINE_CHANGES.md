@@ -5,8 +5,9 @@ engine itself. This page records each change, why it is needed, and which packag
 work can pick them up. A change leaves this page once it is in a RealmForge release; a package that needs it then
 raises its `engine` range.
 
-Last checked on 2026-12-14 against RealmForge's `dev` branch at 0.4.0-dev, with the 0.4.0 plan's part 1 built
-([#146](https://github.com/Dragonsys/realmforge/pull/146)) and the rest of the plan (`docs/ENGINE_PLAN.md` in
+Last checked on 2026-12-14 against RealmForge's `dev` branch at 0.4.0-dev, with the 0.4.0 plan's parts 1 and 2 built
+([#146](https://github.com/Dragonsys/realmforge/pull/146) and [#147](https://github.com/Dragonsys/realmforge/pull/147)),
+part 3's round end built ([#150](https://github.com/Dragonsys/realmforge/pull/150)), and the rest of the plan (`docs/ENGINE_PLAN.md` in
 RealmForge, [#139](https://github.com/Dragonsys/realmforge/pull/139) and
 [#145](https://github.com/Dragonsys/realmforge/pull/145)). The list
 covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional `cornerkings` and
@@ -23,7 +24,7 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 | # | Change | Needed by | Blocks | Engine plan |
 |---|--------|-----------|--------|-------------|
 | 12 | [A daily clock of minutes](#12-a-daily-clock-of-minutes) | `cornerkings` | The whole game's pace | Built in dev for 0.4.0, [#146](https://github.com/Dragonsys/realmforge/pull/146) |
-| 25 | [Rounds that players end](#25-rounds-that-players-end) | `cornerkings`, `seventh` | Buying the diner; the last god standing and the final battle | 0.4.0 part 3, [#136](https://github.com/Dragonsys/realmforge/issues/136) |
+| 25 | [Rounds that players end](#25-rounds-that-players-end) | `cornerkings`, `seventh` | Buying the diner; the last god standing and the final battle | Built in dev for 0.4.0, [#150](https://github.com/Dragonsys/realmforge/pull/150) |
 | 26 | [Defeat, death, abdication and idle empires](#26-defeat-death-abdication-and-idle-empires) | `seventh`, `baronies`, `shires`, `glassfalcon` | Banishing and killing gods, dead baronies, starting over | Built in dev for 0.4.0, [#147](https://github.com/Dragonsys/realmforge/pull/147) |
 | 27 | [Offers a player answers, and random events](#27-offers-a-player-answers-and-random-events) | `sovereign`, `glassfalcon` (optional) | Black-market superweapons, mercenary offers, yearly events | 0.4.0 part 4, [#137](https://github.com/Dragonsys/realmforge/issues/137) |
 | 29 | [Modules that change an empire](#29-modules-that-change-an-empire) | `cornerkings`, `sovereign`, `baronies` | A casino, a lottery, a bank as a module | 0.4.0 part 5, [#138](https://github.com/Dragonsys/realmforge/issues/138) |
@@ -91,6 +92,11 @@ start a final phase, which ends it later from `daily()`; `round.join.close_below
   (`after_day`, and a `scale` per resource, unit or building with a `floor`), and a hook `lateStart(EmpireState $s,
   int $day)` run after `newEmpire()`.
 - **Telling every player** that the round has ended: a `round_ended` notice to every player, however the round ends.
+
+**Built in RealmForge's dev branch** ([#150](https://github.com/Dragonsys/realmforge/pull/150)), so it leaves this
+page with the 0.4.0 release; the `round` section and the hooks `fewRemain()` and `lateStart()` are documented in
+RealmForge's `docs/RULESETS.md` ("Rounds that end from play"). `cornerkings` (buying the diner) and `seventh` (the last
+god standing, the final battle, joining closed and late gods starting small) will use it when they are built.
 
 ## 26. Defeat, death, abdication and idle empires
 
@@ -271,8 +277,8 @@ What each ruleset still waits on:
 
 - **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Offers and events (27) and the
   lottery (29) add fidelity, and group attacks (30) come with play between servers.
-- **`cornerkings`:** 25, then 29 for the casino (12 is built in RealmForge's dev branch).
-- **`seventh`:** 25 (26 is built in RealmForge's dev branch).
+- **`cornerkings`:** 29 for the casino (12 and 25 are built in RealmForge's dev branch).
+- **`seventh`:** nothing that blocks play (25 and 26 are built in RealmForge's dev branch).
 
-Items 12 and 26 are built, and 25, 27 and 29 are in RealmForge's 0.4.0 plan, which makes `cornerkings` and
-`seventh` playable.
+Items 12, 25 and 26 are built, which makes `seventh` playable, and 27 and 29 are in RealmForge's 0.4.0 plan; 29 makes
+`cornerkings` playable.

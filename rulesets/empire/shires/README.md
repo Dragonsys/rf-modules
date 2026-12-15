@@ -86,6 +86,9 @@ against an assault.
 | Fire the cottages | militia against militia, 40% harder | a tenth of the cottages burned |
 | Bombard the keeps | trebuchets against bowmen and trebuchets, 40% harder | a tenth of the keeps knocked down |
 
+From RealmForge 0.4 a lord may abdicate and take up a new shire at once, once a round, and a shire nobody has played
+for 7 days is cleared from the round.
+
 ### Informers
 
 Informers succeed by how many you have for each acre against the target's. They report on a shire, coax its militia
@@ -113,7 +116,6 @@ These need features the engine does not have yet (RealmForge's changes for them 
 - protection that also stops a new shire trading (item 18);
 - tearing buildings down to free the acre (item 20);
 - worth, land and worth per acre ranked beside the score (item 24);
-- abdicating to start over, and idle shires cleared after 7 days (item 26);
 - joint attacks and nations with an elected leader (item 30).
 
 ## Based on The Arcadian Legends

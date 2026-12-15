@@ -75,4 +75,9 @@ return [
     'rule.region' => 'Regions',
     'rule.tech' => 'Tech level',
     'rule.tax' => 'The tithe',
+
+    // falling and starting over
+    'reason.overrun' => 'it was overrun, with no army left to hold its regions',
+    'reason.abdicated' => 'its baron gave up the seat',
+    'status.dead' => 'In ashes',
 ];

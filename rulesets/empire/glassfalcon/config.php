@@ -397,6 +397,15 @@ return [
     // Each day the top county earns the Glass Falcon's gaze, with a gift for the year.
     'daily_prize' => ['top' => 1, 'resources' => ['silver' => 5000, 'runes' => 100]],
 
+    // A ruler may abdicate and found a new county at once, once a round; a county nobody has played for 7 days is
+    // cleared from the round.
+    'defeat' => [
+        'abdicate' => 'dead',
+        'restart' => ['allowed' => true],
+        'idle_days' => 7,
+        'idle_action' => 'delete',
+    ],
+
     'honours' => ['widest' => 'land', 'mightiest' => 'military', 'most_people' => 'population'],
 
     'score' => [

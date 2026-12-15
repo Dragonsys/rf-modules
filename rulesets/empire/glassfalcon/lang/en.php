@@ -219,4 +219,10 @@ return [
     'hall.honour.most_people' => 'Most people',
     // the county's own rule in the Bonuses in force panel
     'rule.research' => 'Lore',
+
+    // falling and starting over
+    'reason.abdicated' => 'its ruler laid down the crown',
+    'reason.idle' => 'its throne stood empty too long',
+    'status.dead' => 'Passed from the realm',
+    'news.empire_removed' => '{empire} has passed from the realm: its throne stood empty for {days} days.',
 ];

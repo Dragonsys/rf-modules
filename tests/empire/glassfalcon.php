@@ -123,4 +123,11 @@ if ($bonus !== null) {
     check('bonuses: parts add up', $bonus[1], []);
 }
 
+// Abdicating and starting over, and idle counties cleared after 7 days
+if (method_exists($r, 'defeat')) {
+    $d = $r->defeat();
+    check('defeat settings', [$d['abdicate'], $d['restart']['allowed'], $d['idle_days'], $d['idle_action'], $d['when']],
+        ['dead', true, 7, 'delete', []]);
+}
+
 finish();

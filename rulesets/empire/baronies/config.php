@@ -5,7 +5,8 @@ declare(strict_types=1);
 /**
  * Ruleset "baronies": Ashen Baronies. Its identity (key, name, tagline, family, version) is in ruleset.json; this file
  * holds every game number, one section each (RealmForge's docs/RULESETS.md and src/Rulesets/RulesetSchema.php). Its
- * wording is in lang/en.php; its rules of its own (tech level, ridges, coasts, tax drag) are in src/BaronyRuleset.php.
+ * wording is in lang/en.php; its rules of its own (tech level, ridges, coasts, tax drag, overrun) are in
+ * src/BaronyRuleset.php.
  *
  * A turn stands for one year of the barony. The rules and their ratios follow the 1990s door game this remakes, as
  * recorded by playing it; every name and line of text is new. People are counted in tens of thousands.
@@ -188,6 +189,14 @@ return [
 
     // Popular support, from best to worst: hunger and unpaid upkeep each push it down a step, a good year lifts it.
     'unrest' => ['levels' => ['loyal', 'uneasy', 'rioting', 'civil_war']],
+
+    // A barony with no land left (overrun) falls dead. A baron may also abdicate; either way a fresh barony may start
+    // the next day, once a round.
+    'defeat' => [
+        'when' => [['measure' => 'land', 'at_most' => 0, 'state' => 'dead', 'reason' => 'overrun']],
+        'abdicate' => 'dead',
+        'restart' => ['allowed' => true, 'cooldown_hours' => 24],
+    ],
 
     'honours' => ['widest' => 'land', 'mightiest' => 'military', 'most_people' => 'population'],
 

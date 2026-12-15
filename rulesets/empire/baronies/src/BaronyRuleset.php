@@ -23,6 +23,10 @@ use RealmForge\Rulesets\RulesetSchema;
  *   A weight under `production` or `upkeep` applies to every modifier with that prefix; a negative weight lowers it.
  * - `support_output`: for a land type, its output at each step of the unrest ladder, from best to worst.
  * - `tax_drag`: each point of tithe above `above` cuts growth by `growth_per_point` of its rate (never below none).
+ *
+ * One battle rule needs no section: a barony left with no troops that can defend (every unit with a defence of 0, or
+ * none at all) that loses a battle is overrun. Every region goes to the attacker, what is left of its military
+ * (agents aside) is lost, and with no land left it falls (`defeat.when`).
  */
 class BaronyRuleset extends ConfigRuleset
 {
@@ -192,6 +196,35 @@ class BaronyRuleset extends ConfigRuleset
     }
 
     /** @return list<string> what is wrong with the barony's own sections */
+    /** A lost battle with no defending troops overruns the barony: all its land goes, and its remaining military. */
+    public function battleOutcome(string $type, array $battle, float $share, EmpireState $attacker, EmpireState $defender): array
+    {
+        if (!$battle['won'] || $this->hasArmy($defender)) {
+            return parent::battleOutcome($type, $battle, $share, $attacker, $defender);
+        }
+        $out = parent::battleOutcome($type, $battle, 1.0, $attacker, $defender);
+        $units = $out['defender']->units;
+        foreach ($this->units() as $key => $unit) {
+            if (($unit['role'] ?? null) !== 'agent' && ($units[$key] ?? 0) > 0) {
+                $out['destroyed'][$key] = $units[$key];
+                unset($units[$key]);
+            }
+        }
+        $out['defender'] = $out['defender']->with(['units' => $units]);
+        return $out;
+    }
+
+    /** Whether the barony has any troops that can defend it. */
+    public function hasArmy(EmpireState $state): bool
+    {
+        foreach ($this->units() as $key => $unit) {
+            if (($unit['defence'] ?? 0) > 0 && ($state->units[$key] ?? 0) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function check(array $config): array
     {
         $problems = [];

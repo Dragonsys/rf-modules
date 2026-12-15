@@ -123,6 +123,9 @@ Each people has its own two troops (Humans' sentinels 6/3 and bannerets 8/8, for
 person. War must be declared first; then you may attack 7 times a day, at no cost in turns, to **seize land** (a
 tenth of it), **carry off people** (a tenth) or **plunder the stores** (15%).
 
+From RealmForge 0.4 a ruler may abdicate and found a new county at once, once a round, and a county nobody has played
+for 7 days is cleared from the round.
+
 ### Magic
 
 Mages cast spells with runes; a spell works when your mages per acre outmatch the target's, and casting the same

@@ -23,7 +23,7 @@ $mission = static fn(float $difficulty, array $effect): array =>
 
 return [
     'turn_model' => 'DailyTurns',
-    // 20 days a month, a month a real day; days left unplayed are lost. 60 days (three months) of protection.
+    // 20 days a month, a month a real day; days left unplayed are played for you. 60 days (three months) of protection.
     'pace' => [
         'turns_per_day' => 20,
         'max_turns' => 20,
@@ -180,7 +180,7 @@ return [
         'burn' => ['cottage'],
         'bombard' => ['keep'],
     ],
-    // a day left unplayed (once the engine plays them) harvests when the grain won't last a day, and digs otherwise
+    // a day left unplayed harvests when the grain won't last a day, and digs otherwise
     'idle' => ['harvest' => 'harvest', 'otherwise' => 'dig', 'days' => 1],
 
     'honours' => ['acres' => 'land', 'armies' => 'military', 'folk' => 'population'],

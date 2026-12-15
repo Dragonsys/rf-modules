@@ -5,8 +5,10 @@ engine itself. This page records each change, why it is needed, and which packag
 work can pick them up. A change leaves this page once it is in a RealmForge release; a package that needs it then
 raises its `engine` range.
 
-Last checked on 2026-12-14 against RealmForge's `dev` branch at 0.4.0-dev (after the 0.3.1 release), with the engine's
-0.4.0 plan (`docs/ENGINE_PLAN.md` in RealmForge, [#139](https://github.com/Dragonsys/realmforge/pull/139)). The list
+Last checked on 2026-12-14 against RealmForge's `dev` branch at 0.4.0-dev, with the 0.4.0 plan's part 1 built
+([#146](https://github.com/Dragonsys/realmforge/pull/146)) and the rest of the plan (`docs/ENGINE_PLAN.md` in
+RealmForge, [#139](https://github.com/Dragonsys/realmforge/pull/139) and
+[#145](https://github.com/Dragonsys/realmforge/pull/145)). The list
 covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional `cornerkings` and
 `seventh`. For each ruleset I went back over my notes from playing its original, the original's manuals and help
 text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics and numbers only, no
@@ -20,7 +22,7 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 
 | # | Change | Needed by | Blocks | Engine plan |
 |---|--------|-----------|--------|-------------|
-| 12 | [A daily clock of minutes](#12-a-daily-clock-of-minutes) | `cornerkings` | The whole game's pace | 0.4.0 part 1, [#134](https://github.com/Dragonsys/realmforge/issues/134) |
+| 12 | [A daily clock of minutes](#12-a-daily-clock-of-minutes) | `cornerkings` | The whole game's pace | Built in dev for 0.4.0, [#146](https://github.com/Dragonsys/realmforge/pull/146) |
 | 25 | [Rounds that players end](#25-rounds-that-players-end) | `cornerkings`, `seventh` | Buying the diner; the last god standing and the final battle | 0.4.0 part 3, [#136](https://github.com/Dragonsys/realmforge/issues/136) |
 | 26 | [Defeat, death, abdication and idle empires](#26-defeat-death-abdication-and-idle-empires) | `seventh`, `baronies`, `shires`, `glassfalcon` | Banishing and killing gods, dead baronies, starting over | 0.4.0 part 2, [#135](https://github.com/Dragonsys/realmforge/issues/135) |
 | 27 | [Offers a player answers, and random events](#27-offers-a-player-answers-and-random-events) | `sovereign`, `glassfalcon` (optional) | Black-market superweapons, mercenary offers, yearly events | 0.4.0 part 4, [#137](https://github.com/Dragonsys/realmforge/issues/137) |
@@ -53,6 +55,10 @@ story time the day starts at). An attack type's, op's or ruleset action's `turns
 The empire page shows used and left today and the time to the next refill. Nothing left out: the refill time on the
 empire page does what my "come back tomorrow" page would.
 
+**Built in RealmForge's dev branch** ([#146](https://github.com/Dragonsys/realmforge/pull/146)), so it leaves this
+page with the 0.4.0 release. `pace.clock` is documented in RealmForge's `docs/RULESETS.md` ("The daily clock"). With
+it, DailyTurns plays turns that would be lost with the ruleset's `autoAction()`, which `shires`' unplayed days needed.
+
 ## 25. Rounds that players end
 
 *Required.* **Why.**
@@ -79,13 +85,12 @@ closes the round at once and puts the winner first in the standings and in the H
 start a final phase, which ends it later from `daily()`; `round.join.close_below` and `round.join.close_days_left`;
 `round.ends_on_day` with `round.min_days`. Seasons, round modifiers and goals come in the same part.
 
-**Not in the plan yet:**
+**Added to the plan since** ([#144](https://github.com/Dragonsys/realmforge/issues/144)):
 
-- **Start values for late joiners** (`seventh`: a god founded late in the round starts small). `newEmpire()` gets only
-  the player's choices, so a ruleset can't see the round's day. Passing the round's day (part 2's `Roster` has it) to
-  `newEmpire()`, or a `round.join.late` setting that scales start values by the day, would do.
-- **Telling every player** that the round has ended, with the winner and the reason. The plan posts news for a goal's
-  winner, but doesn't say so for `endRound`.
+- **Start values for late joiners** (`seventh`: a god founded late in the round starts small): `round.join.late`
+  (`after_day`, and a `scale` per resource, unit or building with a `floor`), and a hook `lateStart(EmpireState $s,
+  int $day)` run after `newEmpire()`.
+- **Telling every player** that the round has ended: a `round_ended` notice to every player, however the round ends.
 
 ## 26. Defeat, death, abdication and idle empires
 
@@ -114,8 +119,8 @@ $restarts)`; `defeat.abdicate`; `defeat.idle_days` with `defeat.idle_action` (`d
 from Hell becomes a ruleset action with `restore`, and its killed god's restart keeps energy, miracles and enemy
 through `restartState()`; `baronies`' "start again the next day" is `cooldown_hours: 24`.
 
-**Not in the plan yet:** a private notice to the empire that fell (the plan posts public news only), saying who
-brought it down and whether it may start again.
+**Added to the plan since** ([#144](https://github.com/Dragonsys/realmforge/issues/144)): a private `you_fell` notice
+to the empire that fell, saying who brought it down, why, and whether and when it may start again.
 
 ## 27. Offers a player answers, and random events
 
@@ -159,8 +164,9 @@ hook points: `empire.turn_ended` (each turn, economy tick, calendar slot or nigh
 `round.daily` (changes through `host()->forEmpire()`), plus `empire.defeated`, `offer.posted` and `offer.accepted`.
 `cornerkings`' "top bet cash ÷ 40" is `max_stake_share: 0.025`, and a broke player's cap of 0 closes the casino.
 
-**Not in the plan yet:** `sovereign`'s lottery has the overseer pay 12% of each prize from its round pool (item 9).
-`modules.<name>.allow` names resources and meters, not round pools, so a module can't draw on one.
+**Added to the plan since** ([#144](https://github.com/Dragonsys/realmforge/issues/144)): `sovereign`'s lottery has
+the overseer pay 12% of each prize from its round pool (item 9). A module pays into or out of a round pool with
+`Play::pool(string $key, int $amount)`, for the pools its `modules.<name>.allow` names as `pool.<key>`.
 
 ## 30. Group attacks and nations
 
@@ -260,7 +266,8 @@ What each ruleset still waits on:
 
 - **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Defeat and starting over (26),
   offers and events (27) and the lottery (29) add fidelity, and group attacks (30) come with play between servers.
-- **`cornerkings`:** 12 and 25, then 29 for the casino.
+- **`cornerkings`:** 25, then 29 for the casino (12 is built in RealmForge's dev branch).
 - **`seventh`:** 25 and 26.
 
-All of 12, 25, 26, 27 and 29 are in RealmForge's 0.4.0 plan, which makes `cornerkings` and `seventh` playable.
+Item 12 is built, and 25, 26, 27 and 29 are in RealmForge's 0.4.0 plan, which makes `cornerkings` and `seventh`
+playable.

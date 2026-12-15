@@ -20,7 +20,8 @@ neighbours or wreck what they've built. Informers work in the shadows, and pacts
 
 ### A day in the shire
 
-Each real day is a month of 20 days for every shire, and each day you do one thing. Days left unplayed are lost.
+Each real day is a month of 20 days for every shire, and each day you do one thing. Days you leave unplayed are
+spent for you (from RealmForge 0.4): on the fields when the grain won't last a day, and in the mines otherwise.
 
 | A day's work | What it does |
 |--------------|--------------|
@@ -104,8 +105,6 @@ These need features the engine does not have yet (RealmForge's changes for them 
 
 - building, training, each trade deal, each pact offered and declaring war taking a day, while training informers
   stays free (item 13);
-- days left unplayed spent on the fields when the grain won't last a day and in the mines otherwise; the rule is in the
-  class, waiting for the engine to call it in daily turns (item 11);
 - morale, the income per head and learning shown on the status page (item 8);
 - keeps strengthening bowmen and trebuchets most (item 14);
 - inciting revolts with your own drafted folk, and missions whose effect grows with your informers (item 16);

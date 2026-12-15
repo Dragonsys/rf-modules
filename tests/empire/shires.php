@@ -103,6 +103,9 @@ check('fed again', $r->tick($hungry->with(['resources' => ['grain' => 100] + $hu
 
 // A day left unplayed harvests when the grain won't last a day, and digs otherwise
 check('idle day', [$r->autoAction($s), $r->autoAction($s->with(['resources' => ['grain' => 4] + $s->resources]))], ['dig', 'harvest']);
+if (method_exists($r, 'hasAutoplay')) {
+    check('unplayed days played', $r->hasAutoplay(), true);
+}
 
 // Bad sections of the shire's own are refused
 function refused(array $c): array { try { return ['accepted as ' . (new ShiresRuleset($c))->name()]; } catch (InvalidRulesetException $e) { return $e->problems; } }

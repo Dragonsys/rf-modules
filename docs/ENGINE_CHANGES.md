@@ -5,9 +5,10 @@ engine itself. This page records each change, why it is needed, and which packag
 work can pick them up. A change leaves this page once it is in a RealmForge release; a package that needs it then
 raises its `engine` range.
 
-Last checked on 2026-12-14 against RealmForge's `dev` branch at 0.4.0-dev, with the 0.4.0 plan's parts 1 and 2 built
-([#146](https://github.com/Dragonsys/realmforge/pull/146) and [#147](https://github.com/Dragonsys/realmforge/pull/147)),
-part 3's round end built ([#150](https://github.com/Dragonsys/realmforge/pull/150)), and the rest of the plan (`docs/ENGINE_PLAN.md` in
+Last checked on 2026-12-15 against RealmForge's `dev` branch at 0.4.0-dev (5230608), with the 0.4.0 plan's parts 1, 2
+and 3 built ([#146](https://github.com/Dragonsys/realmforge/pull/146), [#147](https://github.com/Dragonsys/realmforge/pull/147);
+part 3 in [#150](https://github.com/Dragonsys/realmforge/pull/150), [#152](https://github.com/Dragonsys/realmforge/pull/152)
+and [#155](https://github.com/Dragonsys/realmforge/pull/155)), and the rest of the plan (`docs/ENGINE_PLAN.md` in
 RealmForge, [#139](https://github.com/Dragonsys/realmforge/pull/139) and
 [#145](https://github.com/Dragonsys/realmforge/pull/145)). The list
 covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional `cornerkings` and
@@ -84,7 +85,8 @@ day of each month.
 closes the round at once and puts the winner first in the standings and in the Hall of Fame (category `winner`);
 `round.end.remaining` with a hook `fewRemain(array $live, World $world, Random $random)` that may end the round or
 start a final phase, which ends it later from `daily()`; `round.join.close_below` and `round.join.close_days_left`;
-`round.ends_on_day` with `round.min_days`. Seasons, round modifiers and goals come in the same part.
+`round.ends_on_day` with `round.min_days`. Round modifiers, goals, seasons and tournaments came in the same part
+([#152](https://github.com/Dragonsys/realmforge/pull/152) and [#155](https://github.com/Dragonsys/realmforge/pull/155)).
 
 **Added to the plan since** ([#144](https://github.com/Dragonsys/realmforge/issues/144)):
 

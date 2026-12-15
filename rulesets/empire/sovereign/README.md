@@ -95,6 +95,14 @@ A non-aggression accord, an open lanes accord (3% more income), a mutual aid pac
 defence pact and a battlecruiser screen, each binding for three days. The day's leading empire receives the
 Sovereign's Purse of 25,000 credits.
 
+### Passing freighters
+
+On RealmForge 0.4 and later, freighters passing through hail your empire with offers that stay open for a day, on
+the Offers page. Each day there is a 1 in 5 chance of a grain freighter selling 100 megatons of food for 2,500 credits,
+half the market's price. There is a 1 in 10 chance of a food hauler paying 3,000 credits for 100 megatons, nearly
+twice what the market pays. There is also a 1 in 10 chance of a merchant convoy, which lifts your tax and your worlds'
+credits by 5% for a day for 10,000 credits. Only one offer of each kind is open at a time. These numbers are my balance.
+
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's

@@ -5,8 +5,8 @@ declare(strict_types=1);
 /**
  * Checks for the Sovereign Stars ruleset (rulesets/empire/sovereign) against a RealmForge checkout: the package loads, the
  * first two years worked out by hand, inflation, research, pollution, housing on the capitol worlds, the fleets' need
- * for commanders and tenders, the flagship, raids and invasions, the ladder and civil war, and that bad sections of the
- * empire's own are refused.
+ * for commanders and tenders, the flagship, raids and invasions, the ladder and civil war, the passing freighters, and
+ * that bad sections of the empire's own are refused.
  *
  *   php tests/empire/sovereign.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
@@ -123,6 +123,24 @@ if ($bonus !== null) {
     check('bonuses: own rules listed', $bonus[0], ['inflation', 'research']);
     check('bonuses: parts add up', $bonus[1], []);
 }
+
+// Passing freighters (RealmForge 0.4's offers; an older engine ignores the section): each kind is named and
+// described, grain comes cheaper than the market's base price, and the hauler pays more than the market buys back for
+$offers = Rulesets::load('sovereign', $dir)['offers'];
+$words = require "$dir/sovereign/lang/en.php";
+$unnamed = [];
+foreach (array_keys($offers) as $kind) {
+    foreach (["offer.$kind", "offer.$kind.desc"] as $key) {
+        if (!isset($words[$key])) {
+            $unnamed[] = $key;
+        }
+    }
+}
+check('freighters named', [array_keys($offers), $unnamed], [['grain_freighter', 'food_hauler', 'merchant_convoy'], []]);
+$food = Rulesets::load('sovereign', $dir)['market']['food'];
+check('freighter prices', [$offers['grain_freighter']['price']['credits'] / $offers['grain_freighter']['gives']['resources']['food'] < $food['price'],
+    $offers['food_hauler']['gives']['resources']['credits'] / $offers['food_hauler']['price']['food'] > $food['price'] * $food['sell_share']],
+    [true, true]);
 
 // Each round modifier the engine offers for the game (RealmForge 0.4) still loads and plays a day
 $mods = roundModifiersWork($r, []);

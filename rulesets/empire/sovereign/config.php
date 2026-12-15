@@ -179,6 +179,20 @@ return [
         'max_deals' => 5,
     ],
 
+    // Passing freighters (RealmForge 0.4's offers; balance, the original's numbers aren't recorded). Each day an empire
+    // may be hailed by a grain freighter selling 100 megatons at 25 credits (half the market), a hauler buying 100
+    // megatons at 30 (the market buys at about 17), or a merchant convoy that lifts tax and the worlds' credits 5% for
+    // a day for 10,000 credits (about 13,000 more at the start). Each stays a day, one of a kind at a time.
+    'offers' => [
+        'grain_freighter' => ['price' => ['credits' => 2500], 'gives' => ['resources' => ['food' => 100]],
+            'hours' => 24, 'max_open' => 1, 'chance' => 0.2],
+        'food_hauler' => ['price' => ['food' => 100], 'gives' => ['resources' => ['credits' => 3000]],
+            'hours' => 24, 'max_open' => 1, 'chance' => 0.1],
+        'merchant_convoy' => ['price' => ['credits' => 10000],
+            'gives' => ['effects' => ['modifiers' => ['income' => 1.05, 'production.credits' => 1.05], 'hours' => 24]],
+            'hours' => 24, 'max_open' => 1, 'chance' => 0.1],
+    ],
+
     // The insurgency ladder, from best to worst (effects in `ladder` below)
     'unrest' => ['levels' => ['peaceful', 'mild', 'riots', 'demonstrations', 'conflict', 'violence', 'revolution',
         'coup']],

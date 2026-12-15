@@ -268,7 +268,8 @@ class ShiresRuleset extends ConfigRuleset
                 $out[] = "the building '$b' is not in buildings";
             }
         }
-        foreach (array_merge(array_keys($c['damage']), $c['forts']['against']) as $type) {
+        // a round without attacks (the engine's `peaceful` round modifier) has no attack types to name
+        foreach (empty($c['attack_types']) ? [] : array_merge(array_keys($c['damage']), $c['forts']['against']) as $type) {
             if (!isset($c['attack_types'][$type])) {
                 $out[] = "the attack type '$type' is not in attack_types";
             }

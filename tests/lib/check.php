@@ -95,3 +95,37 @@ function sourcesAddUp(object $ruleset, object $state): ?array
     sort($rules);
     return [$rules, $wrong];
 }
+
+/**
+ * Each round modifier the engine would offer for the ruleset (RealmForge 0.4), applied alone: the ruleset still loads,
+ * and a state of the modified ruleset plays a day. A built-in the engine leaves out for the ruleset is skipped.
+ *
+ * @param array<string,mixed> $choices the choices newEmpire() needs (a race, say)
+ * @return array<string,string>|null each modifier key that broke, with why, or null on an engine without round
+ *     modifiers (before 0.4.0)
+ */
+function roundModifiersWork(object $ruleset, array $choices = []): ?array
+{
+    if (!method_exists(\RealmForge\Rulesets\RulesetInterface::class, 'withRoundModifiers')) {
+        return null;
+    }
+    $broke = [];
+    foreach ($ruleset->roundModifiers() as $key => $def) {
+        try {
+            $ruleset->chooseRoundModifiers([$key]);
+        } catch (\RealmForge\Rulesets\InvalidRoundModifiers $e) {
+            if ($def['builtin']) {
+                continue;
+            }
+            $broke[$key] = $e->getMessage();
+            continue;
+        }
+        try {
+            $modified = $ruleset->withRoundModifiers([$key]);
+            $modified->tick($modified->newEmpire($choices), new \RealmForge\Engine\TickContext());
+        } catch (\Throwable $e) {
+            $broke[$key] = $e->getMessage();
+        }
+    }
+    return $broke;
+}

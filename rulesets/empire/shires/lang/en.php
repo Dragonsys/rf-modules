@@ -101,4 +101,6 @@ return [
     'reason.idle' => 'it was left untended too long',
     'status.dead' => 'Abandoned',
     'news.empire_removed' => '{empire} was cleared from Arcady: nobody tended it for {days} days.',
+    // the Round page's Falling section (RealmForge 0.4)
+    'round.fmt.abdicate' => 'A lord may give up the shire, and it is then left abandoned.',
 ];

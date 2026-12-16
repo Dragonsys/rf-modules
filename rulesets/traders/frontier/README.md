@@ -7,7 +7,7 @@
 | Key | `frontier` |
 | Version | 0.1.0-dev |
 | Family | traders |
-| Engine | RealmForge `^0.3 \|\| ^0.4` |
+| Engine | RealmForge `^0.3 \|\| ^0.4 \|\| ^0.5` |
 | Turn model | Daily turns |
 | License | CC BY-NC-SA 4.0 or later |
 

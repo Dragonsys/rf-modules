@@ -51,7 +51,7 @@ jobs:
       db:
         image: mariadb:10.11
         env:
-          MARIADB_ROOT_PASSWORD: realmforge
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
         ports: ['3306:3306']
         options: >-
           --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-timeout 5s --health-retries 30
@@ -59,7 +59,7 @@ jobs:
       RF_TEST_DB_HOST: 127.0.0.1
       RF_TEST_DB_PORT: '3306'
       RF_TEST_DB_USER: root
-      RF_TEST_DB_PASS: realmforge
+      RF_TEST_DB_PASS: ''
       RF_TEST_DB_REQUIRED: '1'
     steps:
       - uses: actions/checkout@v7

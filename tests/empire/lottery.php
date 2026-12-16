@@ -37,10 +37,9 @@ $low = Rules::random(static fn(int $count): int => 0);
 $high = Rules::random(static fn(int $count): int => $count - 1);
 check('dice at the bottom', $low, [1, 2, 3, 4, 5]);
 check('dice at the top', $high, [16, 17, 18, 19, 20]);
-mt_srand(7);
 $all = true;
 for ($i = 0; $i < 500; $i++) {
-    $pick = Rules::random(static fn(int $count): int => mt_rand(0, $count - 1));
+    $pick = Rules::random(static fn(int $count): int => random_int(0, $count - 1));
     $all = $all && Rules::parse($pick)[1] === null && $pick === array_values(array_unique($pick)) && $pick === (static function (array $p): array {
         sort($p);
         return $p;

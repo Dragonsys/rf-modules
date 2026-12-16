@@ -164,7 +164,8 @@ if ($mods !== null) {
 
 // Its own names for the things and pages the engine names (RealmForge 0.4)
 $names = namesWork($engine, 'sovereign', "$dir/sovereign/lang/en.php", [
-    'term.empire' => 'empire', 'term.alliance' => 'coalition', 'term.treaty' => 'accord',
+    'term.empire' => 'empire', 'term.land' => 'planets', 'term.acre' => 'planet', 'term.acres' => 'planets',
+    'term.alliance' => 'coalition', 'term.treaty' => 'accord',
     'term.treaties' => 'accords', 'page.found' => 'Found your empire', 'page.war' => 'Fleet command',
     'page.diplomacy' => 'Accords', 'page.market' => 'Exchange', 'page.offers' => 'Passing freighters',
     'page.messages' => 'Transmissions', 'page.rankings' => 'Galactic standings', 'page.news' => 'Galactic news',

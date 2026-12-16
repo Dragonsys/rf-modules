@@ -45,7 +45,8 @@ world), 40 million people taxed at 23%, 10,000 credits and no food, with protect
 
 Every world holds 12 million people. Planets cost 1,409 credits plus 16 for each one you hold (1,841 at 27), from a
 market shared by every empire that opens with 300 and gains 300 a day; they can't be sold. Craft cost 0.4% more and
-every bill 0.2% more for each planet past 27, so a growing empire pays more for everything.
+every bill 0.2% more for each planet past 27, so a growing empire pays more for everything. From RealmForge 0.5 the
+game's pages call land planets too: the Planets heading, "300 planets for sale", "Bought 1 planet of Mining world".
 
 ### People
 

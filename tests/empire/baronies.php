@@ -131,7 +131,8 @@ if ($mods !== null) {
 
 // Its own names for the things and pages the engine names (RealmForge 0.4)
 $names = namesWork($engine, 'baronies', "$dir/baronies/lang/en.php", [
-    'term.empire' => 'barony', 'term.empires' => 'baronies', 'term.alliance' => 'compact', 'term.treaty' => 'treaty',
+    'term.empire' => 'barony', 'term.empires' => 'baronies', 'term.land' => 'regions', 'term.acre' => 'region',
+    'term.acres' => 'regions', 'term.alliance' => 'compact', 'term.treaty' => 'treaty',
     'page.my_empire' => 'My barony', 'page.found' => 'Claim your barony', 'page.war' => 'Warfront',
     'page.diplomacy' => 'Treaties', 'page.market' => 'Region market', 'page.messages' => 'Dispatches',
     'page.rankings' => 'Barons\' standing', 'page.news' => 'Ash news', 'page.hall_of_fame' => 'Hall of Barons'

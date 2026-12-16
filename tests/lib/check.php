@@ -158,8 +158,10 @@ function namesWork(string $engine, string $key, string $rulesetLang, array $want
             $out[] = "$name: $got";
         }
     }
-    foreach (array_keys(require "$engine/lang/engine/en.php") as $line) {
-        if (preg_match('/\{(?:[aA]_)?[tT]erm\.|\{page\./', $lang->t($line)) === 1) {
+    foreach (require "$engine/lang/engine/en.php" as $line => $text) {
+        // a counted word ({term.acre:acres}, RealmForge 0.5) needs its count: give each such parameter one
+        $counts = preg_match_all('/\{term\.[a-z_]+:([a-z_]+)\}/', $text, $m) ? array_fill_keys($m[1], 1) : [];
+        if (preg_match('/\{(?:[aA]_)?[tT]erm\.|\{page\./', $lang->t($line, $counts)) === 1) {
             $out[] = "unfilled: $line";
         }
     }

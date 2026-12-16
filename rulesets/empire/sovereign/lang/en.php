@@ -13,6 +13,9 @@ return [
     'theme.bridge' => 'Bridge',
 
     // names for the things and pages the engine names (RealmForge 0.4)
+    'term.land' => 'planets',
+    'term.acre' => 'planet',
+    'term.acres' => 'planets',
     'term.alliance' => 'coalition',
     'term.alliances' => 'coalitions',
     'term.treaty' => 'accord',

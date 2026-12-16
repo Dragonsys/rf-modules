@@ -49,7 +49,9 @@ jobs:
     # tests do. Without one they skip, which RF_TEST_DB_REQUIRED turns into a failure.
     services:
       db:
-        image: mariadb:10.11
+        # The official image through AWS ECR Public's mirror of Docker Hub: Docker Hub refuses anonymous pulls
+        # from shared runners once its rate limit is reached (429 Too Many Requests).
+        image: public.ecr.aws/docker/library/mariadb:10.11
         env:
           MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
         ports: ['3306:3306']

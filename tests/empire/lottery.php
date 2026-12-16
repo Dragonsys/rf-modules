@@ -190,6 +190,15 @@ if ($lottery === null) {
     finish();
 }
 
+// It sets needs_ruleset_entry, so a ruleset with no modules.lottery entry doesn't load it (engines that read the key)
+$noEntry = ($moduleList->manifest('lottery')[0]['needs_ruleset_entry'] ?? false) === true;
+check('manifest needs a ruleset entry', $noEntry, true);
+if (method_exists(Modules::class, 'offReason')) {
+    $shires = new Game($db, EmpireFamily::ruleset('shires', $dir), $config, $clock, $dice);
+    $shireModules = new Modules($db, $clock, ['modules' => ['dir' => $modules, 'verify' => false]], 'empire', 'shires');
+    check('not loaded where the ruleset has no entry', isset($shireModules->boot($shires)['lottery']), false);
+}
+
 $credits = static fn(string $who): int => $game->store->load($empires[$who])->state->resource('credits');
 $jackpot = static fn(): int => (int)$db->fetchValue('SELECT amount FROM mod_lottery_jackpots WHERE round_id = :r', ['r' => $roundId]);
 $buy = static fn(string $who, ?array $numbers): array => $lottery->buyTicket($users[$who], $numbers);

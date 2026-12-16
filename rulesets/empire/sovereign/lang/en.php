@@ -8,6 +8,29 @@ declare(strict_types=1);
  * this game; a turn is a year, people are counted in millions and food in megatons.
  */
 return [
+    // names for the things and pages the engine names (RealmForge 0.4)
+    'term.alliance' => 'coalition',
+    'term.alliances' => 'coalitions',
+    'term.treaty' => 'accord',
+    'term.treaties' => 'accords',
+    'page.war' => 'Fleet command',
+    'page.diplomacy' => 'Accords',
+    'page.market' => 'Exchange',
+    'page.offers' => 'Passing freighters',
+    'page.messages' => 'Transmissions',
+    'page.rankings' => 'Galactic standings',
+    'page.news' => 'Galactic news',
+    'page.hall_of_fame' => 'Hall of Sovereigns',
+    // treaty lines: each treaty's name already says what it is, so it isn't followed by the word for a treaty
+    'news.treaty_offered' => '{empire} proposes the {type}.',
+    'news.treaty_signed' => '{first} and {second} signed the {type}.',
+    'news.treaty_broken' => '{empire} ended the {type} with {other}.',
+    'news.treaty_accepted' => '{empire} accepted the {type}; it is now in force.',
+    'news.treaty_declined' => '{empire} turned down the {type}.',
+    'done.propose_treaty' => 'You proposed the {type} to {target}.',
+    'error.treaty_peace' => 'Your {type} with {name} forbids hostile acts. End it first.',
+    'error.treaty_limit' => '{name} already has the {type} with {max} others, the most allowed.',
+    'error.treaty_requires' => 'The {type} with {name} needs the {needs} in force first; it then takes its place.',
     // what a year brings
     'event.produced' => 'Your worlds yielded {amount} {target} this year.',
     'event.earnings' => 'Visitors and trade on your worlds brought in {amount} credits.',

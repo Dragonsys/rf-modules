@@ -129,3 +129,42 @@ function roundModifiersWork(object $ruleset, array $choices = []): ?array
     }
     return $broke;
 }
+
+/**
+ * The ruleset's own names for the things and pages the engine names (RealmForge 0.4): each term and page reads as
+ * given, and no line of the engine's wording is left with a {term.x}, {Term.x}, {a_term.x}, {A_term.x} or {page.x}.
+ *
+ * @param array<string,string> $want 'term.<name>' or 'page.<key>' => what it should read
+ * @return list<string>|null each name that reads otherwise and each engine line left unfilled, or null on an engine
+ *     without these names (before 0.4.0)
+ */
+function namesWork(string $engine, string $key, string $rulesetLang, array $want): ?array
+{
+    if (!method_exists(\RealmForge\Core\Lang::class, 'term')) {
+        return null;
+    }
+    $tmp = sys_get_temp_dir() . '/rf-names-' . getmypid();
+    @mkdir("$tmp/engine", 0777, true);
+    @mkdir("$tmp/$key", 0777, true);
+    copy("$engine/lang/engine/en.php", "$tmp/engine/en.php");
+    copy($rulesetLang, "$tmp/$key/en.php");
+    $lang = new \RealmForge\Core\Lang($key, 'en', $tmp);
+    $out = [];
+    foreach ($want as $name => $text) {
+        [$kind, $k] = explode('.', $name, 2);
+        $got = $kind === 'term' ? $lang->term($k) : $lang->page($k);
+        if ($got !== $text) {
+            $out[] = "$name: $got";
+        }
+    }
+    foreach (array_keys(require "$engine/lang/engine/en.php") as $line) {
+        if (preg_match('/\{(?:[aA]_)?[tT]erm\.|\{page\./', $lang->t($line)) === 1) {
+            $out[] = "unfilled: $line";
+        }
+    }
+    array_map('unlink', ["$tmp/engine/en.php", "$tmp/$key/en.php"]);
+    @rmdir("$tmp/engine");
+    @rmdir("$tmp/$key");
+    @rmdir($tmp);
+    return $out;
+}

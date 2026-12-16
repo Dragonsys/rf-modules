@@ -202,8 +202,8 @@ $draw = static fn(array $drawn, int $day) => $game->hooks->fire('round.daily', [
 
 // Before any ticket: the page shows the seed as the jackpot and, for a player with an empire, a form
 $page = static fn(?string $who): array => $lottery->pageData($who === null ? null : $users[$who]);
-check('page for a visitor', array_intersect_key($page(null), array_flip(['jackpot', 'resource', 'canBuy', 'waiting', 'last'])),
-    ['jackpot' => 250000, 'resource' => null, 'canBuy' => false, 'waiting' => [], 'last' => null]);
+check('page for a visitor, resource from the ruleset', array_intersect_key($page(null), array_flip(['jackpot', 'resource', 'canBuy', 'waiting', 'last'])),
+    ['jackpot' => 250000, 'resource' => 'credits', 'canBuy' => false, 'waiting' => [], 'last' => null]);
 check('page for a player', [$page('alice')['canBuy'], $page('erin')['canBuy']], [true, false]);
 
 // Buying: the price comes off, the ticket is written and 60% of the price joins the jackpot, in one move

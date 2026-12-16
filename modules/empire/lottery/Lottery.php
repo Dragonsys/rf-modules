@@ -11,7 +11,6 @@ use RealmForge\Core\ModuleRoutes;
 use RealmForge\Core\Play;
 use RealmForge\Core\Random;
 use RealmForge\Core\Web;
-use RealmForge\Engine\Game;
 
 require_once __DIR__ . '/Rules.php';
 
@@ -201,17 +200,12 @@ final class Lottery extends Module
     // ------------------------------------------------------------------ dice
 
     /**
-     * Where the draw's dice come from: the game's own, so a test can fix them, when the game is the empire engine; the
-     * system's otherwise. Module API 2 gives a listener no dice of its own (a move gets them as Play::random()).
+     * The draw's dice: the game's own (the ones a move gets as Play::random()), so a test that fixes them fixes the draw.
      * @return \Closure(int):int
      */
     private function dice(): \Closure
     {
-        $game = $this->module->game;
-        if ($game instanceof Game && property_exists($game->turns, 'random')) {
-            return self::picker($game->turns->random);
-        }
-        return static fn(int $count): int => random_int(0, $count - 1);
+        return self::picker($this->module->random());
     }
 
     /**
@@ -297,7 +291,7 @@ final class Lottery extends Module
             'round' => $round,
             'price' => (int)$this->module->setting('price'),
             'jackpot' => $pot === null ? (int)$this->module->setting('seed') : (int)$pot['amount'],
-            'resource' => $pot === null ? null : (string)$pot['resource'],
+            'resource' => $pot === null ? $this->module->limits()?->resource : (string)$pot['resource'],
             'canBuy' => $empire !== null,
             'waiting' => $empire === null ? [] : $db->fetchAll('SELECT numbers FROM ' . $this->module->table('tickets')
                 . ' WHERE empire_id = :e AND draw_id IS NULL ORDER BY ticket_id', ['e' => $empire]),

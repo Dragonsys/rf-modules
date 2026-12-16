@@ -49,6 +49,9 @@ return [
     'news.unrest_worse' => 'Order slipped across your worlds: the empire is now in {level}.',
     'news.unrest_better' => 'Order returned to your worlds: the empire is now in {level}.',
     'news.daily_prize' => 'Your empire led the galaxy today (place {rank}) and receives the Sovereign\'s Purse.',
+    'news.module.lottery.won' => 'The Stellar Draw came up {numbers}. Your ticket ({ticket}) matched {matches} and paid {prize} {resource}.',
+    'news.module.lottery.lost' => 'The Stellar Draw came up {numbers}. Your ticket ({ticket}) matched {matches} and paid nothing.',
+    'news.module.lottery.jackpot' => '{empire} won the Stellar Draw jackpot of {prize} {resource} with {numbers}.',
 
     // stores
     'resource.credits' => 'Credits',

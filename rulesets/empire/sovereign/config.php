@@ -193,6 +193,13 @@ return [
             'hours' => 24, 'max_open' => 1, 'chance' => 0.1],
     ],
 
+    // The pick-five lottery (RealmForge 0.4's module API 2; the module is modules/empire/lottery in the add-ons). A
+    // ticket is staked and its prizes paid in credits, at most 2,500 a ticket and 3 tickets a day, with no turn cost
+    // (balance). `allow` lets the draw pay credits and post notices, and nothing else.
+    'modules' => [
+        'lottery' => ['resource' => 'credits', 'max_stake' => 2500, 'daily' => 3, 'allow' => ['credits', 'notice']],
+    ],
+
     // The insurgency ladder, from best to worst (effects in `ladder` below)
     'unrest' => ['levels' => ['peaceful', 'mild', 'riots', 'demonstrations', 'conflict', 'violence', 'revolution',
         'coup']],

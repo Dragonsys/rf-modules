@@ -191,8 +191,8 @@ the overseer pay 12% of each prize from its round pool (item 9). A module pays i
 
 **Built in RealmForge's dev branch** (the host and `Play` in [#158](https://github.com/Dragonsys/realmforge/pull/158),
 the hook points `empire.turn_ended` and `round.daily` with `EmpireChange` in
-[#159](https://github.com/Dragonsys/realmforge/pull/159)), so it leaves this page with the 0.4.0 release. The modules
-themselves (`cornerkings`' casino, `sovereign`'s lottery, a `baronies` bank) are not written yet.
+[#159](https://github.com/Dragonsys/realmforge/pull/159)), so it leaves this page with the 0.4.0 release.
+`sovereign`'s lottery is written, in `modules/empire/lottery`; `cornerkings`' casino and a `baronies` bank are not.
 
 ## 30. Group attacks and nations
 

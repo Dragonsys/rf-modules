@@ -47,6 +47,14 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 [Saga](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md) and
 [Traders](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md).
 
+## Modules
+
+### Empire
+
+| Module | What it does | Engine | State |
+|--------|--------------|--------|-------|
+| `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.4 (module API 2) | Being built |
+
 ## Layout
 
 Packages are grouped by game family (`empire`, `saga`, `traders`). A package made for one game sits in that game's
@@ -60,7 +68,7 @@ modules/<family>/<name>/                a module for every game in the family (R
 modules/<family>/<key>/<name>/          a module for one game
 themes/<family>/[<key>/]<name>/         a theme, laid out the same way
 addons/<family>/[<key>/]<name>/         any other add-on, laid out the same way
-tests/<family>/<key>.php                a ruleset's checks; tests/lib/ holds what they share
+tests/<family>/<key>.php                a ruleset's or module's checks; tests/lib/ holds what they share
 ```
 
 The family and game folders exist only in this repository. On a server, a package goes straight into the engine's own
@@ -100,7 +108,10 @@ request:
 
 - PHP syntax on every supported PHP version, and JSON syntax;
 - each package's checks, `tests/<family>/<key>.php`, against RealmForge's `dev` branch. Run one yourself with
-  `php tests/<family>/<key>.php <path to realmforge>`;
+  `php tests/<family>/<key>.php <path to realmforge>`. A check of a module that keeps data (`tests/empire/lottery.php`)
+  also runs it in a game on a throw-away database: CI starts a MariaDB service for it, and a run of your own needs
+  `RF_TEST_DB_HOST`, `RF_TEST_DB_PORT`, `RF_TEST_DB_USER` and `RF_TEST_DB_PASS` (an account that may create databases
+  named `rf_test_*`); without them that part is skipped;
 - a [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Dragonsys_rf-modules) scan, whose quality gate a pull
   request must pass.
 

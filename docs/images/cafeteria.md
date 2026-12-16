@@ -2,7 +2,7 @@
 
 What pictures the original had, which RealmForge slots Cafeteria Chaos is likely to use, and prompts to generate its
 own pictures. The ruleset is not built yet (`config.php` holds only its turn model, and the Saga family is not in the
-engine), so only the logo and the banner have prompts. The rest are listed under "Later".
+engine), so the prompts use provisional keys taken from its README and RealmForge's Saga plan.
 
 ## The original's pictures
 
@@ -28,9 +28,10 @@ The saga family is not in the engine yet, so its slots may change when it is bui
 |------|---------------------------|------|
 | `logo` | In the header, before the game's name | none (one picture) |
 | `banner` | Top of the front page and the Round page; plays the part of the original's title screen | none |
-| `ops` | War page's books, reports and outcomes; the caught-stealing picture would be the outcome of a steal | spies, stealing (later) |
-| `resources` | Stores, round pools, market goods | lunch money, score (later) |
-| `units` | Forces table, War page pickers, market goods | the foods and the protective gear, if the engine shows them here (later) |
+| `units` | Forces table, War page pickers, market goods | the foods you throw and the protective gear |
+| `ops` | War page's books, reports and outcomes; the caught-stealing picture would be the outcome of a steal | `steal`, `spy` |
+| `buildings` | Buildings table and queue, if the lottery and the loan desk are shown as places | `lottery`, `loans` |
+| `resources` | Stores, round pools, market goods | `money`, `score` |
 
 ## Style
 
@@ -45,6 +46,8 @@ The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at most
 
 ## Prompts
 
+The keys are provisional, and the file names follow the ruleset's keys once it is built.
+
 ### `logo.webp` — Logo (slot `logo`)
 
 A lunch tray seen from the front with a splat of red sauce flying off it and a single flung cherry tomato above. One
@@ -56,12 +59,141 @@ A wide school cafeteria in the middle of a food fight: long tables, a serving co
 and fruit flying through the air, blurred students ducking behind trays. Clean cartoon light, a calm tiled wall on the
 right leaves room for the page's text. 3:1 landscape.
 
+**Foods to throw**
+
+### `unit-pea.webp` — Peas (slot `units`, key `pea`)
+
+A small handful of bright green peas, three of them mid-flight with tiny motion streaks.
+
+### `unit-grape.webp` — Grape (slot `units`, key `grape`)
+
+A single plump purple grape with a green stem and a glossy highlight.
+
+### `unit-roll.webp` — Bread roll (slot `units`, key `roll`)
+
+A round golden bread roll with a split on top and a light dusting of flour.
+
+### `unit-apple.webp` — Apple (slot `units`, key `apple`)
+
+A shiny red apple with a short stem and one green leaf, a single bite out of it.
+
+### `unit-tomato.webp` — Tomato (slot `units`, key `tomato`)
+
+A ripe red tomato with a green star on top, a drop of juice about to fall.
+
+### `unit-meatball.webp` — Meatball (slot `units`, key `meatball`)
+
+A round brown meatball with a little sauce on one side and a toothpick standing in it.
+
+### `unit-spaghetti.webp` — Spaghetti (slot `units`, key `spaghetti`)
+
+A small tangled fork-full of spaghetti with red sauce, in mid-swing and trailing a few strands.
+
+### `unit-mash.webp` — Mashed potato (slot `units`, key `mash`)
+
+A soft round scoop of mashed potato with a pat of butter melting on top, on a tilted ice-cream scoop.
+
+### `unit-pudding.webp` — Pudding cup (slot `units`, key `pudding`)
+
+A chocolate pudding cup with a wobbly top and a spoon stuck in it, tipping.
+
+### `unit-pie.webp` — Cream pie (slot `units`, key `pie`)
+
+A whole round pie with a thick swirl of white cream on top and a cherry in the middle, in a metal tin.
+
+**Protective gear**
+
+### `unit-tray.webp` — Lunch tray (slot `units`, key `tray`)
+
+A flat plastic lunch tray with its compartments empty, held up edge-on like a shield, with a dent in it.
+
+### `unit-lid.webp` — Pot lid (slot `units`, key `lid`)
+
+A big round steel pot lid with a loop handle, with a bright splash of sauce on the front.
+
+### `unit-bowl.webp` — Bowl helmet (slot `units`, key `bowl`)
+
+A big steel mixing bowl worn upside down as a helmet, with a tiny spoon tucked in as a plume.
+
+### `unit-apron.webp` — Cafeteria apron (slot `units`, key `apron`)
+
+A long white cafeteria apron with a bib and two pockets, stained with a few colourful splashes.
+
+### `unit-coat.webp` — Rain slicker (slot `units`, key `coat`)
+
+A bright yellow rain slicker with a hood and a row of big buttons, hung on a hook.
+
+### `unit-table.webp` — Table shield (slot `units`, key `table`)
+
+A folded cafeteria table stood on its edge as a barricade, with its bench legs sticking out and a few food stains.
+
+**Sneaky business**
+
+### `op-steal.webp` — Steal lunch money (slot `ops`, key `steal`)
+
+A student's hand with a striped sleeve slipping a coin out of a lunch bag, a little sparkle on the coin.
+
+### `op-spy.webp` — Spy (slot `ops`, key `spy`)
+
+A pair of paper-cup binoculars poking up over the edge of a lunch table, with one curious eye in each.
+
+### `building-lottery.webp` — Lottery (slot `buildings`, key `lottery`)
+
+A small cardboard ticket booth with a spinning drum of numbered balls on top and a striped awning.
+
+### `building-loans.webp` — Loan desk (slot `buildings`, key `loans`)
+
+A battered back-table with a big ledger book, a stack of coins and a tall chair with a coat over it.
+
+**Lunch money and score**
+
+### `resource-money.webp` — Lunch money (slot `resources`, key `money`)
+
+A small paper bag with a handful of coins spilling from its top, and a folded dollar note beside it.
+
+### `resource-score.webp` — Score (slot `resources`, key `score`)
+
+A round gold star ribbon with a long tail, as a first-place rosette, with one splash of sauce on it.
+
+**Scenes**
+
+These pictures have no engine slot yet: they wait for a page that shows them. Generate them opaque (no transparent
+background) at 3:2, 1536 x 1024, and put the Style block first. The file kind is `scene`.
+
+### `scene-search.webp` — Looking for lunch money (scene)
+
+A student on hands and knees under a cafeteria table with a flashlight, finding a glint of a coin among crumbs and a
+lost sock.
+
+### `scene-throw.webp` — A throw (scene)
+
+A student mid-throw with a big arc of spaghetti flying across the cafeteria towards a rival ducking behind a tray.
+
+### `scene-caught.webp` — Caught stealing (scene)
+
+A tall lunch-lady with a ladle and a stern face catching a student whose hand is still inside another student's lunch
+bag.
+
+### `scene-lottery.webp` — The lottery draw (scene)
+
+A tall glass drum of numbered balls on a table, a student in a paper crown pulling out the winning ball, and a
+cheering crowd.
+
+### `scene-loans.webp` — The lender (scene)
+
+A big older student sitting at the back table with a ledger, a stack of coins and two nervous younger students
+waiting.
+
+### `scene-spies.webp` — The spies (scene)
+
+A cafeteria seen from below the tables, with two spies' sneakers and the paper-cup binoculars of a third peeking
+through.
+
+### `scene-winner.webp` — The best aim in school (scene)
+
+A student standing on a lunch table holding up a golden tray like a trophy, with food splatters on the walls and a
+cheering room.
+
 ## Later
 
-Prompt these once the ruleset has its keys:
-
-- The foods you throw (one icon each, matching damage, cost and hit chance).
-- The protective gear (trays, lids, helmets and the like).
-- The lottery, the loan shark and the spies.
-- Lunch money.
-- The caught-stealing outcome, if the engine can show a picture on that report.
+Nothing is left over.

@@ -54,5 +54,6 @@ Each ruleset's file gives the details, what is unverified, and the sources.
 The engine warns about a file over 512 KB or 1024 pixels a side (2400 for the banner), and about more than 300
 pictures in one package. A thing without a picture is shown by its name alone.
 
-The rulesets of the saga and traders families are not built yet, so their files have only the logo and banner
-prompts and a list of the pictures to add later. The engine's slots for those families may change when they are built.
+The rulesets of the saga and traders families are not built yet, so their prompts use provisional keys, and the file
+names follow the ruleset's keys once it is built. They also include scenes (`scene-<key>.webp`, opaque, 3:2 at
+1536 x 1024) that wait for a page to show them. The engine's slots for those families may change when they are built.

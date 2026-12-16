@@ -206,6 +206,7 @@ return [
 
     // colours (RealmForge 0.4, docs/RULESETS.md#colours-and-themes): every theme uses the humanist font; players pick one
     // on the Preferences page. Meadow (cream and meadow green) is the default; Hearthside is dark loam and spring green.
+    'default_theme' => 'meadow',
     'theme' => ['font' => 'humanist'],
     'themes' => [
         'meadow' => ['colors' => ['bg' => '#f3f0e3', 'panel' => '#fcfaf2', 'line' => '#d3ccb2', 'text' => '#2a2a1e',
@@ -213,5 +214,4 @@ return [
         'hearthside' => ['colors' => ['bg' => '#1a1a12', 'panel' => '#26261b', 'line' => '#43412e', 'text' => '#ece7d2',
             'muted' => '#aaa48a', 'accent' => '#a9c96a', 'ok' => '#8fcf7a', 'bad' => '#e27a62', 'warn' => '#e3bd5c']],
     ],
-    'default_theme' => 'meadow',
 ];

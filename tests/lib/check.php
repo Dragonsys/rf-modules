@@ -38,7 +38,8 @@ function finish(): never
 /**
  * The placeholders in a ruleset's wording that the engine never fills: for each line that overrides one of the
  * engine's own (lang/engine/en.php), every {name} must also be in the engine's line, since those are the ones it
- * passes. Lines of the ruleset's own events aren't checked here.
+ * passes. Lines of the ruleset's own events aren't checked here. An engine line's {a_name} or {A_name} (RealmForge 0.4:
+ * the name with "a" or "an" before it) passes name too.
  *
  * @return list<string> "key: {name}" for each placeholder the engine doesn't pass
  */
@@ -46,7 +47,7 @@ function unfilledPlaceholders(string $engine, string $rulesetLang): array
 {
     $theirs = require "$engine/lang/engine/en.php";
     $ours = require $rulesetLang;
-    $names = static fn(string $line): array => preg_match_all('/\{([a-z_]+)\}/', $line, $m) ? $m[1] : [];
+    $names = static fn(string $line): array => preg_match_all('/\{(?:[aA]_)?([a-z_]+)\}/', $line, $m) ? $m[1] : [];
     $out = [];
     foreach ($ours as $key => $line) {
         if (!isset($theirs[$key])) {

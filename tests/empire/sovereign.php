@@ -5,8 +5,8 @@ declare(strict_types=1);
 /**
  * Checks for the Sovereign Stars ruleset (rulesets/empire/sovereign) against a RealmForge checkout: the package loads, the
  * first two years worked out by hand, inflation, research, pollution, housing on the capitol worlds, the fleets' need
- * for commanders and tenders, the flagship, raids and invasions, the ladder and civil war, the passing freighters, and
- * that bad sections of the empire's own are refused.
+ * for commanders and tenders, the flagship, raids and invasions, the ladder and civil war, the passing freighters, the
+ * lottery's limits and wording, and that bad sections of the empire's own are refused.
  *
  *   php tests/empire/sovereign.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
@@ -141,6 +141,20 @@ $food = Rulesets::load('sovereign', $dir)['market']['food'];
 check('freighter prices', [$offers['grain_freighter']['price']['credits'] / $offers['grain_freighter']['gives']['resources']['food'] < $food['price'],
     $offers['food_hauler']['gives']['resources']['credits'] / $offers['food_hauler']['price']['food'] > $food['price'] * $food['sell_share']],
     [true, true]);
+
+// The lottery module's limits (RealmForge 0.4's module API 2; an older engine ignores the section) and its wording: each
+// line exists and uses only the parameters the module passes (modules/empire/lottery/Lottery.php)
+check('lottery limits', Rulesets::load('sovereign', $dir)['modules'],
+    ['lottery' => ['resource' => 'credits', 'max_stake' => 2500, 'daily' => 3, 'allow' => ['credits', 'notice']]]);
+$passed = ['won' => ['numbers', 'ticket', 'matches', 'prize', 'resource'], 'lost' => ['numbers', 'ticket', 'matches'],
+    'jackpot' => ['empire', 'prize', 'resource', 'numbers']];
+$lottery = [];
+foreach ($passed as $event => $params) {
+    $line = $words["news.module.lottery.$event"] ?? '';
+    $used = preg_match_all('/\{([a-z_]+)\}/', $line, $found) ? $found[1] : [];
+    $lottery[$event] = [$line !== '', array_values(array_diff($used, $params)), array_values(array_diff($params, $used)) === []];
+}
+check('lottery wording', $lottery, ['won' => [true, [], true], 'lost' => [true, [], true], 'jackpot' => [true, [], true]]);
 
 // Each round modifier the engine offers for the game (RealmForge 0.4) still loads and plays a day
 $mods = roundModifiersWork($r, []);

@@ -103,6 +103,15 @@ half the market's price. There is a 1 in 10 chance of a food hauler paying 3,000
 twice what the market pays. There is also a 1 in 10 chance of a merchant convoy, which lifts your tax and your worlds'
 credits by 5% for a day for 10,000 credits. Only one offer of each kind is open at a time. These numbers are my balance.
 
+### The lottery
+
+On RealmForge 0.4 and later, with the lottery module (`modules/empire/lottery` in this repository) installed, the
+Stellar Draw runs every day. A ticket costs 2,500 credits for five different numbers from 1 to 20, which you pick or
+leave to a quick pick; you may buy 3 a day. After each day's run five numbers are drawn: three matches pay 2 times the
+price, four pay 20 times, and five share the jackpot, which starts at 250,000 credits and gains 1,500 for every ticket
+sold, so it grows by less than the tickets cost. Each ticket gets a notice, and a jackpot win is posted for the whole
+galaxy. These numbers are my balance, and the module's [README](../../../modules/empire/lottery/README.md) has the rest.
+
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's
@@ -119,8 +128,7 @@ These need features the engine does not have yet (RealmForge's changes for them 
 - pacts that send only marines or only battlecruisers, and treaties of your chosen length (item 17);
 - the nine pirate bands, the bank, bonds and the overseer's tax (item 9);
 - net worth beside the score and the three daily titles (items 23 and 24);
-- laboratories' chance discoveries and the rare carrier mothership (items 8 and 28);
-- the lottery (item 29).
+- laboratories' chance discoveries and the rare carrier mothership (items 8 and 28).
 
 ## Based on Solar Realms Elite
 

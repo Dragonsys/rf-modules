@@ -8,6 +8,10 @@ declare(strict_types=1);
  * this game; a turn is a day of the shire's month, and grain is counted in bushels.
  */
 return [
+    // the names of the colour themes players choose from
+    'theme.meadow' => 'Meadow',
+    'theme.hearthside' => 'Hearthside',
+
     // names for the things and pages the engine names (RealmForge 0.4)
     'term.empire' => 'shire',
     'term.empires' => 'shires',

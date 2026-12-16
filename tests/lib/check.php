@@ -169,3 +169,34 @@ function namesWork(string $engine, string $key, string $rulesetLang, array $want
     @rmdir($tmp);
     return $out;
 }
+
+/**
+ * What is wrong with a ruleset's colour themes (RealmForge 0.4): each theme must set all nine colours, with the font and
+ * default given as "key:font key:font / default", and have a name in the ruleset's lang file. Empty before 0.4, where
+ * a ruleset has no themes for the engine to read.
+ *
+ * @return list<string>
+ */
+function themeProblems(object $ruleset, string $rulesetLang, string $want): array
+{
+    if (!method_exists($ruleset, 'theme') || !class_exists(\RealmForge\Core\Themes::class)) {
+        return [];
+    }
+    $lang = require $rulesetLang;
+    $theme = $ruleset->theme();
+    $themes = new \RealmForge\Core\Themes($theme);
+    $got = [];
+    $out = [];
+    foreach ($theme['themes'] as $key => $def) {
+        $font = $def['font'] ?? $theme['base']['font'];
+        $got[] = "$key:$font";
+        if (count($def['colors']) !== 9) {
+            $out[] = "$key has " . count($def['colors']) . ' of the 9 colours';
+        }
+        if (!isset($lang["theme.$key"])) {
+            $out[] = "$key has no name (theme.$key)";
+        }
+    }
+    $summary = implode(' ', $got) . ' / ' . $themes->defaultKey();
+    return $summary === $want ? $out : [...$out, "themes are $summary"];
+}

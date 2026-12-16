@@ -96,6 +96,11 @@ the other; 3 at most). Up to 5 barons form an alliance. Rations trade on a share
 The baron with the highest net worth (regions count most, then people and troops) leads the round; the Hall of Fame
 also honours the widest barony, the mightiest army and the most people.
 
+### Colours
+
+The game comes in two colour themes, both in a serif font: **Ember** (soot black and ember orange, the default)
+and **Charter** (grey parchment and rust). Players pick one on the Preferences page (RealmForge 0.4 or later).
+
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's

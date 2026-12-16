@@ -137,5 +137,6 @@ $names = namesWork($engine, 'baronies', "$dir/baronies/lang/en.php", [
     'page.rankings' => 'Barons\' standing', 'page.news' => 'Ash news', 'page.hall_of_fame' => 'Hall of Barons'
 ]);
 check('names', $names ?? [], []);
+check('themes', themeProblems($r, "$dir/baronies/lang/en.php", 'ember:serif charter:serif / ember'), []);
 
 finish();

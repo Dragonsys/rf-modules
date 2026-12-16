@@ -8,6 +8,10 @@ declare(strict_types=1);
  * this game; a turn is a year, people are counted in millions and food in megatons.
  */
 return [
+    // the names of the colour themes players choose from
+    'theme.deepspace' => 'Deep space',
+    'theme.bridge' => 'Bridge',
+
     // names for the things and pages the engine names (RealmForge 0.4)
     'term.alliance' => 'coalition',
     'term.alliances' => 'coalitions',

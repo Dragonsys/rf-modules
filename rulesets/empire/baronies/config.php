@@ -206,4 +206,15 @@ return [
         'population' => 0.01,
         'units' => ['infantry' => 1, 'jet' => 2, 'turret' => 2, 'tank' => 8],
     ],
+
+    // colours (RealmForge 0.4, docs/RULESETS.md#colours-and-themes): every theme uses the serif font; players pick one
+    // on the Preferences page. Ember (soot and ember) is the default; Charter is grey parchment and rust.
+    'theme' => ['font' => 'serif'],
+    'themes' => [
+        'ember' => ['colors' => ['bg' => '#161412', 'panel' => '#221e1b', 'line' => '#3d3530', 'text' => '#e8e2da',
+            'muted' => '#a39a90', 'accent' => '#d9622b', 'ok' => '#8fb36a', 'bad' => '#e5584a', 'warn' => '#e0a83a']],
+        'charter' => ['colors' => ['bg' => '#ece8e1', 'panel' => '#f7f4ef', 'line' => '#c9c0b4', 'text' => '#231f1b',
+            'muted' => '#6b6157', 'accent' => '#9c3b12', 'ok' => '#3d6b2a', 'bad' => '#a32418', 'warn' => '#8a5a00']],
+    ],
+    'default_theme' => 'ember',
 ];

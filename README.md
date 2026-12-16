@@ -83,7 +83,8 @@ RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs
 
 [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md) records the changes the add-ons need in the engine, and which package
 waits on each. [docs/RULESET_IDEAS.md](docs/RULESET_IDEAS.md) lists games that could become rulesets or game modes
-later, and feature ideas for the RPG and Traders families.
+later, and feature ideas for the RPG and Traders families. [docs/images/](docs/images/README.md) records which
+screens of each original game had pictures, and holds the prompts for generating each ruleset's own pictures.
 
 ## Installing
 

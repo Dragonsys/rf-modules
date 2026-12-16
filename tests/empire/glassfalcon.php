@@ -138,23 +138,12 @@ if ($mods !== null) {
 
 // Its own names for the things and pages the engine names (RealmForge 0.4)
 $names = namesWork($engine, 'glassfalcon', "$dir/glassfalcon/lang/en.php", [
-    'term.empire' => 'county',
-    'term.empires' => 'counties',
-    'term.alliance' => 'league',
-    'term.treaty' => 'pact',
-    'page.my_empire' => 'My county',
-    'page.found' => 'Raise your county',
-    'page.war' => 'Muster',
-    'page.diplomacy' => 'Pacts',
-    'page.market' => 'Marketplace',
-    'page.bank' => 'Treasury',
-    'page.messages' => 'Letters',
-    'page.rankings' => 'Roll of counties',
-    'page.news' => 'Heralds',
-    'page.hall_of_fame' => 'Hall of the Falcon',
+    'term.empire' => 'county', 'term.empires' => 'counties', 'term.alliance' => 'league', 'term.treaty' => 'pact',
+    'page.my_empire' => 'My county', 'page.found' => 'Raise your county', 'page.war' => 'Muster',
+    'page.diplomacy' => 'Pacts', 'page.market' => 'Marketplace', 'page.bank' => 'Treasury',
+    'page.messages' => 'Letters', 'page.rankings' => 'Roll of counties', 'page.news' => 'Heralds',
+    'page.hall_of_fame' => 'Hall of the Falcon'
 ]);
-if ($names !== null) {
-    check('names', $names, []);
-}
+check('names', $names ?? [], []);
 
 finish();

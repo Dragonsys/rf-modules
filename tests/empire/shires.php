@@ -147,21 +147,11 @@ if ($mods !== null) {
 
 // Its own names for the things and pages the engine names (RealmForge 0.4)
 $names = namesWork($engine, 'shires', "$dir/shires/lang/en.php", [
-    'term.empire' => 'shire',
-    'term.empires' => 'shires',
-    'term.alliance' => 'fellowship',
-    'term.treaty' => 'pact',
-    'page.my_empire' => 'My shire',
-    'page.found' => 'Settle your shire',
-    'page.war' => 'Raids',
-    'page.diplomacy' => 'Pacts',
-    'page.messages' => 'Letters',
-    'page.rankings' => 'Shire roll',
-    'page.news' => 'The crier',
-    'page.hall_of_fame' => 'Hall of Stewards',
+    'term.empire' => 'shire', 'term.empires' => 'shires', 'term.alliance' => 'fellowship', 'term.treaty' => 'pact',
+    'page.my_empire' => 'My shire', 'page.found' => 'Settle your shire', 'page.war' => 'Raids',
+    'page.diplomacy' => 'Pacts', 'page.messages' => 'Letters', 'page.rankings' => 'Shire roll',
+    'page.news' => 'The crier', 'page.hall_of_fame' => 'Hall of Stewards'
 ]);
-if ($names !== null) {
-    check('names', $names, []);
-}
+check('names', $names ?? [], []);
 
 finish();

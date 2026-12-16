@@ -4,7 +4,7 @@
     "tagline": "Serve the great houses of Halvenreach, take on their quests, and rise in a town full of rivals.",
     "version": "0.1.0-dev",
     "family": "saga",
-    "engine": "^0.3 || ^0.4 || ^0.5",
+    "engine": "^0.5",
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0"
 }

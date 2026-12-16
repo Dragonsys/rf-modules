@@ -47,7 +47,7 @@ return [
     'event.fed' => 'Your people and troops ate {amount} megatons of food.',
     'event.famine' => 'Famine: the stores were {short} megatons short, and {lost} million people starved.',
     'event.people' => 'Population: {born} million born, {came} million arrived, {died} million died and {left} million left ({change} million in all).',
-    'event.civil_war' => 'Civil war: rebels seized {planets} planets, and {people} million people were lost.',
+    'event.civil_war' => 'Civil war: rebels seized {planets} {term.acre:planets}, and {people} million people were lost.',
     'event.unrest_worse' => 'Order slips across your worlds: the empire is now in {level}.',
     'event.unrest_better' => 'Order returns to your worlds: the empire is now in {level}.',
     'news.founded' => 'A new power rises among the stars: {empire}.',

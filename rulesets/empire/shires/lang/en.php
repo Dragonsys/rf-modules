@@ -37,7 +37,7 @@ return [
     'error.treaty_limit' => '{name} already has the {type} with {max} others, the most allowed.',
     'error.treaty_requires' => 'The {type} with {name} needs the {needs} in force first; it then takes its place.',
     // what a day brings
-    'event.explored' => 'Your scouts marked out {acres} new acres of {land_type} beyond the hedgerows.',
+    'event.explored' => 'Your scouts marked out {acres} new {term.acre:acres} of {land_type} beyond the hedgerows.',
     'event.produced' => 'The day\'s work brought in {amount} {target}.',
     'event.taxes' => 'The reeve gathered {amount} {resource} in taxes.',
     'event.fed' => 'The shire ate {amount} bushels of grain.',

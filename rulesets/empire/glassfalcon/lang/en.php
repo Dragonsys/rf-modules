@@ -7,6 +7,32 @@ declare(strict_types=1);
  * and names every item of the ruleset ('name.<key>'). All of it is written new for this game.
  */
 return [
+    // names for the things and pages the engine names (RealmForge 0.4)
+    'term.empire' => 'county',
+    'term.empires' => 'counties',
+    'term.alliance' => 'league',
+    'term.alliances' => 'leagues',
+    'term.treaty' => 'pact',
+    'term.treaties' => 'pacts',
+    'page.found' => 'Raise your county',
+    'page.war' => 'Muster',
+    'page.diplomacy' => 'Pacts',
+    'page.market' => 'Marketplace',
+    'page.bank' => 'Treasury',
+    'page.messages' => 'Letters',
+    'page.rankings' => 'Roll of counties',
+    'page.news' => 'Heralds',
+    'page.hall_of_fame' => 'Hall of the Falcon',
+    // treaty lines: each treaty's name already says what it is, so it isn't followed by the word for a treaty
+    'news.treaty_offered' => '{empire} proposes the {type}.',
+    'news.treaty_signed' => '{first} and {second} signed the {type}.',
+    'news.treaty_broken' => '{empire} ended the {type} with {other}.',
+    'news.treaty_accepted' => '{empire} accepted the {type}; it is now in force.',
+    'news.treaty_declined' => '{empire} turned down the {type}.',
+    'done.propose_treaty' => 'You proposed the {type} to {target}.',
+    'error.treaty_peace' => 'Your {type} with {name} forbids hostile acts. End it first.',
+    'error.treaty_limit' => '{name} already has the {type} with {max} others, the most allowed.',
+    'error.treaty_requires' => 'The {type} with {name} needs the {needs} in force first; it then takes its place.',
     // what a month brings
     'event.hired' => '{people} of your people took up work as {job}.',
     'event.produced' => 'The county brought in {amount} {target}.',

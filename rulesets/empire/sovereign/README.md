@@ -7,7 +7,7 @@
 | Key | `sovereign` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.2 \|\| ^0.3 \|\| ^0.4 \|\| ^0.5` |
+| Engine | RealmForge `^0.5` |
 | Turn model | Daily turns (5 a day, each one a year) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -45,8 +45,8 @@ world), 40 million people taxed at 23%, 10,000 credits and no food, with protect
 
 Every world holds 12 million people. Planets cost 1,409 credits plus 16 for each one you hold (1,841 at 27), from a
 market shared by every empire that opens with 300 and gains 300 a day; they can't be sold. Craft cost 0.4% more and
-every bill 0.2% more for each planet past 27, so a growing empire pays more for everything. From RealmForge 0.5 the
-game's pages call land planets too: the Planets heading, "300 planets for sale", "Bought 1 planet of Mining world".
+every bill 0.2% more for each planet past 27, so a growing empire pays more for everything. The game's
+pages call land planets too: the Planets heading, "300 planets for sale", "Bought 1 planet of Mining world".
 
 ### People
 
@@ -98,7 +98,7 @@ Sovereign's Purse of 25,000 credits.
 
 ### Passing freighters
 
-On RealmForge 0.4 and later, freighters passing through hail your empire with offers that stay open for a day, on
+Freighters passing through hail your empire with offers that stay open for a day, on
 the Offers page. Each day there is a 1 in 5 chance of a grain freighter selling 100 megatons of food for 2,500 credits,
 half the market's price. There is a 1 in 10 chance of a food hauler paying 3,000 credits for 100 megatons, nearly
 twice what the market pays. There is also a 1 in 10 chance of a merchant convoy, which lifts your tax and your worlds'
@@ -106,7 +106,7 @@ credits by 5% for a day for 10,000 credits. Only one offer of each kind is open 
 
 ### The lottery
 
-On RealmForge 0.4 and later, with the lottery module (`modules/empire/lottery` in this repository) installed, the
+With the lottery module (`modules/empire/lottery` in this repository) installed, the
 Stellar Draw runs every day. A ticket costs 2,500 credits for five different numbers from 1 to 20, which you pick or
 leave to a quick pick; you may buy 3 a day. After each day's run five numbers are drawn: three matches pay 2 times the
 price, four pay 20 times, and five share the jackpot, which starts at 250,000 credits and gains 1,500 for every ticket
@@ -116,7 +116,7 @@ galaxy. These numbers are my balance, and the module's [README](../../../modules
 ### Colours
 
 The game comes in two colour themes: **Deep space** (the dark between stars, in cyan, the default) and **Bridge** (a
-ship's amber console, in a fixed-width font). Players pick one on the Preferences page (RealmForge 0.4 or later).
+ship's amber console, in a fixed-width font). Players pick one on the Preferences page.
 
 ### Still to come
 
@@ -152,7 +152,7 @@ Amit Patel.
 ## State
 
 In the build for its first release, `sovereign-v0.1.0`, on the `feature/sovereign` branch. The game is in
-`config.php` and its class, and loads on RealmForge 0.2; it has not yet had a test round, so the numbers may change.
+`config.php` and its class, and loads on RealmForge 0.5; it has not yet had a test round, so the numbers may change.
 The start, prices, tax, upkeep, yields and the first two years' population follow the original; combat, covert work,
 pollution and the ladder's effects are my balance. The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
@@ -160,7 +160,7 @@ pollution and the ladder's effects are my balance. The design is in RealmForge's
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.2 || ^0.3 || ^0.4 || ^0.5`: 0.2.x, 0.3.x, 0.4.x or 0.5.x).
+   (`^0.5`: 0.5.x).
 2. Copy this folder to `rulesets/sovereign/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

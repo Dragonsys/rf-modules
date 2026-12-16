@@ -7,7 +7,7 @@
 | Key | `shires` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.2 \|\| ^0.3 \|\| ^0.4 \|\| ^0.5` |
+| Engine | RealmForge `^0.5` |
 | Turn model | Daily turns (a month of 20 days each real day) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -21,7 +21,7 @@ neighbours or wreck what they've built. Informers work in the shadows, and pacts
 ### A day in the shire
 
 Each real day is a month of 20 days for every shire, and each day you do one thing. Days you leave unplayed are
-spent for you (from RealmForge 0.4): on the fields when the grain won't last a day, and in the mines otherwise.
+spent for you: on the fields when the grain won't last a day, and in the mines otherwise.
 
 | A day's work | What it does |
 |--------------|--------------|
@@ -86,7 +86,7 @@ against an assault.
 | Fire the cottages | militia against militia, 40% harder | a tenth of the cottages burned |
 | Bombard the keeps | trebuchets against bowmen and trebuchets, 40% harder | a tenth of the keeps knocked down |
 
-From RealmForge 0.4 a lord may abdicate and take up a new shire at once, once a round, and a shire nobody has played
+A lord may abdicate and take up a new shire at once, once a round, and a shire nobody has played
 for 7 days is cleared from the round.
 
 ### Informers
@@ -104,7 +104,7 @@ least. Shires trade goods in deals with no fee.
 ### Colours
 
 The game comes in two colour themes: **Meadow** (cream and meadow green, the default) and **Hearthside** (dark loam
-and spring green). Players pick one on the Preferences page (RealmForge 0.4 or later).
+and spring green). Players pick one on the Preferences page.
 
 ### Still to come
 
@@ -138,7 +138,7 @@ The Arcadian Legends belongs to its author; this project is not affiliated with 
 ## State
 
 In the build for its first release, `shires-v0.1.0`, on the `feature/shires` branch. The game is in `config.php` and
-its class, and loads on RealmForge 0.2; it has not yet had a test round, so the numbers may change. The start, the day
+its class, and loads on RealmForge 0.5; it has not yet had a test round, so the numbers may change. The start, the day
 model, prices, troops, the harvest, the mines, food, taxes, and the first three days' growth and income per head follow
 the original (the engine rounds food up where the original rounds down, so a shire eats a bushel more on some days);
 cottage room, the tax's drag on growth, combat shares, missions, learning and keeps are my balance. The design is in
@@ -147,7 +147,7 @@ RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMF
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.2 || ^0.3 || ^0.4 || ^0.5`: 0.2.x, 0.3.x, 0.4.x or 0.5.x).
+   (`^0.5`: 0.5.x).
 2. Copy this folder to `rulesets/shires/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

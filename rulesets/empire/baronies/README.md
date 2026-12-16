@@ -7,7 +7,7 @@
 | Key | `baronies` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.1 \|\| ^0.2 \|\| ^0.3 \|\| ^0.4 \|\| ^0.5` |
+| Engine | RealmForge `^0.5` |
 | Turn model | Daily turns (8 a day, each one a year) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -51,7 +51,7 @@ Each tech point raises output, tithes, attack and defence by 0.05% and cuts upke
 
 Regions come from the wasteland market, shared by every baron. It opens empty and gains 1,000 regions a day. A region
 costs 917 gold plus 33 for each one you already hold, up to 500 a turn, and a protected newcomer can always buy 300.
-From RealmForge 0.5 the game's pages call land regions too: the Regions heading, "1,000 regions for sale".
+The game's pages call land regions too: the Regions heading, "1,000 regions for sale".
 
 The tithe is yours to set, up to 50%. Above 15%, each point slows the people's growth by 4% of its rate; from 40%
 no one comes at all.
@@ -79,7 +79,7 @@ when your spies per acre outmatch theirs; a failed one loses a tenth of the spie
 sent them.
 
 A barony with no troops left that can defend it (infantry, turrets or tanks) that loses a battle is **overrun**: every
-region goes to the attacker and its jets are lost. From RealmForge 0.4, a barony with no land left falls and is listed
+region goes to the attacker and its jets are lost. A barony with no land left falls and is listed
 in ashes below the living in the rankings. A baron may also abdicate; either way, a fresh barony may start the next
 day, once a round.
 
@@ -100,7 +100,7 @@ also honours the widest barony, the mightiest army and the most people.
 ### Colours
 
 The game comes in two colour themes, both in a serif font: **Ember** (soot black and ember orange, the default)
-and **Charter** (grey parchment and rust). Players pick one on the Preferences page (RealmForge 0.4 or later).
+and **Charter** (grey parchment and rust). Players pick one on the Preferences page.
 
 ### Still to come
 
@@ -128,13 +128,13 @@ project is not affiliated with or endorsed by John Dailey Software.
 ## State
 
 In the build for its first release, `baronies-v0.1.0`, on the `feature/baronies` branch. The game is in `config.php`
-and its class, and loads on RealmForge 0.1; it has not yet had a test round, so the numbers may change. The design is in
+and its class, and loads on RealmForge 0.5; it has not yet had a test round, so the numbers may change. The design is in
 RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.1 || ^0.2 || ^0.3 || ^0.4 || ^0.5`: 0.1.x, 0.2.x, 0.3.x, 0.4.x or 0.5.x).
+   (`^0.5`: 0.5.x).
 2. Copy this folder to `rulesets/baronies/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

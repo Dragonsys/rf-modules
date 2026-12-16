@@ -4,7 +4,7 @@
     "tagline": "Hurl the lunch line at your classmates and top the cafeteria by the last bell.",
     "version": "0.1.0-dev",
     "family": "saga",
-    "engine": "^0.3 || ^0.4 || ^0.5",
+    "engine": "^0.5",
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0"
 }

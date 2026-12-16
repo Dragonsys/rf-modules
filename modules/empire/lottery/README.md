@@ -10,7 +10,7 @@ ticket.*
 | Module API | 2 |
 | Engine | RealmForge 0.4 or later |
 | Families | empire |
-| Rulesets | all (`*`), but only those with a `modules.lottery` entry run it |
+| Rulesets | all (`*`), but it loads only where the ruleset has a `modules.lottery` entry |
 | License | CC BY-NC-SA 4.0 or later |
 
 ## What it does
@@ -43,8 +43,11 @@ on; a jackpot share that cannot be paid stays in the jackpot.
 ## What a game needs
 
 The module runs only in a game whose ruleset gives it limits, in its `modules` section (RealmForge's
-[MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md#the-host)). A ruleset with no
-`modules.lottery` entry gets `module_off` for every ticket, so the module does nothing there. `sovereign` has one:
+[MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md#the-host)). It sets
+`needs_ruleset_entry`, so where the ruleset has no `modules.lottery` entry it doesn't load at all: no menu link, no
+page and no daily draw (RealmForge's [MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md),
+"Off for this ruleset"; an engine from before that change shows the link and refuses every ticket with `module_off`).
+`sovereign` has one:
 
 ```php
 'modules' => [

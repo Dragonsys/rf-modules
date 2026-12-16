@@ -6,6 +6,7 @@
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0",
     "api": 2,
+    "needs_ruleset_entry": true,
     "class": "Lottery",
     "families": ["empire"],
     "rulesets": ["*"],

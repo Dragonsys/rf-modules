@@ -11,7 +11,7 @@ help and play, never its code, and every name and line of text is new. Open-sour
 covers the code, which we don't copy. Where no original can be studied, a game here is a new design on the same
 premise, and its README says so instead of "Based on".
 
-Last reviewed 2026-12-12. The last section lists feature ideas for the RPG and Traders families.
+Last reviewed 2026-12-15. The last section lists feature ideas for the RPG and Traders families.
 
 ## The ideas
 
@@ -69,15 +69,23 @@ mode.
 
 ## Feature ideas for the RPG and Traders families
 
-These are features for the Saga (RPG) and Traders families, not games. Each was written as a feature idea for one of my
-own games. Those designs are mine, so they can be reused as designs; names from the original LotGD and BlackNova
-Traders are not. Each would be a module that a server can turn off, so any ruleset in the family can offer it.
+These are features for the Saga (RPG) and Traders families, not games. The first three were written as feature ideas
+for my own games. Those designs are mine, so they can be reused as designs; names from the original LotGD and BlackNova
+Traders are not. The rows marked "seen in" are features common to the genre that I noticed in another game. They are
+written here as general ideas, and anything built from them takes nothing from that game: none of its names, text or
+numbers. Each would be a module that a server can turn off, so any ruleset in the family can offer it.
 
 | Idea | From | Saga (RPG) | Traders |
 |------|------|------------|---------|
 | Daily contracts | [LotGD Resurrection Enhanced #39](https://github.com/Dragonsys/lotgd-resurrection-enhanced/issues/39) | Three small goals each game day, reset at the new day, for a reward: win a hard fight, bank gold before the day ends, find a forest event. The goals, rewards and count are settings | The same daily goals in trading terms: trade at a given port, sell a load at a profit, scan a sector |
 | Courier contracts board | [bnt-enhanced #78](https://github.com/Dragonsys/bnt-enhanced/issues/78) | Deliveries between towns or places, for rulesets with travel (`honor`, `wastes`) | A board at ports with jobs such as "deliver 500 ore to sector N within T turns". Contracts can be accepted, delivered, expire or fail (with a penalty or alignment loss). NPCs and players can post them, and a player's reward is held in escrow until delivery |
 | Bounty and notoriety board | [LotGD Resurrection Enhanced #40](https://github.com/Dragonsys/lotgd-resurrection-enhanced/issues/40) | A board at the inn listing the realm's most wanted: players who attack others at the inn, and players hoarding gold. It is ranked by a notoriety score the module keeps from PvP and inn attacks | A notoriety score on top of the public bounty board TRADERS_PLAN.md already has, ranking the most wanted captains |
+| Roaming bosses | seen in [Nullvald](https://www.nullvald.com/) | A few strong monsters that move from one hunting area to another on a timer. A notice says when one has appeared and where, and the realm counts how many each player has beaten | A raider flagship that moves between sectors, announced on the news when it is sighted |
+| The winner's choice | seen in Nullvald | After beating another player, the winner chooses: take the loser's carried gold, send them to the temple to heal (out of play for a while), or let them go for extra experience | After winning a fight in space: seize the cargo, tow the ship to a port for a ransom, or let it go for reputation |
+| Shield after a robbery | seen in Nullvald | For a while after being robbed, what a player still carries can't be taken again, so one player can't be stripped by several in a row | After losing cargo to an attack, the rest of the hold is safe for a few turns |
+| Guild armory | seen in Nullvald | A guild keeps spare weapons and armour that members borrow for a day's missions and give back. The guild also has a shared chest for helping members | An alliance hangar that lends spare ships or fittings to members |
+| Meals that boost you | seen in Nullvald | The inn sells meals that make you stronger against monsters for a few minutes, a small spend before a hunt | Port services (a tune-up, a better crew) that help in the next few fights or trades |
+| Training preview | seen in Nullvald | Before spending energy on training, the page shows what each choice will give | Before buying an upgrade, the page shows the ship's numbers before and after |
 
 In both families, claiming a bounty or a contract reward is a confirmed form handled on the server, so it can't be paid
 twice. The courier board is also the contracts half of the Solarister *Haulage* mode above.

@@ -51,6 +51,7 @@ Each tech point raises output, tithes, attack and defence by 0.05% and cuts upke
 
 Regions come from the wasteland market, shared by every baron. It opens empty and gains 1,000 regions a day. A region
 costs 917 gold plus 33 for each one you already hold, up to 500 a turn, and a protected newcomer can always buy 300.
+From RealmForge 0.5 the game's pages call land regions too: the Regions heading, "1,000 regions for sale".
 
 The tithe is yours to set, up to 50%. Above 15%, each point slows the people's growth by 4% of its rate; from 40%
 no one comes at all.

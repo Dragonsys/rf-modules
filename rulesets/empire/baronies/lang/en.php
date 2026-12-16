@@ -14,6 +14,9 @@ return [
     // names for the things and pages the engine names (RealmForge 0.4)
     'term.empire' => 'barony',
     'term.empires' => 'baronies',
+    'term.land' => 'regions',
+    'term.acre' => 'region',
+    'term.acres' => 'regions',
     'term.alliance' => 'compact',
     'term.alliances' => 'compacts',
     'page.found' => 'Claim your barony',

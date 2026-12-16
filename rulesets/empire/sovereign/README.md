@@ -112,6 +112,11 @@ price, four pay 20 times, and five share the jackpot, which starts at 250,000 cr
 sold, so it grows by less than the tickets cost. Each ticket gets a notice, and a jackpot win is posted for the whole
 galaxy. These numbers are my balance, and the module's [README](../../../modules/empire/lottery/README.md) has the rest.
 
+### Colours
+
+The game comes in two colour themes: **Deep space** (the dark between stars, in cyan, the default) and **Bridge** (a
+ship's amber console, in a fixed-width font). Players pick one on the Preferences page (RealmForge 0.4 or later).
+
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's

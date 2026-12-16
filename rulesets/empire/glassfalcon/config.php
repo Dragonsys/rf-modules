@@ -484,4 +484,15 @@ return [
 
     // The spell books, for the README and the engine's coming spell books (docs/ENGINE_CHANGES.md item 16).
     'books' => $books,
+
+    // colours (RealmForge 0.4, docs/RULESETS.md#colours-and-themes): every theme uses the humanist font; players pick one
+    // on the Preferences page. Heraldry (deep blue and heraldic gold) is the default; Glass is pale glass and cobalt.
+    'theme' => ['font' => 'humanist'],
+    'themes' => [
+        'heraldry' => ['colors' => ['bg' => '#0f1726', 'panel' => '#18233a', 'line' => '#2e3d5c', 'text' => '#e6eaf2',
+            'muted' => '#9aa6bd', 'accent' => '#d4af37', 'ok' => '#7cc49a', 'bad' => '#ef7a6b', 'warn' => '#e8c25a']],
+        'glass' => ['colors' => ['bg' => '#eef3f8', 'panel' => '#fbfdff', 'line' => '#c3cfdd', 'text' => '#16202e',
+            'muted' => '#5a6779', 'accent' => '#1f5fa8', 'ok' => '#2d7046', 'bad' => '#b0302a', 'warn' => '#8a6100']],
+    ],
+    'default_theme' => 'heraldry',
 ];

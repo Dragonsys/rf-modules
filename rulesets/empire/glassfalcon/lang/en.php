@@ -7,6 +7,10 @@ declare(strict_types=1);
  * and names every item of the ruleset ('name.<key>'). All of it is written new for this game.
  */
 return [
+    // the names of the colour themes players choose from
+    'theme.heraldry' => 'Heraldry',
+    'theme.glass' => 'Glass',
+
     // names for the things and pages the engine names (RealmForge 0.4)
     'term.empire' => 'county',
     'term.empires' => 'counties',

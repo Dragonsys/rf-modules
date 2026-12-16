@@ -171,5 +171,6 @@ $names = namesWork($engine, 'sovereign', "$dir/sovereign/lang/en.php", [
     'page.hall_of_fame' => 'Hall of Sovereigns'
 ]);
 check('names', $names ?? [], []);
+check('themes', themeProblems($r, "$dir/sovereign/lang/en.php", 'deepspace:system bridge:mono / deepspace'), []);
 
 finish();

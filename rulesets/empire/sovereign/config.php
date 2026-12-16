@@ -256,4 +256,15 @@ return [
         'population' => 0.025,
         'units' => ['soldier' => 0.002, 'fighter' => 0.002, 'station' => 0.003, 'heavy' => 0.01, 'light' => 0.01],
     ],
+
+    // colours (RealmForge 0.4, docs/RULESETS.md#colours-and-themes); players pick one on the Preferences page. Deep
+    // space (the dark between stars, in cyan) is the default; Bridge is a ship's amber console in a fixed-width font.
+    'theme' => ['font' => 'system'],
+    'themes' => [
+        'deepspace' => ['colors' => ['bg' => '#070b14', 'panel' => '#0f1626', 'line' => '#22304a', 'text' => '#dbe4f2',
+            'muted' => '#8796b0', 'accent' => '#4fd1e0', 'ok' => '#5fd38d', 'bad' => '#ff6b6b', 'warn' => '#f5c451']],
+        'bridge' => ['colors' => ['bg' => '#0d0b08', 'panel' => '#1a1610', 'line' => '#3a3122', 'text' => '#f0e6d2',
+            'muted' => '#a69a82', 'accent' => '#ffb347', 'ok' => '#9ad16b', 'bad' => '#ff7a5c', 'warn' => '#ffd166'], 'font' => 'mono'],
+    ],
+    'default_theme' => 'deepspace',
 ];

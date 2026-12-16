@@ -146,6 +146,11 @@ counties trade with each other in deals that wait 72 hours for an answer.
 
 Each day the county with the highest score holds the Falcon's gaze and receives 5,000 silver and 100 runes.
 
+### Colours
+
+The game comes in two colour themes: **Heraldry** (deep blue and heraldic gold, the default) and **Glass** (pale
+glass and cobalt). Players pick one on the Preferences page (RealmForge 0.4 or later).
+
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's

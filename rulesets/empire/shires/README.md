@@ -101,6 +101,11 @@ A truce (any number), a fair-day pact (up to 2, 5% more taxes), a shield pact (u
 helps defend you) and a pact to stand aside (up to 3). None of them may attack each other while it binds, a day at
 least. Shires trade goods in deals with no fee.
 
+### Colours
+
+The game comes in two colour themes: **Meadow** (cream and meadow green, the default) and **Hearthside** (dark loam
+and spring green). Players pick one on the Preferences page (RealmForge 0.4 or later).
+
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's

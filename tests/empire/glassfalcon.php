@@ -145,5 +145,6 @@ $names = namesWork($engine, 'glassfalcon', "$dir/glassfalcon/lang/en.php", [
     'page.hall_of_fame' => 'Hall of the Falcon'
 ]);
 check('names', $names ?? [], []);
+check('themes', themeProblems($r, "$dir/glassfalcon/lang/en.php", 'heraldry:humanist glass:humanist / heraldry'), []);
 
 finish();

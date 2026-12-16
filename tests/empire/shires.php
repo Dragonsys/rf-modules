@@ -153,5 +153,6 @@ $names = namesWork($engine, 'shires', "$dir/shires/lang/en.php", [
     'page.news' => 'The crier', 'page.hall_of_fame' => 'Hall of Stewards'
 ]);
 check('names', $names ?? [], []);
+check('themes', themeProblems($r, "$dir/shires/lang/en.php", 'meadow:humanist hearthside:humanist / meadow'), []);
 
 finish();

@@ -18,6 +18,12 @@ covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`
 text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics and numbers only, no
 names, text or data). Where two rulesets need the same thing, it is written once, as a general feature.
 
+Items 32 to 40 were added on 2026-12-16. They are the map gaps that the ideas in
+[RULESET_IDEAS.md](RULESET_IDEAS.md) (a LORD II-style explorer, Worldkampf '72) run into, checked against the 0.5.0
+plan's map (batches 3 and 4 in RealmForge's `docs/ENGINE_PLAN.md`) and the Saga plan's `MapService`. The 0.5.0 map is
+core and family-neutral (grid, hex or graph; places and occupants; limits of 2,500 cells, 500 places and 5,000
+occupants), and Saga plans its own `MapService` for grid maps. Each item says which of the two it probably belongs to.
+
 **Required** means the ruleset can't play like its original without it; **optional** means it adds fidelity or
 flavour and the ruleset can ship without it. Each open item ends with where the engine's plan puts it, under the
 plan's own names, and what a ruleset needs that the plan leaves out.
@@ -33,6 +39,15 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 | 29 | [Modules that change an empire](#29-modules-that-change-an-empire) | `cornerkings`, `sovereign`, `baronies` | A casino, a lottery, a bank as a module | Built in dev for 0.4.0, [#158](https://github.com/Dragonsys/realmforge/pull/158) and [#159](https://github.com/Dragonsys/realmforge/pull/159) |
 | 30 | [Group attacks and nations](#30-group-attacks-and-nations) | `shires`, `glassfalcon`, `baronies` (optional) | Joint attacks; nations with an elected leader | Later, with play between servers |
 | 31 | [Smaller things](#31-smaller-things) | several (optional) | Convenience and flavour | Later, each when its code is touched |
+| 32 | [Map size](#32-map-size) | LORD II-style explorer, Worldkampf '72 | Worlds of more than 2,500 cells | Not planned: 0.5.0 limits a map to 2,500 cells |
+| 33 | [Several maps per round, with warps](#33-several-maps-per-round-with-warps) | LORD II-style explorer | A world of linked screens | Not planned: one map per round |
+| 34 | [Terrain movement costs and roads](#34-terrain-movement-costs-and-roads) | Worldkampf '72, LORD II-style explorer | Marching speed by terrain; water and walls | Partly: batch 4 has one cost per step and `travelMinutes()` |
+| 35 | [Many positions per player](#35-many-positions-per-player) | Worldkampf '72 | Several towns and armies | Not planned: an empire is one place |
+| 36 | [Owned tiles](#36-owned-tiles) | Worldkampf '72 | Claiming land tile by tile | Not planned: land is a number |
+| 37 | [Battles over time](#37-battles-over-time) | Worldkampf '72 | Volleys while both sides stay on a tile | Not planned: a battle is settled at once |
+| 38 | [Cells with contents](#38-cells-with-contents) | LORD II-style explorer | Terrain per cell, hotspots, safe areas | Partly: generated terrain weights; nothing per cell |
+| 39 | [Seeing other players on the map](#39-seeing-other-players-on-the-map) | LORD II-style explorer | Who is on your screen | Partly: occupants are empires, camps and items |
+| 40 | [Games that score against each other](#40-games-that-score-against-each-other) | MetalDerby and DBWorld (a game war) | Two games on one server | Not planned; likely a non-goal |
 
 Items 1-11, 13-24 and 28 are done: see [Done in RealmForge releases](#done-in-realmforge-releases).
 [What each ruleset does itself](#what-each-ruleset-does-itself) lists what the rulesets build in their own classes, so
@@ -225,6 +240,110 @@ servers.
 timed effects, which covers `sovereign`'s temporary research bonuses. The rest is planned for later, each when its code
 is touched.
 
+## 32. Map size
+
+*Optional; for the ideas that need a map.* **Why.** The 0.5.0 map is limited to 2,500 cells. A LORD II-style world is
+made of screens of 80 x 20 cells (1,600 each), so even 10 screens come to 16,000 cells. Worldkampf '72's planet is 150
+x 75, which is 11,250 tiles.
+
+**What I need.** Either a higher limit (with the page still drawing quickly, for instance by showing only the part
+near you), or several maps per round, one per region or screen, as in item 33.
+
+**In the engine's plan:** batch 3 sets the limits at 2,500 cells, 500 places and 5,000 occupants. A higher limit is a
+core map change; for the explorer, several small maps (item 33) is the smaller change, and probably belongs to Saga's
+`MapService`.
+
+## 33. Several maps per round, with warps
+
+*Optional; the LORD II-style explorer.* **Why.** The world is many screens. A place on one screen (a door, a cave, a
+castle) leads to a cell on another, and some places lead to a safe town screen.
+
+**What I need.** More than one map per round, each with its own size and kind; a place that names a target map and
+cell, which moves the player there (for a turn cost, if the ruleset sets one); a way to list the maps for the admin.
+
+**In the engine's plan:** nothing; the 0.5.0 map has one map per round. Probably Saga's `MapService`, which is for
+tile maps of this kind; the core map would need it only for a big empire map in regions.
+
+## 34. Terrain movement costs and roads
+
+*Optional.* **Why.** Worldkampf '72's armies march at a speed set by the terrain of each tile (some terrain slows them
+by several times, roads replace the terrain's cost, rails are faster still, rivers add, enemy land costs double). A
+LORD II-style world has cells that can't be entered at all (water, ocean, walls).
+
+**What I need.** A cost per terrain type, a road or rail layer that replaces the terrain's cost on a cell, an extra
+cost for crossing a river or another side's land, and impassable terrain.
+
+**In the engine's plan:** batch 4 has `rules.travel` (minutes per step, or a cost) and the hook `travelMinutes()`, so a
+ruleset can write this in code today. Data for terrain costs and roads would be a core map addition; impassable cells
+belong with item 38.
+
+## 35. Many positions per player
+
+*Optional; Worldkampf '72.* **Why.** A realm founds several towns and trains armies that each stand on their own
+tile. Today a realm is one place on the map.
+
+**What I need.** Several occupants per empire, each with its own place, a kind (town, army) and its own state (units,
+orders), and a way for the empire's own page to list and select them.
+
+**In the engine's plan:** nothing. The occupants already have kinds (`empire`, `camp`, `item`) but an empire holds one
+place. Core map.
+
+## 36. Owned tiles
+
+*Optional; Worldkampf '72.* **Why.** A realm claims land tile by tile, and the tiles it holds are the land: its
+borders, where its roads run, and what enemy armies pay to cross. In the engine land is a number per empire.
+
+**What I need.** An owner per cell (or a claim list), claiming and losing tiles through actions and battles, and
+drawing the borders on the map.
+
+**In the engine's plan:** nothing. Core map, and a change to what "land" means for an empire ruleset.
+
+## 37. Battles over time
+
+*Optional; Worldkampf '72.* **Why.** Armies that meet fight in volleys over game time, for as long as both stay on the
+tile, and either may retreat. The engine settles a battle at once, or on arrival.
+
+**What I need.** A battle that lasts: a record of the fight with its rounds, a step in the tick or the daily run that
+fires one round, orders to reinforce or withdraw, and a report when it ends.
+
+**In the engine's plan:** nothing. This is core, and sits between the battle hooks and the daily run. It is as much a
+change to the engine's model of time as to the map.
+
+## 38. Cells with contents
+
+*Optional; the LORD II-style explorer.* **Why.** Every cell has a terrain type, and the type decides whether you can
+enter it. Some cells hold a hotspot that warps you elsewhere (item 33) or runs an event, and some screens are safe,
+with no attacks on players.
+
+**What I need.** Terrain per cell with a passable flag, a hotspot per cell (a warp or an event key), and a safe flag per
+cell or per map that the attack rules check.
+
+**In the engine's plan:** batch 3 generates terrain from weights, and has places on a map; there is no data per cell
+beyond that, and no safe areas. Probably Saga's `MapService` ("tiles, movement, fog of war, map-bound encounters"),
+with the safe flag also available to the core map's attack rules.
+
+## 39. Seeing other players on the map
+
+*Optional; the LORD II-style explorer.* **Why.** When the page loads it shows who else is on your screen, with the time
+each was last seen there.
+
+**What I need.** Occupants for player characters, not only empires, with a last-seen time; and the fog and target
+rules (batch 4) applied to them, so a screen's list is the same on the page and in the API.
+
+**In the engine's plan:** batch 3 has occupants and fog that apply to the page, the API and the target list. Occupant
+kinds are the empire family's. Probably Saga's `MapService`; a last-seen time is a small addition to either.
+
+## 40. Games that score against each other
+
+*Probably a non-goal.* **Why.** MetalDerby and DBWorld run as two skins of one game, with a "game war" in which the two
+games score against each other.
+
+**What I need.** More than one ruleset or game on one server, and a score they can share.
+
+**In the engine's plan:** nothing, and an install runs one ruleset. I would not build it in RealmForge; a server that
+hosts several games together is a different framework (see [RULED_OUT.md](RULED_OUT.md)). The rest of the game fits
+Saga without it.
+
 ## Done in RealmForge releases
 
 These items were open here and are now in a RealmForge release; their text left this page with them.
@@ -295,6 +414,8 @@ What each ruleset still waits on:
 - **`cornerkings`:** nothing in the engine; its casino is a module still to write (12, 25 and 29 are built in
   RealmForge's dev branch).
 - **`seventh`:** nothing that blocks play (25 and 26 are built in RealmForge's dev branch).
+- **A LORD II-style explorer and Worldkampf '72** (ideas, not yet planned as rulesets): the map items 32 to 39. A
+  smaller Worldkampf could run on the 0.5.0 map with only items 34 and 35.
 
 Items 12, 25, 26, 27 and 29 are built in RealmForge's dev branch, which makes `seventh` playable, and `cornerkings`
 once its casino module is written.

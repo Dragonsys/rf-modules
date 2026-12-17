@@ -88,10 +88,14 @@ $manifest = json_decode((string)file_get_contents("$modules/staff/module.json"),
 check('manifest names the module', [$manifest['name'], $manifest['class'], $manifest['author'], $manifest['license'], $manifest['version']],
     ['staff', 'Staff', 'Dragonsys', 'CC BY-NC-SA 4.0', '0.1.0-dev']);
 check('manifest works in every family and ruleset', [$manifest['families'], $manifest['rulesets']], [['*'], ['*']]);
-check('manifest uses module API 1 and needs no ruleset entry', [$manifest['api'], array_key_exists('needs_ruleset_entry', $manifest)], [1, false]);
-check('manifest hooks: the top menu and the admin menu', array_map(static fn(array $h): string => $h['hook'] . '>' . $h['method'], $manifest['hooks']),
-    ['nav.links>menuLink', 'admin.menu>adminLink']);
-check('each hook method exists', array_map(static fn(array $h): bool => method_exists(Staff::class, $h['method']), $manifest['hooks']), [true, true]);
+check('manifest uses module API 2 (footer links, the choice setting) and needs no ruleset entry',
+    [$manifest['api'], array_key_exists('needs_ruleset_entry', $manifest)], [2, false]);
+check('manifest hooks: the top bar, the footer and the admin menu', array_map(static fn(array $h): string => $h['hook'] . '>' . $h['method'], $manifest['hooks']),
+    ['nav.links>menuLink', 'footer.links>footerLink', 'admin.menu>adminLink']);
+check('each hook method exists', array_map(static fn(array $h): bool => method_exists(Staff::class, $h['method']), $manifest['hooks']), [true, true, true]);
+check('the link setting is a choice of top bar, footer or none, footer by default',
+    [$manifest['settings']['link']['type'], array_keys($manifest['settings']['link']['options']), $manifest['settings']['link']['default']],
+    ['choice', ['header', 'footer', 'none'], 'footer']);
 $files = ['Staff.php', 'Rules.php', 'README.md', 'migrations/0001_staff.sql', 'views/staff.php', 'views/admin/staff.php', 'views/admin/staff_edit.php',
     'views/admin/staff_form.php'];
 check('every file the module needs is there', array_map(static fn(string $f): bool => is_file("$modules/staff/$f"), $files), array_fill(0, count($files), true));
@@ -201,17 +205,25 @@ check('the list holds 100 and no more', [$staff->count(), $staff->add(['name' =>
     [Rules::MAX_MEMBERS, null]);
 $db->execute('DELETE FROM mod_staff_members');
 
-// ---- the menus
-check('no link in the top menu while the list is empty', $staff->menuLink([['/x', 'X']], ['player' => null]), [['/x', 'X']]);
+// ---- the menus: the link setting puts the page's link in the top bar, the footer, or nowhere
+$links = static fn(): array => [$staff->menuLink([], []), $staff->footerLink([], [])];
+$linkTo = static fn(string $link, string $title = 'The team'): array =>
+    $moduleList->saveSettings('staff', ['title' => $title, 'intro' => '', 'link' => $link]);
+check('no link in the footer while the list is empty', $staff->footerLink([['/x', 'X']], ['player' => null]), [['/x', 'X']]);
 $staff->add(['name' => 'Ada', 'role' => 'Administrator', 'kind' => 'player', 'contact' => 'alice']);
-check('a link once someone is on it, to the page', $staff->menuLink([['/x', 'X']], ['player' => null]), [['/x', 'X'], ['/m/staff', 'Staff']]);
-check('the link is for visitors too', $staff->menuLink([], []), [['/m/staff', 'Staff']]);
-check('the setting turns it off, and renames it', [$moduleList->saveSettings('staff', ['title' => 'The team', 'intro' => '', 'in_menu' => false]),
-    $staff->menuLink([], []), $moduleList->saveSettings('staff', ['title' => 'The team', 'intro' => 'We answer within a day.', 'in_menu' => true]),
-    $staff->menuLink([], [])], [[], [], [], [['/m/staff', 'The team']]]);
+check('by default the link is in the footer once someone is on the list, and not in the top bar',
+    [$staff->footerLink([['/x', 'X']], ['player' => null]), $staff->menuLink([['/x', 'X']], ['player' => null])],
+    [[['/x', 'X'], ['/m/staff', 'Staff']], [['/x', 'X']]]);
+check('the footer link is for visitors too', $staff->footerLink([], []), [['/m/staff', 'Staff']]);
+check('Top bar moves the link to the top bar, renamed by the title', [$linkTo('header'), $links()], [[], [[['/m/staff', 'The team']], []]]);
+check('No link takes it out of both', [$linkTo('none'), $links()], [[], [[], []]]);
+check('a value outside the choices is refused and the saved one stays', [$linkTo('sidebar') !== [], $links()], [true, [[], []]]);
+check('Footer puts it back in the footer', [$linkTo('footer'), $links()], [[], [[], [['/m/staff', 'The team']]]]);
 check('the admin menu has the admin page', $staff->adminLink([['/x', 'X']]), [['/x', 'X'], ['/m/staff/admin', 'Staff']]);
-check('both links through the game\'s hooks', [$game->hooks->apply('nav.links', [], ['player' => null]), $game->hooks->apply('admin.menu', [])],
-    [[['/m/staff', 'The team']], [['/m/staff/admin', 'Staff']]]);
+check('the links through the game\'s hooks', [$game->hooks->apply('nav.links', [], ['player' => null]),
+    $game->hooks->apply('footer.links', [], ['player' => null]), $game->hooks->apply('admin.menu', [])],
+    [[], [['/m/staff', 'The team']], [['/m/staff/admin', 'Staff']]]);
+$moduleList->saveSettings('staff', ['title' => 'The team', 'intro' => 'We answer within a day.', 'link' => 'footer']);
 
 // ---- the pages, through the router, as a visitor and as the admin
 $session = new Session();

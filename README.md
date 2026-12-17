@@ -53,7 +53,7 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
-| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the top menu | RealmForge 0.5 (module API 1) | Being built |
+| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the footer or the top bar, as the admin chooses | RealmForge 0.5 (module API 2) | Being built |
 
 ### Empire
 

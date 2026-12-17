@@ -5,18 +5,20 @@
     "version": "0.1.0-dev",
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0",
-    "api": 1,
+    "api": 2,
     "class": "Staff",
     "families": ["*"],
     "rulesets": ["*"],
     "hooks": [
         {"hook": "nav.links", "method": "menuLink", "priority": 30},
+        {"hook": "footer.links", "method": "footerLink", "priority": 30},
         {"hook": "admin.menu", "method": "adminLink"}
     ],
     "settings": {
         "title": {"type": "string", "label": "The page's title and menu link", "min": 1, "max": 40, "default": "Staff"},
         "intro": {"type": "string", "label": "A line of text above the list", "min": 0, "max": 200, "default": "",
             "help": "Optional. Say, for example, when staff usually answer."},
-        "in_menu": {"type": "bool", "label": "Link to the page from the top menu (only while the list has someone on it)", "default": true}
+        "link": {"type": "choice", "label": "Where the link to the page goes (only while the list has someone on it)", "default": "footer",
+            "options": {"header": "Top bar", "footer": "Footer", "none": "No link"}}
     }
 }

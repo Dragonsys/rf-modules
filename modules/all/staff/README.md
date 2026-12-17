@@ -7,7 +7,7 @@ every game, in every game family.*
 |---|---|
 | Name | `staff` |
 | Version | 0.1.0-dev |
-| Module API | 1 |
+| Module API | 2 |
 | Engine | RealmForge 0.5 or later |
 | Families | all (`*`) |
 | Rulesets | all (`*`) |
@@ -30,8 +30,8 @@ contact is checked against the game's accounts when it is added (the name must e
 typed it, in the account's own spelling. The list holds at most 100 people. It belongs to the server, not to a round, so
 it stays from round to round.
 
-The module adds a link to the page in the top menu, while the list has someone on it and the **in menu** setting is on;
-the engine has no site footer to put it in. The admin menu always has a **Staff** link to the admin page.
+The module adds a link to the page while the list has someone on it, where the **link** setting says: in the footer (the
+default), in the top bar, or nowhere. The admin menu always has a **Staff** link to the admin page.
 
 ## The admin page
 
@@ -47,16 +47,16 @@ On the admin panel's **Modules** page:
 
 | Setting | Default | What it is |
 |---------|---------|------------|
-| `title` | Staff | The page's heading and its link in the top menu |
+| `title` | Staff | The page's heading and its link |
 | `intro` | (none) | A line of text above the list, for example when staff usually answer |
-| `in_menu` | on | Link to the page from the top menu (shown only while the list has someone on it) |
+| `link` | Footer | Where the link to the page goes: **Top bar**, **Footer** or **No link** (shown only while the list has someone on it). The admin can also hide or move it on the **Navigation** page, under `module:staff` |
 
 The module's own wording (the page's table headings, the admin page and its messages) is plain English in its views;
 the module has no language files.
 
 ## State
 
-Version 0.1.0-dev, in the build for its first release, on the `feature/staff-list` branch. Its checks are in
+Version 0.1.0-dev, in the build for its first release, on `dev`. Its checks are in
 `tests/all/staff.php`: its rules, its manifest in each game family through the engine's own checker, its migration, and
 the module in a game on a test database, with the admin sign-in and form token checks on every admin page.
 
@@ -82,7 +82,7 @@ module offers to keep its table (`mod_staff_members`), so installing it again fi
 | File | What it holds |
 |------|---------------|
 | `module.json` | The manifest: name, title, version, API, class, families, rulesets, hooks and settings |
-| `Staff.php` | The module's class: the list (add, change, remove, reorder), the two menu links, and the public and admin pages with their sign-in and form token checks |
+| `Staff.php` | The module's class: the list (add, change, remove, reorder), the top bar, footer and admin menu links, and the public and admin pages with their sign-in and form token checks |
 | `Rules.php` | What the list accepts, with no database: a member's name and role, the two kinds of contact, and where an address links to |
 | `migrations/0001_staff.sql` | Its table, `mod_staff_members` |
 | `views/staff.php` | The public page's template |

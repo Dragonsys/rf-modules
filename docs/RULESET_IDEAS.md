@@ -12,7 +12,8 @@ covers the code, which we don't copy. Where no original can be studied, a game h
 premise, and its README says so instead of "Based on". Games I looked at and set aside are in
 [RULED_OUT.md](RULED_OUT.md), with the reason and the kind of framework that would suit them.
 
-Last reviewed 2026-12-16. The last section lists feature ideas for the RPG and Traders families.
+Last reviewed 2026-12-16. After the table come feature ideas for the RPG and Traders families, and then what a
+world built as data, as in LORD II, would look like in RealmForge.
 
 ## The ideas
 
@@ -28,7 +29,7 @@ Last reviewed 2026-12-16. The last section lists feature ideas for the RPG and T
 | Dragon Knight | saga | *Dragon Warrior* (NES), as remade by [Dragon Knight](https://github.com/renderse7en/dragon-knight) | yes, MIT, abandoned in 2006 | explore, fight, heal, towns and spells, kept small | a mode of `wyrm`, or a starter ruleset |
 | World of Phaos | saga | [World of Phaos](https://github.com/CarnosOS/PhaosRPG) | yes (licence file not read) | towns with an inn, blacksmith, bank, market and arena; travel by ship; clans | ideas for `honor`'s towns and for clan modules |
 | MetalDerby and DBWorld | saga | [MetalDerby](https://metalderby.mistyfrog.studio/) and [DBWorld](https://dbworld.mistyfrog.studio/), one game with two skins | no known source code | one character's stats and gear (parts and equipment bought and upgraded); duels against real players for their cash; jobs for money; training; a casino with dice and a daily draw at a set hour (the lottery module already does a daily draw); teams with team wars scored every three days, and an individual war every three days; long-term challenges with tiers; buildings that give permanent bonuses for experience; a bank that protects cash from rivals; 90-day seasons where everyone starts from zero and the best go to a hall of fame | Saga, one ruleset with a theme of my own (DBWorld's borrows from a famous anime, so I take mechanics only). The cross-game "game war", where two games on one server score against each other, doesn't fit, because an install runs one ruleset; see [RULED_OUT.md](RULED_OUT.md) |
-| A LORD II-style explorer | saga, with maps | *LORD II: New World* (Seth Robinson, 1992, a BBS door game) | no | a world of screens of terrain cells (grass, rocky, forest, water, ocean, walls); one step per click, spending the day's turns; places on cells that warp you or run an event (shops, inns, castles); safe screens with no PvP, and PvP settled in one request; owned castles and landmarks; a bounty board; the daily reset; who is on your screen when the page loads | Saga's tile maps, and needs the map gaps in [ENGINE_CHANGES.md](ENGINE_CHANGES.md) (size, several maps, cell contents). An original world and my own events, with none of its scripts copied. Walking live by keypress is in [RULED_OUT.md](RULED_OUT.md) |
+| A LORD II-style explorer | saga, with maps | *LORD II: New World* (Seth Robinson, 1992, a BBS door game) | no | a world of screens of terrain cells (grass, rocky, forest, water, ocean, walls); one step per click, spending the day's turns; places on cells that warp you or run an event (shops, inns, castles); safe screens with no PvP, and PvP settled in one request; owned castles and landmarks; a bounty board; the daily reset; who is on your screen when the page loads | Saga's tile maps, and needs the map gaps in [ENGINE_CHANGES.md](ENGINE_CHANGES.md) (size, several maps, cell contents). What would carry over is in [Building a world as data](#building-a-world-as-data-ideas-from-the-lord-ii-explorer). An original world and my own events, with none of its scripts copied. Walking live by keypress is in [RULED_OUT.md](RULED_OUT.md) |
 | Worldkampf '72 | empire, on a map | [Worldkampf '72](https://worldkampf.com/) | no | a 150 x 75 tile map of a planet (11,250 tiles); realms claim tiles, found several towns and train armies that march tile by tile at a speed set by each tile's terrain (mountains x4, swamp x2, forest x1.3, roads x0.5 in place of the terrain, rails x0.2, rivers add, enemy land x2); declarations of war and rights of passage; battles fought in volleys over game time; vassals and treaties; expeditions and colonies on other planets | only with big engine changes (the map gaps in [ENGINE_CHANGES.md](ENGINE_CHANGES.md)); a smaller version could run on the 0.5.0 map and its rules (batches 3 and 4) |
 | Terra: Return to Earth | traders | [Terra](https://www.terrareturntoearth.com/), inspired by *Minethings* | no | an idle MMO on a post-apocalyptic Earth: timed mines of a dozen kinds bring up fragments that players collect into sets (melds); thirteen professions to switch between (miner, trader, pirate, highwayman, guard, bounty hunter, pilot and more); an open market where every price is a player's; hauling between ten cities by land and sea, with pirates and highwaymen on the routes and sea fights for the cargo; an oil field that players build and contest every hour; factories and banks | `traders`: cities as places on a graph map, hauling and robbery on the routes, a player market; professions are a new idea (a role a player can switch). The hourly contest fits an hourly tick |
 | Dagen Life | saga | [Dagen Life](https://dagen.io/en/news/dagen-life-idle-evolution-free-trial/) | no | an idle creature-raising game: a creature grows from a single cell while you are away; organs (fins, horns, tails) that change how it looks, moves and fights, worn and swapped; short automatic battles with the odds shown; a player market for organs with buy orders; chapters (lake, then sea) that open new areas; no penalty for being away | `saga`, one creature instead of one hero: growth that accrues offline, parts as gear in slots, automatic battles. A live commercial game, so ideas only (organs as gear, odds shown before a battle, buy orders on the market) |
@@ -96,3 +97,73 @@ numbers. Each would be a module that a server can turn off, so any ruleset in th
 
 In both families, claiming a bounty or a contract reward is a confirmed form handled on the server, so it can't be paid
 twice. The courier board is also the contracts half of the Solarister *Haulage* mode above.
+
+## Building a world as data: ideas from the LORD II explorer
+
+I studied *LORD II: New World* from its world-building docs and its stock world, and played part of it. Its engine is
+fixed. A world is data: screens of terrain cells, hotspots on those screens, an item list and short scripts for the
+events. Its authors could build whole new worlds without touching the engine, and could share add-ons (IGMs) that put
+in screens and scripts and take them out again. That is the shape a Saga ruleset with maps would take. These are the
+ideas worth keeping, written as general designs: anything built from them uses none of the game's names, text, maps or
+scripts.
+
+**What fits RealmForge well:**
+
+| Idea | How it would work in RealmForge |
+|------|---------------------------------|
+| A world as data | A ruleset package of data plus a few classes. Each screen is a map record (name, cells, hotspots, a safe flag, an encounter table), kept in config or a migration, with the items in a ruleset item list |
+| Typed hotspots | Each hotspot either warps (map, x, y) or runs an event (a key). A warp is a place with a target map and cell ([ENGINE_CHANGES.md](ENGINE_CHANGES.md) item 33); an event is a handler. This is the feature that makes a world feel big, and it is all data |
+| Shops as lists | A shop is a list of item keys and a price rule, and the engine does the buying. The same pattern covers banks, healers (price by missing HP), inns (a safe room at a set price) and travel offices (tickets as items) |
+| Quest state as named flags and counters | The original gives each player 99 numbered values and 99 flags, and every quest is built from them. A per-character store of flags and counters with named keys is as expressive and much easier to write |
+| Daily limits | Turns, one level-up duel, a few delivery jobs, a gamble limit, one shrine visit: each is a counter reset by the daily run. This fits the daily-turns model Wyrmhaven already uses |
+| The level-up duel | To level up, the player duels a scripted opponent. Win and the stats rise by a set amount; lose and no other try that day. A Saga ruleset hook |
+| Encounter tables by zone | A chance per move of meeting a monster from the zone's weighted table (HP, attack, defence, experience, gold), plus a smaller chance of a roadside event. Harder zones further out give the difficulty curve |
+| Delivery jobs | A job giver hands out a parcel with a destination, a deadline day and a bonus for same-day delivery. A Saga module with its own table (module API 2, `needs_ruleset_entry`), or a ruleset feature. It matches the courier board above |
+| Owned castles and landmarks | A place with a price, a treasury, a visitor password and a sell-back value, which mails the owner on every deposit or withdrawal. Fits owned places with a treasury and notices |
+| Bounties and safe screens | A bounty is money held and paid to the killer. "Safe" is a flag that the attack rules check ([ENGINE_CHANGES.md](ENGINE_CHANGES.md) item 38). Both are small and clean in a turn-based game |
+| Sleeping players | A player who logs off stays where they stopped, and others can attack them there. Inns are the safe place to sleep. This is the duelling of sleeping players that Wyrmhaven describes |
+| Endings through quest chains | Two endings, reached through chains of conversations gated by items and alignment. A good model for a ruleset's endgame: one quest ledger, a stage per chain. Winning doesn't reset the world, which suits a server that runs for a long time |
+| Add-ons that clean up after themselves | The original's add-ons keep their state in their own store and never edit stock files. That is RealmForge's module contract with its own migrations. "Uninstall puts the original back" is worth offering too |
+| A daily news log and mail | Every system event writes to the day's news, and mail also carries notices (bounties, gifts, castle events). This maps to "since your last visit" and mail |
+| Gems for permanent stats | A rare currency earned from daily jobs and traded at one NPC for a stat potion. It caps how much power side content can give |
+
+**What fits only partly:**
+
+- **Walking.** In the original, each step costs a turn and happens live. Here a move is a click, or a short route at a
+  cost per step, and the screen is a page. A day's thousands of turns would have to shrink, or one click would move
+  several cells along a path.
+- **Seeing other players.** It works as "who was here and when" ([ENGINE_CHANGES.md](ENGINE_CHANGES.md) item 39), not
+  as live movement.
+- **Encounter chances.** The chance per step becomes one roll per move.
+- **Roadside events with choices.** These become pages in several steps, with their state saved between requests. That
+  needs a small format for events.
+- **Terrain that blocks or allows passage.** This needs per-cell data on the map ([ENGINE_CHANGES.md](ENGINE_CHANGES.md)
+  items 34 and 38).
+
+**What to leave out:**
+
+- Real-time play on the map: polled positions, live hailing, one-to-one chat. This is already in [RULED_OUT.md](RULED_OUT.md);
+  "on this screen now" lists and mail replace it.
+- Text-mode screen drawing (ANSI colours and cursor tricks). HTML views replace it.
+- DOS and BBS plumbing: file locking between nodes, door files, node setup, the registration scheme and the parts it
+  locks.
+- The script language itself. RealmForge keeps typed data and hooks, not an interpreter. An interpreter would be a
+  second place for bugs and a security risk for third-party content.
+- Numbered slots for stats (slot 7 for alignment, say). Use named stats.
+- The original's adult scenes and its clean-mode switch. RealmForge's content rules decide; if the content is never
+  written, the switch isn't needed.
+
+**A possible package layout:**
+
+- `ruleset.json` and the config: reset times, daily limits, the level table (the original's needs 100 × level² experience),
+  the stat gains on levelling, death penalties (the original takes half the gold carried and a fifth of the experience,
+  and locks the player out for the day), healing and inn prices.
+- A `maps/` folder with one data file per screen: its cells, hotspots, safe flag and encounter-table key.
+- Data for zones (monster tables), items, shops and quests (steps, flags, rewards, gates).
+- `src/` for the few real behaviours: the level-up duel, the arena opponent, roadside event pages, castle ownership,
+  the delivery-job generator and the bounty board.
+- Modules for the optional extras that the original shipped as separate add-ons: a casino with a daily gamble limit,
+  the bounty board, fishing and castles.
+
+The world itself would be new, with its own names and map. Only the screens-and-hotspots shape and the mechanics'
+numbers carry over.

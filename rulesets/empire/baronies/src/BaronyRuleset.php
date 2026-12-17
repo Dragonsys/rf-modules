@@ -6,13 +6,12 @@ namespace RealmForge\Rulesets\Baronies;
 
 use RealmForge\Engine\EmpireState;
 use RealmForge\Engine\TickContext;
-use RealmForge\Engine\TickReport;
 use RealmForge\Rulesets\ConfigRuleset;
 use RealmForge\Rulesets\InvalidRulesetException;
 use RealmForge\Rulesets\RulesetSchema;
 
 /**
- * Ashen Baronies: the config ruleset plus four rules of its own, each set in its own config section.
+ * Ashen Baronies: the config ruleset plus rules of its own, each set in its own config section.
  *
  * - `region_bonuses`: a land type that lifts modifiers in proportion to its share of the barony:
  *     modifier x (1 + weight x min(acres of the type / all acres, max_share))
@@ -23,10 +22,21 @@ use RealmForge\Rulesets\RulesetSchema;
  *   A weight under `production` or `upkeep` applies to every modifier with that prefix; a negative weight lowers it.
  * - `support_output`: for a land type, its output at each step of the unrest ladder, from best to worst.
  * - `tax_drag`: each point of tithe above `above` cuts growth by `growth_per_point` of its rate (never below none).
+ * - `weather_output`: for a land type, the weight of the round's weather (the `+weather` bonus, given by the `events`
+ *   section) on its output: output x (1 + weight x bonus), never below none. Support and weather reach the engine
+ *   through `landOutput()`, so its own `mix` settings (foundries, river valleys) apply on top.
+ * - `army_morale`: the troops fight at `floor` of their strength with the `meter` (morale) empty and at full strength
+ *   with it full, in between by the meter's share of its range.
+ * - `army_scaling`: for an attack type, its attack power each round is multiplied by 1 + `per_region` x the target's
+ *   troops per region, at most `max` (a guerrilla band hits harder the bigger the army it slips past).
+ * - `missiles`: for an attack type with no battle, what a hit does (see missileOutcome()), each number a multiple of
+ *   the attack type's `share`: `land` (`share`, and the land type it `becomes`), `people`, `resources` (resource =>
+ *   multiple) and `effects` (timed, on the `attacker` or the `defender`).
+ * - `interception`: a target's `unit` can shoot a missile down: `rate` x that unit per region, up to `max`.
  *
  * One battle rule needs no section: a barony left with no troops that can defend (every unit with a defence of 0, or
- * none at all) that loses a battle is overrun. Every region goes to the attacker, what is left of its military
- * (agents aside) is lost, and with no land left it falls (`defeat.when`).
+ * none at all) that loses a battle for its land is overrun. Every region goes to the attacker, what is left of its
+ * military (agents aside) is lost, and with no land left it falls (`defeat.when`).
  */
 class BaronyRuleset extends ConfigRuleset
 {
@@ -161,45 +171,83 @@ class BaronyRuleset extends ConfigRuleset
         return (float)$steps[$i === false ? 0 : $i];
     }
 
-    /** The engine's production step, with each land type's output scaled by its support factor. */
-    protected function produce(EmpireState $s, TickContext $c, TickReport $r): EmpireState
+    /**
+     * What one acre of a land type makes this tick: its `produces`, scaled by the barony's support (support_output)
+     * and, for the land types in `weather_output`, by the weather (the `+weather` bonus). The engine splits the result
+     * by the type's `mix` setting and multiplies it by the acres and the production modifiers.
+     */
+    public function landOutput(EmpireState $state, string $landType, array $produces, TickContext $context): array
     {
-        $gain = [];
-        foreach ($s->land as $k => $n) {
-            $f = $this->supportFactor($s, $k);
-            foreach ($this->landTypes()[$k]['produces'] ?? [] as $target => $amount) {
-                $gain[$target] = ($gain[$target] ?? 0) + $n * $amount * $f;
-            }
+        $f = $this->supportFactor($state, $landType);
+        $weight = $this->config['weather_output'][$landType] ?? null;
+        if ($weight !== null) {
+            $f *= max(0.0, 1 + (float)$weight * $this->bonus($state, '+weather', $context->action));
         }
-        foreach ([[$this->buildings(), $s->buildings], [$this->jobs(), $s->workers]] as [$defs, $owned]) {
-            foreach ($owned as $k => $n) {
-                foreach ($defs[$k]['produces'] ?? [] as $target => $amount) {
-                    $gain[$target] = ($gain[$target] ?? 0) + $n * $amount;
-                }
-            }
+        if (abs($f - 1.0) < 1e-12) {
+            return $produces;
         }
-        $resources = $s->resources;
-        $units = $s->units;
-        foreach ($gain as $target => $amount) {
-            $made = (int)round($amount * $c->scale * $this->modifier($s, "production.$target", $c->action));
-            if ($made <= 0) {
-                continue;
-            }
-            if (isset($this->resources()[$target])) {
-                $resources[$target] = ($resources[$target] ?? 0) + $made;
-            } else {
-                $units[$target] = ($units[$target] ?? 0) + $made;
-            }
-            $r->add('produced', ['target' => $target, 'amount' => $made]);
-        }
-        return $s->with(['resources' => $resources, 'units' => $units]);
+        return array_map(static fn (int|float $amount): int|float => $amount * $f, $produces);
     }
 
-    /** @return list<string> what is wrong with the barony's own sections */
-    /** A lost battle with no defending troops overruns the barony: all its land goes, and its remaining military. */
+    /** The troops' strength in battle: `army_morale`'s floor with the morale meter empty, 1 with it full. */
+    public function battleMorale(EmpireState $state): float
+    {
+        $m = $this->config['army_morale'] ?? null;
+        if ($m === null) {
+            return parent::battleMorale($state);
+        }
+        $meter = $this->meters()[$m['meter']];
+        $value = $state->meters[$m['meter']] ?? $meter['start'];
+        $floor = (float)$m['floor'];
+        return $floor + (1 - $floor) * max(0.0, min(1.0, ($value - $meter['min']) / ($meter['max'] - $meter['min'])));
+    }
+
+    /** A band named in `army_scaling` hits harder against a big army: x (1 + per_region x troops per region), up to max. */
+    public function attackPower(string $type, float $power, EmpireState $attacker, EmpireState $defender): float
+    {
+        $s = $this->config['army_scaling'][$type] ?? null;
+        if ($s === null) {
+            return $power;
+        }
+        $perRegion = $this->troops($defender) / max(1, $defender->totalLand());
+        return $power * min((float)$s['max'], 1 + (float)$s['per_region'] * $perRegion);
+    }
+
+    /** Troops: military units that can attack or defend (agents and missiles are not). */
+    public function troops(EmpireState $state): int
+    {
+        $n = 0;
+        foreach ($this->units() as $key => $unit) {
+            if (($unit['role'] ?? 'military') === 'military' && (($unit['attack'] ?? 0) > 0 || ($unit['defence'] ?? 0) > 0)) {
+                $n += $state->units[$key] ?? 0;
+            }
+        }
+        return $n;
+    }
+
+    /** The chance (0 to 1) that the target's `interception` unit shoots a missile down. */
+    public function interceptChance(EmpireState $defender): float
+    {
+        $i = $this->config['interception'] ?? null;
+        if ($i === null) {
+            return 0.0;
+        }
+        return min((float)$i['max'], (float)$i['rate'] * ($defender->units[$i['unit']] ?? 0) / max(1, $defender->totalLand()));
+    }
+
+    /**
+     * What an attack does. A missile (an attack type in `missiles`) does its listed damage; any other that wins a
+     * battle for land against a barony with no troops that can defend overruns it: all its land goes, and its
+     * remaining military.
+     */
     public function battleOutcome(string $type, array $battle, float $share, EmpireState $attacker, EmpireState $defender): array
     {
-        if (!$battle['won'] || $this->hasArmy($defender)) {
+        $missile = $this->config['missiles'][$type] ?? null;
+        if ($missile !== null) {
+            return $this->missileOutcome($missile, $battle, $share, $attacker, $defender);
+        }
+        $takesLand = ($this->attackTypes()[$type]['takes'] ?? null) === 'land';
+        if (!$takesLand || !$battle['won'] || $this->hasArmy($defender)) {
             return parent::battleOutcome($type, $battle, $share, $attacker, $defender);
         }
         $out = parent::battleOutcome($type, $battle, 1.0, $attacker, $defender);
@@ -214,6 +262,61 @@ class BaronyRuleset extends ConfigRuleset
         return $out;
     }
 
+    /**
+     * A missile's hit. Its timed effects always apply (the launch is seen); unless the target shoots it down (the
+     * battle's dice roll, from 0 to 1, below interceptChance()), each damage in the `missiles` entry is its number x
+     * the attack type's `share` of what the target holds: `land` turns that share of each kind of its regions (waste
+     * excepted) into the land type it `becomes`, `people` kill that share of the people, `resources` spoil that share
+     * of each. What is lost is listed as destroyed, by land type, `population` or resource.
+     * @param array<string,mixed> $missile
+     * @param array<string,mixed> $battle
+     * @return array<string,mixed>
+     */
+    private function missileOutcome(array $missile, array $battle, float $share, EmpireState $attacker, EmpireState $defender): array
+    {
+        $out = ['attacker' => $attacker, 'defender' => $defender, 'gains' => [], 'destroyed' => [],
+            'effects' => array_values($missile['effects'] ?? [])];
+        if (($battle['roll'] ?? 1.0) < $this->interceptChance($defender)) {
+            return $out;
+        }
+        $changes = [];
+        if (isset($missile['land'])) {
+            $into = (string)$missile['land']['becomes'];
+            $land = $defender->land;
+            $laid = 0;
+            foreach ($land as $key => $acres) {
+                $lost = $key === $into ? 0 : (int)floor($acres * min(1.0, $share * (float)$missile['land']['share']) + 1e-9);
+                if ($lost > 0) {
+                    $land[$key] = $acres - $lost;
+                    $out['destroyed'][$key] = $lost;
+                    $laid += $lost;
+                }
+            }
+            $land[$into] = ($land[$into] ?? 0) + $laid;
+            $changes['land'] = $land;
+        }
+        if (isset($missile['people'])) {
+            $dead = (int)floor($defender->population * min(1.0, $share * (float)$missile['people']) + 1e-9);
+            if ($dead > 0) {
+                $changes['population'] = $defender->population - $dead;
+                $out['destroyed']['population'] = $dead;
+            }
+        }
+        if (isset($missile['resources'])) {
+            $resources = $defender->resources;
+            foreach ($missile['resources'] as $key => $multiple) {
+                $lost = (int)floor(($resources[$key] ?? 0) * min(1.0, $share * (float)$multiple) + 1e-9);
+                if ($lost > 0) {
+                    $resources[$key] -= $lost;
+                    $out['destroyed'][$key] = $lost;
+                }
+            }
+            $changes['resources'] = $resources;
+        }
+        $out['defender'] = $defender->with($changes);
+        return $out;
+    }
+
     /** Whether the barony has any troops that can defend it. */
     public function hasArmy(EmpireState $state): bool
     {
@@ -225,6 +328,7 @@ class BaronyRuleset extends ConfigRuleset
         return false;
     }
 
+    /** @return list<string> what is wrong with the barony's own sections */
     public static function check(array $config): array
     {
         $problems = [];
@@ -304,6 +408,113 @@ class BaronyRuleset extends ConfigRuleset
             }
             if (!$num($d['growth_per_point'] ?? null) || $d['growth_per_point'] < 0) {
                 $problems[] = 'tax_drag.growth_per_point must be a number of 0 or more';
+            }
+        }
+        return [...$problems, ...self::checkWeather($config), ...self::checkWar($config)];
+    }
+
+    /** @return list<string> what is wrong with `weather_output` and `army_morale` */
+    private static function checkWeather(array $config): array
+    {
+        $problems = [];
+        $num = static fn (mixed $v): bool => is_int($v) || is_float($v);
+        foreach ($config['weather_output'] ?? [] as $type => $weight) {
+            if (!isset($config['land']['types'][$type])) {
+                $problems[] = "weather_output.$type is not a known land type";
+            } elseif (!$num($weight) || $weight < 0) {
+                $problems[] = "weather_output.$type must be a number of 0 or more";
+            }
+        }
+        if (array_key_exists('army_morale', $config)) {
+            $m = $config['army_morale'];
+            if (!is_array($m) || !isset($config['meters'][$m['meter'] ?? null])) {
+                $problems[] = 'army_morale.meter must name a meter';
+            }
+            if (!is_array($m) || !$num($m['floor'] ?? null) || $m['floor'] <= 0 || $m['floor'] > 1) {
+                $problems[] = 'army_morale.floor must be a number above 0, at most 1';
+            }
+        }
+        return $problems;
+    }
+
+    /** @return list<string> what is wrong with `army_scaling`, `missiles` and `interception` */
+    private static function checkWar(array $config): array
+    {
+        $problems = [];
+        $num = static fn (mixed $v): bool => is_int($v) || is_float($v);
+        $attacks = $config['attack_types'] ?? [];
+        foreach ($config['army_scaling'] ?? [] as $type => $s) {
+            $p = "army_scaling.$type";
+            if (!isset($attacks[$type])) {
+                $problems[] = "$p is not a known attack type";
+            }
+            if (!$num($s['per_region'] ?? null) || $s['per_region'] <= 0) {
+                $problems[] = "$p.per_region must be a number above 0";
+            }
+            if (!$num($s['max'] ?? null) || $s['max'] < 1) {
+                $problems[] = "$p.max must be a number of 1 or more";
+            }
+        }
+        foreach ($config['missiles'] ?? [] as $type => $m) {
+            $p = "missiles.$type";
+            if (!isset($attacks[$type]) || ($attacks[$type]['battle'] ?? true) !== false) {
+                $problems[] = "$p must be an attack type with no battle";
+                continue;
+            }
+            $damage = array_intersect(['land', 'people', 'resources'], array_keys((array)$m));
+            if ($damage === [] && ($m['effects'] ?? []) === []) {
+                $problems[] = "$p must do something: land, people, resources or effects";
+            }
+            foreach (array_diff(array_keys((array)$m), ['land', 'people', 'resources', 'effects']) as $k) {
+                $problems[] = "$p.$k is not a known setting";
+            }
+            if (isset($m['land'])) {
+                if (!$num($m['land']['share'] ?? null) || $m['land']['share'] <= 0) {
+                    $problems[] = "$p.land.share must be a number above 0";
+                }
+                if (!isset($config['land']['types'][$m['land']['becomes'] ?? null])) {
+                    $problems[] = "$p.land.becomes must be a land type";
+                }
+            }
+            if (isset($m['people']) && (!$num($m['people']) || $m['people'] <= 0)) {
+                $problems[] = "$p.people must be a number above 0";
+            }
+            foreach (isset($m['resources']) ? (array)$m['resources'] : [] as $key => $multiple) {
+                if (!isset($config['resources'][$key])) {
+                    $problems[] = "$p.resources.$key is not a known resource";
+                } elseif (!$num($multiple) || $multiple <= 0) {
+                    $problems[] = "$p.resources.$key must be a number above 0";
+                }
+            }
+            foreach (isset($m['effects']) ? (array)$m['effects'] : [] as $i => $fx) {
+                $q = "$p.effects.$i";
+                $name = (string)($fx['modifier'] ?? '');
+                $prefixed = in_array(explode('.', $name, 2)[0], RulesetSchema::MODIFIER_PREFIXES, true);
+                if (!in_array($fx['side'] ?? null, ['attacker', 'defender'], true)) {
+                    $problems[] = "$q.side must be attacker or defender";
+                }
+                if (!in_array($name, RulesetSchema::MODIFIERS, true) && !$prefixed
+                    && preg_match(RulesetSchema::BONUS, $name) !== 1) {
+                    $problems[] = "$q.modifier is not a known modifier";
+                }
+                if (!$num($fx['value'] ?? null) || $fx['value'] <= 0) {
+                    $problems[] = "$q.value must be a multiplier above 0";
+                }
+                if (!is_int($fx['minutes'] ?? null) || $fx['minutes'] < 1) {
+                    $problems[] = "$q.minutes must be a whole number of 1 or more";
+                }
+            }
+        }
+        if (array_key_exists('interception', $config)) {
+            $i = $config['interception'];
+            if (!is_array($i) || !isset($config['units'][$i['unit'] ?? null])) {
+                $problems[] = 'interception.unit must be a unit';
+            }
+            if (!is_array($i) || !$num($i['rate'] ?? null) || $i['rate'] <= 0) {
+                $problems[] = 'interception.rate must be a number above 0';
+            }
+            if (!is_array($i) || !$num($i['max'] ?? null) || $i['max'] <= 0 || $i['max'] > 1) {
+                $problems[] = 'interception.max must be a number above 0, at most 1';
             }
         }
         return $problems;

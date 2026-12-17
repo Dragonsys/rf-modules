@@ -4,41 +4,79 @@ declare(strict_types=1);
 
 /**
  * Checks for the Ashen Baronies ruleset (rulesets/empire/baronies) against a RealmForge checkout: the package loads, a year
- * worked out by hand, the foundries and ore ridges, the tech level and its cap, coasts on the support ladder, the tax
- * drag on growth, hunger and unpaid upkeep, and that bad sections of the barony's own are refused.
+ * worked out by hand, the foundries (and the mix each baron sets) and ore ridges, river valleys, sun flats and the
+ * weather, the tech level and its cap, coasts on the support ladder, the tax drag on growth, hunger and unpaid upkeep
+ * on the support and morale meters, the shared tax, battles that end at a loss threshold, bombers and their carriers,
+ * guerrilla bands, missiles and the waste they leave, paid support and morale, and that bad sections of the barony's
+ * own and of the engine's are refused.
  *
  *   php tests/empire/baronies.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
 $usage = "tests/empire/baronies.php";
 require dirname(__DIR__) . "/lib/check.php";
 use RealmForge\Core\Rulesets;
+use RealmForge\Core\Random;
+use RealmForge\Core\GameError;
+use RealmForge\Engine\ActionContext;
+use RealmForge\Engine\Battle;
 use RealmForge\Engine\EmpireFamily;
+use RealmForge\Engine\EmpireState;
 use RealmForge\Engine\TickContext;
+use RealmForge\Engine\TickReport;
 use RealmForge\Rulesets\InvalidRulesetException;
+use RealmForge\Rulesets\RulesetSchema;
 use RealmForge\Rulesets\Baronies\BaronyRuleset;
 $r = EmpireFamily::ruleset('baronies', $dir);
 $s = $r->newEmpire([]);
 check('start regions', $s->totalLand(), 15);
 check('start people', $s->population, 10000);
+check('package has no problems', Rulesets::problems($dir)['baronies'] ?? [], []);
+
+/** What a tick produced, by target (gold, rations, tech, units). */
+function produced(TickReport $report): array
+{
+    $out = [];
+    foreach ($report->events() as $e) {
+        if ($e['event'] === 'produced') {
+            $out[$e['params']['target']] = $e['params']['amount'];
+        }
+    }
+    ksort($out);
+    return $out;
+}
 
 // One plain year, by hand:
 //  produce: coasts 3 x 4330 + ridges 5 x 3750 + flats 5 x 4390 = 53,690 gold; farms 2 x 301 = 602 rations
-//  tithes:  10,000 x 3.455 x 15% = 5,182.5 -> 5,183
-//  upkeep:  15 regions x 913 + 100 infantry x 0.4 = 13,735; gold 2,000 + 53,690 + 5,183 - 13,735 = 47,138
+//  tithes:  10,000 x 3.455 x 15% = 5,182.5 -> 5,183; the common fund takes 5% of that (259.15 -> 259), so 4,924 stay
+//  upkeep:  15 regions x 913 + 100 infantry x 0.4 = 13,735; gold 2,000 + 53,690 + 4,924 - 13,735 = 46,879
 //  feed:    10,000 x 0.015 + 100 x 0.01 = 151; rations 1,000 + 602 - 151 = 1,451; 5% spoil (72.55 -> 73) = 1,378
 //  grow:    4% of 10,000 = 400 (shelter for 15,000)
-$t = $r->tick($s, new TickContext())->state;
-check('plain year gold', $t->resources['gold'], 47138);
+$report = $r->tick($s, new TickContext());
+$t = $report->state;
+check('plain year gold', $t->resources['gold'], 46879);
 check('plain year rations', $t->resources['food'], 1378);
 check('plain year people', $t->population, 10400);
 check('plain year support', $t->unrest, 'loyal');
+check('shared tax into the common fund', $report->pools(), ['commons' => 259]);
+check('shared tax follows the round\'s rate',
+    $r->tick($s, new TickContext(world: new \RealmForge\Engine\World(sharedTaxRate: 0.08)))->pools(), ['commons' => 414]);  // 5,183 x 8% = 414.64, kept whole
 
-// Foundries: 15 make 71 infantry, 51 jets, 47 turrets, 14 tanks and 3,750 gold a year; a focus triples one kind.
+// Foundries: 15 make 71 infantry, 51 jets, 47 turrets, 14 tanks and 3,750 gold a year at the starting 15% to each kind of troop.
 $f = $s->with(['land' => ['foundry' => 15]]);
 $t = $r->tick($f, new TickContext())->state;
 check('foundry troops', [$t->units['infantry'] - 100, $t->units['jet'], $t->units['turret'], $t->units['tank']], [71, 51, 47, 14]);
-$t = $r->tick($f, new TickContext('arm_tanks'))->state;
-check('focus on tanks', $t->units['tank'], 42);  // 13.95 x 3 = 41.85
+check('foundry gold', produced($r->tick($f, new TickContext()))['gold'], 3750);  // 15 x 625 x 40%
+check('foundry mix starts at 15% each', $r->setting($f, 'foundry_mix'), ['infantry' => 15, 'jet' => 15, 'turret' => 15, 'tank' => 15]);
+// A baron sets the mix: all tanks (15 x 6.2 = 93 and no gold), or half infantry and a quarter jets (15 x 31.6 x 50% = 237,
+// 15 x 22.667 x 25% = 85, and 15 x 625 x 25% = 2,343.75 -> 2,344 gold)
+$tanks = $r->tick($f->with(['settings' => ['foundry_mix' => ['tank' => 100]]]), new TickContext());
+check('foundries all tanks', produced($tanks), ['tank' => 93]);
+$mixed = $r->tick($f->with(['settings' => ['foundry_mix' => ['infantry' => 50, 'jet' => 25]]]), new TickContext());
+check('foundries half infantry, a quarter jets', produced($mixed), ['gold' => 2344, 'infantry' => 237, 'jet' => 85]);
+// the ridges still speed troops, not gold: 10 ridges and 90 foundries (+10%) at 100% infantry make 90 x 31.6 x 1.1 = 3,128.4 -> 3,128
+$ridged = $r->tick($s->with(['land' => ['ridge' => 10, 'foundry' => 90], 'settings' => ['foundry_mix' => ['infantry' => 100]]]),
+    new TickContext());
+check('ridges speed a mixed foundry', [produced($ridged)['infantry'], produced($ridged)['gold']], [3128, 37500]);  // gold: 10 x 3750
 // Ore ridges speed the foundries by their share of the land, up to a quarter; gold is not sped
 check('ridges 10 of 100', $r->modifier($s->with(['land' => ['ridge' => 10, 'foundry' => 90]]), 'production.tank'), 1.1);
 check('ridges cap', $r->modifier($s->with(['land' => ['ridge' => 60, 'foundry' => 40]]), 'production.infantry'), 1.25);
@@ -56,29 +94,83 @@ check('tech cap', [$r->techLevel($tech), $r->modifier($tech, 'income'), $r->modi
 check('labs', $r->tick($s->with(['land' => ['lab' => 15]]), new TickContext())->state->resources['tech'], 15);
 
 // Coasts fall with support: rioting keeps 40% of their 12,990, so 5,196 + 18,750 + 21,950 = 45,896 gold;
-// gold 2,000 + 45,896 + 5,183 - 13,735 = 39,344, and a good year lifts support one step
-$t = $r->tick($s->with(['unrest' => 'rioting']), new TickContext())->state;
-check('rioting coasts gold', $t->resources['gold'], 39344);
-check('rioting eases', $t->unrest, 'uneasy');
+// gold 2,000 + 45,896 + 4,924 (after the common fund's 259) - 13,735 = 39,085. Support 40 (rioting: 25 to 59) and
+// a good year gives back 20, so 60 is uneasy
+$t = $r->tick($s->with(['unrest' => 'rioting', 'meters' => ['support' => 40.0, 'morale' => 100.0]]), new TickContext())->state;
+check('rioting coasts gold', $t->resources['gold'], 39085);
+check('rioting eases', [$t->meters['support'], $t->unrest], [60.0, 'uneasy']);
+// The ladder from the support meter: 90 loyal, 60 uneasy, 25 rioting, less civil war; each year gives back 20
+$ladder = [];
+foreach ([100, 70, 69, 40, 39, 5, 4] as $support) {
+    $ladder[] = $r->tick($s->with(['meters' => ['support' => (float)$support, 'morale' => 100.0]]), new TickContext())->state->unrest;
+}
+// support after the year: 100, 90, 89, 60, 59, 25, 24
+check('support ladder after a good year', $ladder, ['loyal', 'loyal', 'uneasy', 'uneasy', 'rioting', 'rioting', 'civil_war']);
 
 // Tax drag: a 25% tithe slows growth by 40% (2.4% = 240); from 40% people stop coming
 check('tithe 25 growth', $r->tick($s->with(['taxRate' => 25]), new TickContext())->state->population, 10240);
 check('tithe 40 growth', $r->tick($s->with(['taxRate' => 40]), new TickContext())->state->population, 10000);
 check('tithe 50 growth', $r->modifier($s->with(['taxRate' => 50]), 'growth'), 0.0);
 
-// Hunger: no farms and no rations, 151 needed, so 10% of the people (1,000) are lost and no one grows; one step down
+// Hunger: no farms and no rations, 151 needed, so 10% of the people (1,000) are lost and no one grows. Support loses 45
+// and gains 20 back (100 -> 75: uneasy); morale loses 40 and gains 20 (80)
 $hungry = $s->with(['resources' => ['gold' => 50000, 'food' => 0, 'tech' => 0], 'land' => ['coast' => 15]]);
 $t = $r->tick($hungry, new TickContext())->state;
 check('famine people', $t->population, 9000);
-check('famine support', $t->unrest, 'uneasy');
-// Hungry and unable to pay upkeep: two steps down
+check('famine support', [$t->meters['support'], $t->unrest], [75.0, 'uneasy']);
+check('famine morale', $t->meters['morale'], 80.0);
+// Hungry and unable to pay upkeep: support loses 90 and gains 20 (30: rioting), morale loses 100 and gains 20 (20)
 $broke = $hungry->with(['resources' => ['gold' => 0, 'food' => 0, 'tech' => 0], 'land' => ['city' => 15], 'taxRate' => 0]);
-check('broke and hungry support', $r->tick($broke, new TickContext())->state->unrest, 'rioting');
+$t = $r->tick($broke, new TickContext())->state;
+check('broke and hungry support', [$t->meters['support'], $t->unrest, $t->meters['morale']], [30.0, 'rioting', 20.0]);
+// Unpaid alone: support 100 - 45 + 20 = 75 and morale 100 - 60 + 20 = 60
+$unpaid = $s->with(['resources' => ['gold' => 0, 'food' => 100000, 'tech' => 0], 'land' => ['city' => 15], 'taxRate' => 0]);
+$t = $r->tick($unpaid, new TickContext())->state;
+check('unpaid support and morale', [$t->meters['support'], $t->meters['morale']], [75.0, 60.0]);
+// Morale sets how hard the troops fight: half strength with none, 0.5 + 0.5 x morale / 100 between
+check('army morale', array_map(static fn (int $m): float => $r->battleMorale($s->with(['meters' => ['morale' => (float)$m]])),
+    [100, 80, 20, 0]), [1.0, 0.9, 0.6, 0.5]);
+// A feast pays 10,000 gold for 10 support points, a bounty the same for morale (the engine takes the gold and the turns)
+$ctx = new ActionContext(1_000_000, new class implements Random { public function between(float $min, float $max): float { return $min; } });
+$low = $s->with(['meters' => ['support' => 40.0, 'morale' => 55.0]]);
+check('feast', $r->perform('feast', $low, null, ['amount' => 3], $ctx)->self->meters, ['support' => 70.0, 'morale' => 55.0]);
+check('feast stops at 100', $r->perform('feast', $low, null, ['amount' => 10], $ctx)->self->meters['support'], 100.0);
+check('bounty', $r->perform('bounty', $low, null, ['amount' => 2], $ctx)->self->meters, ['support' => 40.0, 'morale' => 75.0]);
+check('feast and bounty cost gold, no turns', [$r->rulesetActions()['feast']['cost'], $r->rulesetActions()['feast']['turns'],
+    $r->rulesetActions()['bounty']['cost'], $r->rulesetActions()['bounty']['turns']], [['gold' => 10000], [0, 0], ['gold' => 10000], [0, 0]]);
 
 // Twenty-one years with no actions stay fed and paid
 $t = $s; for ($i = 0; $i < 21; $i++) { $t = $r->tick($t, new TickContext())->state; }
 echo "after 21 years: ", json_encode(['gold' => $t->resources['gold'], 'rations' => $t->resources['food'], 'people' => $t->population, 'support' => $t->unrest, 'score' => $r->score($t)]), "\n";
 check('21 years support', $t->unrest, 'loyal');
+
+// River valleys switch between gold and rations as the baron sets: all gold is 3,125 and all rations 750 a valley;
+// at the starting fifth in rations 10 valleys make 25,000 gold and 1,500 rations
+$rivers = $s->with(['land' => ['river' => 10]]);
+check('river valleys at the start', produced($r->tick($rivers, new TickContext())), ['food' => 1500, 'gold' => 25000]);
+check('river valleys all gold', produced($r->tick($rivers->with(['settings' => ['river_mix' => ['food' => 0]]]), new TickContext())),
+    ['gold' => 31250]);
+check('river valleys all rations', produced($r->tick($rivers->with(['settings' => ['river_mix' => ['food' => 100]]]), new TickContext())),
+    ['food' => 7500]);
+
+// Sun flats swing with the weather, which reaches them as the +weather bonus (events give it to every baron for a day):
+// 10 flats make 43,900 gold; a heatwave (+30%) 57,070, a dust storm (-35%) 28,535; coasts do not notice
+$flats = $s->with(['land' => ['desert' => 10, 'coast' => 10]]);
+$gold = static fn (EmpireState $e): int => produced($r->tick($e, new TickContext()))['gold'];
+check('flats in fair weather', $gold($flats), 43900 + 43300);
+check('flats in a heatwave', $gold($flats->with(['effects' => ['+weather' => 0.3]])), 57070 + 43300);
+check('flats in a dust storm', $gold($flats->with(['effects' => ['+weather' => -0.35]])), 28535 + 43300);
+check('flats under a storm of 150%', $gold($flats->with(['effects' => ['+weather' => -1.5]])), 43300);  // never below nothing
+check('flats and support together', $gold($flats->with(['effects' => ['+weather' => 0.3], 'unrest' => 'uneasy'])), 57070 + 30310);  // coasts at 70%
+// The weather's odds balance: weights 2, 3, 3, 2 on +0.30, +0.15, -0.15 and -0.35 average -0.01
+$weather = $r->feature('events')['list'];
+$odds = 0.0;
+$weights = 0;
+foreach ($weather as $e) {
+    $odds += $e['weight'] * $e['effects']['modifiers']['+weather'];
+    $weights += $e['weight'];
+}
+check('weather averages out', round($odds / $weights, 6), -0.01);
 
 // Bad sections of the barony's own are refused
 // What the class refuses in a config: its problems, or one line saying it was accepted
@@ -94,6 +186,73 @@ $c['support_output']['coast'] = [1, 0.5];
 $c['tax_drag']['above'] = -1;
 check('bad tech, support and drag refused', refused($c), ['tech.resource is not a known resource',
     'support_output.coast must give 4 numbers of 0 or more, one per unrest level', 'tax_drag.above must be a whole number of 0 or more']);
+
+$c = Rulesets::load('baronies', $dir);
+$c['weather_output']['ruins'] = 1.0;
+$c['army_morale'] = ['meter' => 'courage', 'floor' => 0];
+$c['army_scaling']['assault'] = ['per_region' => 0, 'max' => 0.5];
+$c['army_scaling']['raid'] = ['per_region' => 0.01, 'max' => 2];
+check('bad weather, morale and scaling refused', refused($c), ['weather_output.ruins is not a known land type',
+    'army_morale.meter must name a meter', 'army_morale.floor must be a number above 0, at most 1',
+    'army_scaling.assault.per_region must be a number above 0', 'army_scaling.assault.max must be a number of 1 or more',
+    'army_scaling.raid is not a known attack type']);
+$c = Rulesets::load('baronies', $dir);
+$c['missiles']['assault'] = ['people' => 1];
+$c['missiles']['cinder'] = ['land' => ['share' => 0, 'becomes' => 'ruins'], 'people' => 0, 'resources' => ['mana' => 1, 'food' => -1],
+    'effects' => [['side' => 'self', 'modifier' => 'luck', 'value' => 0, 'minutes' => 0]], 'shape' => 1];
+$c['missiles']['venom'] = [];
+$c['interception'] = ['unit' => 'wall', 'rate' => 0, 'max' => 2];
+check('bad missiles and interception refused', refused($c), [
+    'missiles.cinder.shape is not a known setting', 'missiles.cinder.land.share must be a number above 0',
+    'missiles.cinder.land.becomes must be a land type', 'missiles.cinder.people must be a number above 0',
+    'missiles.cinder.resources.mana is not a known resource', 'missiles.cinder.resources.food must be a number above 0',
+    'missiles.cinder.effects.0.side must be attacker or defender', 'missiles.cinder.effects.0.modifier is not a known modifier',
+    'missiles.cinder.effects.0.value must be a multiplier above 0', 'missiles.cinder.effects.0.minutes must be a whole number of 1 or more',
+    'missiles.venom must do something: land, people, resources or effects', 'missiles.assault must be an attack type with no battle',
+    'interception.unit must be a unit',
+    'interception.rate must be a number above 0', 'interception.max must be a number above 0, at most 1']);
+// the engine's own sections stay in the engine's shape: the engine refuses a bank, pool, shared tax, raider or event gone wrong
+$c = Rulesets::load('baronies', $dir);
+$c['shared_tax']['pool'] = 'treasury';
+$c['bank']['accounts']['savings']['to'] = 'nowhere';
+$c['events']['list']['heatwave']['weight'] = 0;
+check('bad engine sections refused', count(refused($c)) >= 3 && !str_starts_with(refused($c)[0], 'accepted'), true);
+check('the sections the engine reads are all there', array_map(static fn (string $k): bool => $r->feature($k) !== null,
+    ['pools', 'shared_tax', 'bank', 'raiders', 'events', 'meters', 'empire_settings']), [true, true, true, true, true, true, true]);
+check('shared tax and bank shape', [array_keys($r->feature('pools')), $r->feature('shared_tax')['pool'], $r->feature('shared_tax')['of'],
+    array_keys($r->feature('bank')['accounts']), array_keys($r->feature('bank')['holdings']), array_keys($r->feature('raiders')['camps'])],
+    [['commons'], 'commons', 'income', ['savings'], ['bond'], ['ashgang', 'dustriders', 'ironwarband']]);
+
+// Everything the game names has wording of its own, and the weather and the news are voiced
+$lang = require "$dir/baronies/lang/en.php";
+$named = static fn (string $kind, string $key): bool => isset($lang["$kind.$key"]) || isset($lang["name.$key"]);
+$missing = [];
+$kinds = ['resource' => array_keys($r->resources()), 'land_type' => array_keys($r->landTypes()), 'unit' => array_keys($r->units()),
+    'attack_type' => array_keys($r->attackTypes()), 'op' => array_keys($r->ops()), 'action' => array_keys($r->rulesetActions()),
+    'setting' => array_keys($r->empireSettings()), 'meter' => array_keys($r->meters()), 'pool' => array_keys($r->feature('pools')),
+    'account' => array_keys($r->feature('bank')['accounts']), 'holding' => array_keys($r->feature('bank')['holdings']),
+    'camp' => array_keys($r->feature('raiders')['camps']), 'event' => array_keys($r->feature('events')['list'])];
+foreach ($kinds as $kind => $keys) {
+    foreach ($keys as $key) {
+        if (!$named($kind, $key)) {
+            $missing[] = "$kind.$key";
+        }
+    }
+}
+foreach (array_keys($r->feature('events')['list']) as $key) {
+    foreach (['headline', 'outcome'] as $line) {
+        if (!isset($lang["$line.$key"])) {
+            $missing[] = "$line.$key";
+        }
+    }
+}
+foreach (['modifier.weather', 'name.population'] as $key) {
+    if (!isset($lang[$key])) {
+        $missing[] = $key;
+    }
+}
+check('every name and weather line is worded', $missing, []);
+check('no old focus lines left', array_values(array_filter(array_keys($lang), static fn (string $k): bool => str_starts_with($k, 'action.arm_'))), []);
 
 // The wording uses only the placeholders the engine fills
 check('placeholders filled', unfilledPlaceholders($engine, "$dir/baronies/lang/en.php"), []);
@@ -122,6 +281,117 @@ if (method_exists($r, 'defeated')) {
     check('abdicate, start again next day', [$d['abdicate'], $d['restart']['allowed'], $d['restart']['cooldown_hours']],
         ['dead', true, 24]);
 }
+// Only an attack for land overruns: a guerrilla band takes 5% of the gold and rations of a barony with no army, never its
+// tech points or what is in the bank (safe stores), and leaves its land and troops
+$stores = $s->with(['units' => ['jet' => 5, 'spy' => 3], 'resources' => ['gold' => 2000, 'food' => 1000, 'tech' => 400, 'deposits' => 5000]]);
+$out = $r->battleOutcome('guerrilla', ['won' => true], 0.05, $s, $stores);
+check('guerrilla takes gold and rations only', [$out['gains'], $out['defender']->resources, $out['defender']->totalLand(),
+    $out['defender']->units], [['gold' => 100, 'food' => 50], ['gold' => 1900, 'food' => 950, 'tech' => 400, 'deposits' => 5000], 15,
+    ['jet' => 5, 'spy' => 3]]);
+
+// Battles that end at a loss threshold: the dice give their middle number, so a battle is exact. Even strength loses 5% of
+// the troops each round, so 100 against 100 infantry fights to the 15% of an assault in 3 rounds (5, 5 and 5 lost: 4.75 and
+// 4.5 round up); the others are shorter or longer by their own threshold
+$dice = new class implements Random { public function between(float $min, float $max): float { return ($min + $max) / 2; } };
+$battle = new Battle($r, $dice);
+$army = $s->with(['units' => ['infantry' => 100]]);
+$fight = static function (string $type) use ($battle, $s, $army): array {
+    $b = $battle->fight($s, ['infantry' => 100], $army, $type);
+    return [$b['rounds'], $b['attacker_losses']['infantry'] ?? 0, $b['defender_losses']['infantry'] ?? 0, $b['won']];
+};
+check('assault: 3 rounds to 15%', $fight('assault'), [3, 15, 15, false]);
+// strike (110% attack, ends at 10%): round 1 loses 5 and 6 (4.55 and 5.5), round 2 loses 4 and 5 (4.27 and 5.23): 2 rounds,
+// 9 and 11 lost, and 214.5 against 194 wins
+check('strike: 2 rounds to 10%', $fight('strike'), [2, 9, 11, true]);
+// siege (85% attack, ends at 20%): losses of 6 and 4, 6 and 4, 5 and 4, 5 and 4 over 4 rounds (22 and 16); 310.25 against 376 loses
+check('siege: 4 rounds to 20%', $fight('siege'), [4, 22, 16, false]);
+check('battle thresholds', [$r->combat()['retreat'], $r->attackTypes()['strike']['retreat'], $r->attackTypes()['siege']['retreat'],
+    isset($r->attackTypes()['assault']['retreat'])], [0.15, 0.1, 0.2, false]);
+
+// Bombers fly only as far as carriers take them: one carrier for every 5, and with none they stay out of the battle
+check('bombers with carriers', $battle->escorted(['bomber' => 12, 'carrier' => 2, 'infantry' => 5]), ['bomber' => 10, 'carrier' => 2, 'infantry' => 5]);
+check('bombers without carriers', $battle->escorted(['bomber' => 12, 'infantry' => 5]), ['infantry' => 5]);
+check('bomber attack', $battle->power(['bomber' => 10], ['infantry' => 100], 'attack', $s), 60.0);  // 10 x 6
+$alone = $battle->fight($s, ['bomber' => 25], $army, 'assault');
+$flown = $battle->fight($s, ['bomber' => 25, 'carrier' => 5], $army, 'assault');
+check('25 bombers need carriers', [$alone['rounds'], $alone['won'], $flown['won']], [0, false, true]);
+
+// Guerrilla bands: attack power x (1 + 1% per troop per region of the target), up to double. 300 infantry on 15 regions is 20
+// a region (x1.2); spies and missiles are not troops; 3,000 is 200 a region and capped at 2
+$big = static fn (array $units): EmpireState => $s->with(['units' => $units]);
+check('guerrilla vs 300 troops', $r->attackPower('guerrilla', 100.0, $s, $big(['infantry' => 300, 'spy' => 50, 'cinder_missile' => 4])), 120.0);
+check('guerrilla vs 3,000 troops', $r->attackPower('guerrilla', 100.0, $s, $big(['infantry' => 3000])), 200.0);
+check('assault not scaled', $r->attackPower('assault', 100.0, $s, $big(['infantry' => 3000])), 100.0);
+check('guerrilla fights infantry and tanks only', $battle->fight($s, ['infantry' => 100], $big(['infantry' => 100, 'turret' => 100, 'jet' => 20]),
+    'guerrilla')['defenders'], ['infantry' => 100]);
+
+// Missiles: no battle, used up, and each a share of the target. 100 regions (40 coasts, 30 ridges, 20 flats, 10 farms),
+// 10,000 people, 1,000 rations. The dice roll must pass the target's turrets to hit.
+$target = $s->with(['land' => ['coast' => 40, 'ridge' => 30, 'desert' => 20, 'farm' => 10], 'units' => ['infantry' => 100]]);
+$hit = ['won' => true, 'roll' => 0.9];
+// cinder, 8%: 3 + 2 + 1 + 0 regions (3.2, 2.4, 1.6, 0.8 rounded down) become waste; 10% of the people (8% x 1.25) die;
+// the attacker's income falls to 90% for a day
+$out = $r->battleOutcome('cinder', $hit, 0.08, $s, $target);
+check('cinder lays land waste', [$out['defender']->land, $out['defender']->totalLand(), $out['destroyed'], $out['defender']->population],
+    [['coast' => 37, 'ridge' => 28, 'desert' => 19, 'farm' => 10, 'waste' => 6], 100, ['coast' => 3, 'ridge' => 2, 'desert' => 1, 'population' => 1000], 9000]);
+check('cinder sanction', $out['effects'], [['side' => 'attacker', 'modifier' => 'income', 'value' => 0.9, 'minutes' => 1440]]);
+check('cinder leaves the attacker alone', $out['attacker'], $s);
+// a second one the same day takes half as much: 1 + 1 + 0 + 0 regions, and 5% of the people
+$again = $r->battleOutcome('cinder', $hit, 0.04, $s, $out['defender']);
+check('cinder again', [$again['defender']->land, $again['defender']->population],
+    [['coast' => 36, 'ridge' => 27, 'desert' => 19, 'farm' => 10, 'waste' => 8], 8550]);  // 9,000 x 5% = 450; waste is not hit
+// venom, 15%: the people only
+$out = $r->battleOutcome('venom', $hit, 0.15, $s, $target);
+check('venom kills people only', [$out['defender']->population, $out['defender']->land === $target->land, $out['destroyed'], $out['effects']],
+    [8500, true, ['population' => 1500], []]);
+// blight, 40%: 400 of the 1,000 rations spoil and 5% of the people (40% x 0.125) die; the target's growth halves for a day
+$out = $r->battleOutcome('blight', $hit, 0.4, $s, $target);
+check('blight spoils rations', [$out['defender']->resources['food'], $out['defender']->population, $out['destroyed']],
+    [600, 9500, ['population' => 500, 'food' => 400]]);
+check('blight halves growth', $out['effects'], [['side' => 'defender', 'modifier' => 'growth', 'value' => 0.5, 'minutes' => 1440]]);
+// turrets shoot missiles down: 2% for each turret per region, up to 50%. 500 turrets on 100 regions is 10%: a roll of 0.05
+// is shot down (the launch is still condemned), 0.1 gets through
+$shielded = $target->with(['units' => ['infantry' => 100, 'turret' => 500]]);
+check('interception chance', [$r->interceptChance($target), $r->interceptChance($shielded),
+    $r->interceptChance($target->with(['units' => ['turret' => 5000]]))], [0.0, 0.1, 0.5]);
+$out = $r->battleOutcome('cinder', ['won' => true, 'roll' => 0.05], 0.08, $s, $shielded);
+check('missile shot down', [$out['defender'] === $shielded, $out['destroyed'], count($out['effects'])], [true, [], 1]);
+check('missile that gets through', $r->battleOutcome('cinder', ['won' => true, 'roll' => 0.1], 0.08, $s, $shielded)['defender']->land['waste'], 6);
+// a missile does not overrun an undefended barony
+$out = $r->battleOutcome('cinder', $hit, 0.08, $s, $target->with(['units' => ['jet' => 5]]));
+check('missile does not overrun', [$out['defender']->totalLand(), $out['defender']->units], [100, ['jet' => 5]]);
+// how each missile is launched
+$types = $r->attackTypes();
+check('missile launches', array_map(static fn (string $t): array => [$types[$t]['battle'], $types[$t]['consumes'], $types[$t]['daily'], $types[$t]['counts']],
+    ['cinder', 'venom', 'blight']), [[false, ['cinder_missile' => 1], 1, false], [false, ['venom_missile' => 1], 2, false],
+    [false, ['blight_missile' => 1], 2, false]]);
+check('missiles never lent or sold', array_map(static fn (string $u): array => [$r->units()[$u]['lends'], $r->units()[$u]['sell']],
+    ['cinder_missile', 'venom_missile', 'blight_missile']), [[false, 0], [false, 0], [false, 0]]);
+check('arms market limits', $r->military()['market'], ['cinder_missile' => 20, 'venom_missile' => 40, 'blight_missile' => 40]);
+
+// Waste, and clearing it: an acre of waste becomes any kind of region for 500 gold, up to 500 at a time (the engine takes
+// the gold); it can't be chosen as a type to settle or to clear into
+$wasted = $s->with(['land' => ['coast' => 3, 'waste' => 12]]);
+$cleared = $r->perform('clear_waste', $wasted, null, ['item' => 'ridge', 'amount' => 5], $ctx);
+check('clear waste', [$cleared->self->land, $cleared->result], [['coast' => 3, 'waste' => 7, 'ridge' => 5],
+    ['converted' => ['from' => 'waste', 'to' => 'ridge', 'acres' => 5]]]);
+check('clear more than there is', $r->perform('clear_waste', $wasted, null, ['item' => 'farm', 'amount' => 20], $ctx)->self->land,
+    ['coast' => 3, 'waste' => 0, 'farm' => 12]);
+$why = [];
+foreach ([[$s, 'coast'], [$wasted, 'waste']] as [$from, $item]) {
+    try {
+        $r->perform('clear_waste', $from, null, ['item' => $item, 'amount' => 1], $ctx);
+        $why[] = 'cleared';
+    } catch (GameError $e) {
+        $why[] = $e->key;
+    }
+}
+check('nothing to clear, no clearing into waste', $why, ['nothing_to_convert', 'bad_item']);
+check('waste is not land to buy or settle, and costs nothing', [$r->landTypes()['waste']['settle'], $r->landTypes()['waste']['housing'],
+    isset($r->landTypes()['waste']['upkeep']), $r->rulesetActions()['clear_waste']['items'], $r->rulesetActions()['clear_waste']['cost']],
+    [false, 0, false, ['coast', 'ridge', 'desert', 'farm', 'river', 'foundry', 'city', 'lab'], ['gold' => 500]]);
+$waste = $r->tick($s->with(['land' => ['waste' => 10]]), new TickContext());
+check('waste makes and shelters nothing', [produced($waste), $r->capacity($s->with(['land' => ['waste' => 10]]))], [[], 0]);
 
 // Each round modifier the engine offers for the game (RealmForge 0.4) still loads and plays a day
 $mods = roundModifiersWork($r, []);

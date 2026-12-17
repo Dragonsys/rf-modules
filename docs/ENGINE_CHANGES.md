@@ -182,8 +182,9 @@ events in [#157](https://github.com/Dragonsys/realmforge/pull/157)), so it leave
 (blackjack, dice blackjack, craps, roulette with eight bet types paying 1:1 to 36:1 where 0 and 00 always lose, slots,
 and a push-your-luck dice duel), the top bet cash ÷ 40, 5 minutes a game, cash only, closed to a broke player. They
 would make a good shared `casino` module, also usable by a Saga inn. `sovereign` has a pick-five lottery and a daily
-jackpot (growing by less than each ticket costs, the overseer paying 12% of the prize). A `baronies` bank could also
-be a module. Today modules write only their own tables and have no turn-end or daily hook points, so they can't take
+jackpot (growing by less than each ticket costs, the overseer paying 12% of the prize). (`baronies` has its bank in the
+engine's own `bank` section, so it needs no module.)
+Today modules write only their own tables and have no turn-end or daily hook points, so they can't take
 or pay a bet.
 
 **What I need.** A host API a module calls: the stake resource, the bet cap, the turn or minute cost and whether the
@@ -208,7 +209,7 @@ the overseer pay 12% of each prize from its round pool (item 9). A module pays i
 **Built in RealmForge's dev branch** (the host and `Play` in [#158](https://github.com/Dragonsys/realmforge/pull/158),
 the hook points `empire.turn_ended` and `round.daily` with `EmpireChange` in
 [#159](https://github.com/Dragonsys/realmforge/pull/159)), so it leaves this page with the 0.4.0 release.
-`sovereign`'s lottery is written, in `modules/empire/lottery`; `cornerkings`' casino and a `baronies` bank are not.
+`sovereign`'s lottery is written, in `modules/empire/lottery`; `cornerkings`' casino is not.
 
 ## 30. Group attacks and nations
 
@@ -396,14 +397,33 @@ These items were open here and are now in a RealmForge release; their text left 
 - **23.** Daily titles and an award with powers.
 - **24.** Net worth and extra ranking columns.
 
+**Used by `baronies`** (checked on 2026-12-16 against RealmForge dev, ac177f2, 0.5.0-dev; its README's "Still to come" list is
+down, as far as the engine goes, to group attacks):
+
+- **5 (settings a player sets):** the foundry output and the river valley harvest are `shares` settings (`foundry_mix`,
+  `river_mix`) that the land types read through `mix`, in place of the old yearly focus actions.
+- **6 (battles that end at a loss threshold):** `combat.retreat` and the strike's and siege's own `retreat`.
+- **7 (changing land's type, and land that waits for a type):** waste land is a land type with `settle: false`, made by
+  the cinder missile in `battleOutcome` and cleared by the `clear_waste` action's `convert`.
+- **8 (output and spending hooks, and meters):** the `support` and `morale` meters (hunger, unpaid upkeep, a feast, a
+  bounty), `landOutput()` for the weather on sun flats, `battleMorale()` for the army's strength and `attackPower()` for
+  guerrilla raids. Bombers and carriers use a unit's `escort`.
+- **9 (raiders, a round pool, a bank and a shared tax):** three raider camps with the `hunt` attack and `scout_camp`
+  op, the `commons` pool with `shared_tax`, and the `bank` (savings deposits, their interest and a bond that floats with
+  the pool).
+- **15 (attacks without a battle):** the missiles are attack types with `battle: false` and `consumes`.
+
+The numbers each of these needed beyond the original's (the bombers, carriers and missiles, the gangs, the bank, the
+shared tax, the weather) are balance, not recorded from the original.
+
 ## What each ruleset does itself
 
 So the engine doesn't build them, these live in the rulesets' own classes, with 0.1's hooks or with the items above:
 
-- **`baronies`:** nuclear and chemical damage in `battleOutcome`; taking everything from a defender with no army; win
-  points added to the score; tech measured against land, and tech cutting food spoilage; bank interest per turn on a
-  savings resource (once item 9's move action exists); guerrilla strikes through `attackPower` (a RealmForge addition,
-  not in the original).
+- **`baronies`:** taking everything from a defender with no army (an overrun) and the missiles' damage in `battleOutcome`;
+  the weather on sun flats in `landOutput`, the army's morale in `battleMorale` and guerrilla strikes through
+  `attackPower` (a RealmForge addition, not in the original). Still its own: win points added to the score, tech measured
+  against land, and tech cutting food spoilage.
 - **`glassfalcon`:** approval as a meter (item 8) mapped onto the ladder; research build-up and its modifiers; race job
   output; unit-to-unit training buildings; a bank building at 2% a month; race starting buildings, races with no
   buildings and free buildings; capture rules in `battleOutcome`; the award holder's faster score decline; the

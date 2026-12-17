@@ -27,13 +27,34 @@ final class Staff extends Module
     // ------------------------------------------------------------------ menus
 
     /**
-     * Filter for nav.links: the page, in the top menu, while the list has someone on it and the setting allows it.
+     * Filter for nav.links: the page, in the top bar, while the list has someone on it and the link setting is Top bar.
      * @param list<array{0:string,1:string}> $links @param array<string,mixed> $context
      * @return list<array{0:string,1:string}>
      */
     public function menuLink(array $links, array $context = []): array
     {
-        if ($this->module->setting('in_menu') === true && $this->count() > 0) {
+        return $this->linkIn('header', $links);
+    }
+
+    /**
+     * Filter for footer.links: the page, in the footer, while the list has someone on it and the link setting is Footer.
+     * @param list<array{0:string,1:string}> $links @param array<string,mixed> $context
+     * @return list<array{0:string,1:string}>
+     */
+    public function footerLink(array $links, array $context = []): array
+    {
+        return $this->linkIn('footer', $links);
+    }
+
+    /**
+     * Adds the page's link when the link setting names this place (header, footer; none names neither) and the list
+     * has someone on it.
+     * @param list<array{0:string,1:string}> $links
+     * @return list<array{0:string,1:string}>
+     */
+    private function linkIn(string $place, array $links): array
+    {
+        if ($this->module->setting('link') === $place && $this->count() > 0) {
             $links[] = [$this->module->path(), (string)$this->module->setting('title')];
         }
         return $links;

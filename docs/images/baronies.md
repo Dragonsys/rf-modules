@@ -45,9 +45,9 @@ Put this block in front of every prompt:
 > no watermarks, no borders or frames. Icons: transparent background, one subject centred with clear margins, a bold
 > silhouette that still reads at 32-64 px, simple shapes and few small details.
 
-Sizes: I generate icons square (1024 x 1024) and scale them down to 256 x 256, and the logo square, scaled to 512.
-The banner is 3:1, scaled to 2400 x 800. The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at
-most 300 images. This ruleset needs 26 pictures: the banner and 25 square ones.
+Sizes: I generate icons square (1024 x 1024) and scale them down to 256 x 256, and the logo square, scaled to 512. The
+banner is generated at 3:1, 2172 x 724, and used at that size. The engine's limits are 512 KB and 1024 px a side (2400
+for the banner), at most 300 images. This ruleset needs 26 pictures: the banner and 25 square ones.
 
 ## Prompts
 

@@ -258,7 +258,12 @@ check('page: an email links to mailto:, a web link to itself, with the ampersand
     str_contains($public, 'href="https://example.test/cy?a=1&amp;b=2"'), str_contains($public, 'rel="noopener noreferrer"')], [true, true, true]);
 check('page: an in-game contact names the account, as the account is written', [str_contains($public, 'In-game message to <strong>alice</strong>'),
     str_contains($public, 'In-game message to <strong>Carol Jones</strong>')], [true, true]);
-check('page: points to the messages page where the game has messages', str_contains($public, 'href="/messages"'), $game->messages->playersAllowed());
+check('page: no messages link for a visitor who is not signed in', str_contains($public, 'href="/messages"'), false);
+$web->players->signIn((int)$db->fetchValue("SELECT user_id FROM users WHERE username = 'bob'"));
+[, $signedIn] = $request('GET', '/m/staff');
+check('page: a signed-in player is pointed to the messages page where the game has messages', str_contains($signedIn, 'href="/messages"'),
+    $game->messages->playersAllowed());
+$web->players->signOut();
 check('page: in the list\'s order', [strpos($public, 'Ada &lt;i&gt;') < strpos($public, 'Bo &quot;B&quot;'), strpos($public, 'Bo &quot;B&quot;') < strpos($public, 'Cy'),
     strpos($public, 'Cy') < strpos($public, 'Dee')], [true, true, true]);
 check('page: no admin controls and no player data beyond what was entered', [str_contains($public, '/m/staff/admin'), str_contains($public, 'alice@example.test'),

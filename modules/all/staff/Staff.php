@@ -190,7 +190,8 @@ final class Staff extends Module
     /** /m/staff: the list, for everyone. */
     private function page(Web $web): string
     {
-        $canMessage = $this->canMessage();
+        // Only a signed-in player has a messages page to open; a visitor just sees the account to write to.
+        $canMessage = $web->players->id() !== null && $this->canMessage();
         $rows = array_map(static fn(array $m): array => $m + ['href' => Rules::href($m['contact_kind'], $m['contact'])], $this->members());
         return $web->view->render('staff', [
             'title' => (string)$this->module->setting('title'),

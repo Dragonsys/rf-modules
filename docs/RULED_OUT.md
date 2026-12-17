@@ -26,7 +26,7 @@ one ruleset per install, played in a browser. It says nothing about the quality 
 | LORD II: New World | Seth Robinson, 1992, a BBS door game | The turn-based form: a map of screens, places, safe screens, castles and a bounty board (RULESET_IDEAS.md) | Walking live by keypress, seeing others move, live chat and live duels | A real-time live-world engine; the engine's plans have one, in TypeScript and Node.js |
 | Worldkampf '72 | [worldkampf.com](https://worldkampf.com/) | A smaller version on the 0.5.0 map and its rules | A huge map, many towns and armies with positions of their own, volleys over game time (for now) | A large tile-map strategy engine, or a much extended RealmForge map (ENGINE_CHANGES.md, items 32 to 37) |
 | MetalDerby and DBWorld | [MetalDerby](https://metalderby.mistyfrog.studio/), [DBWorld](https://dbworld.mistyfrog.studio/) | The whole game as a Saga ruleset | The cross-game war between two games on one server | A server that hosts several games or realms that score together |
-| The r/PBBG action-adventure post | [r/PBBG post](https://www.reddit.com/r/PBBG/comments/1ylk32a/) | Unread: Reddit blocked me | Unread; its real-time action part would be out | A live-world or action engine |
+| Spirit World | [alpha.spiritworld.io](https://alpha.spiritworld.io/) | Its skills and crafting (agility, fishing, smithing, brewing and more), quests and a bestiary, as ideas for `saga` | The game itself: a real-time pixel-art world drawn in the browser, where you walk, fight and gather live with other players | A real-time live-world engine with a 2D tile renderer |
 
 ## Set aside by the engine's plans
 

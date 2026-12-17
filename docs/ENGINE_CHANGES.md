@@ -18,11 +18,11 @@ covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`
 text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics and numbers only, no
 names, text or data). Where two rulesets need the same thing, it is written once, as a general feature.
 
-Items 32 to 40 were added on 2026-12-16. They are the map gaps that the ideas in
-[RULESET_IDEAS.md](RULESET_IDEAS.md) (a LORD II-style explorer, Worldkampf '72) run into, checked against the 0.5.0
-plan's map (batches 3 and 4 in RealmForge's `docs/ENGINE_PLAN.md`) and the Saga plan's `MapService`. The 0.5.0 map is
-core and family-neutral (grid, hex or graph; places and occupants; limits of 2,500 cells, 500 places and 5,000
-occupants), and Saga plans its own `MapService` for grid maps. Each item says which of the two it probably belongs to.
+Items 32 to 41 were added on 2026-12-16. They are the map gaps that the ideas in [RULESET_IDEAS.md](RULESET_IDEAS.md) (a
+LORD II-style explorer, Worldkampf '72, Dunewalker) run into, checked against the 0.5.0 plan's map (batches 3 and 4 in
+RealmForge's `docs/ENGINE_PLAN.md`) and the Saga plan's `MapService`. The 0.5.0 map is core and family-neutral (grid,
+hex or graph; places and occupants; limits of 2,500 cells, 500 places and 5,000 occupants), and Saga plans its own
+`MapService` for grid maps. Each item says which of the two it probably belongs to.
 
 **Required** means the ruleset can't play like its original without it; **optional** means it adds fidelity or
 flavour and the ruleset can ship without it. Each open item ends with where the engine's plan puts it, under the
@@ -48,6 +48,7 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 | 38 | [Cells with contents](#38-cells-with-contents) | LORD II-style explorer | Terrain per cell, hotspots, safe areas | Partly: generated terrain weights; nothing per cell |
 | 39 | [Seeing other players on the map](#39-seeing-other-players-on-the-map) | LORD II-style explorer | Who is on your screen | Partly: occupants are empires, camps and items |
 | 40 | [Games that score against each other](#40-games-that-score-against-each-other) | MetalDerby and DBWorld (a game war) | Two games on one server | Not planned; likely a non-goal |
+| 41 | [Things that move on the map by themselves](#41-things-that-move-on-the-map-by-themselves) | Dunewalker | Caravans and raider bands that travel; weather | Not planned: occupants stand still |
 
 Items 1-11, 13-24 and 28 are done: see [Done in RealmForge releases](#done-in-realmforge-releases).
 [What each ruleset does itself](#what-each-ruleset-does-itself) lists what the rulesets build in their own classes, so
@@ -343,6 +344,20 @@ games score against each other.
 **In the engine's plan:** nothing, and an install runs one ruleset. I would not build it in RealmForge; a server that
 hosts several games together is a different framework (see [RULED_OUT.md](RULED_OUT.md)). The rest of the game fits
 Saga without it.
+
+## 41. Things that move on the map by themselves
+
+*Optional; Dunewalker.* **Why.** Computer-run caravans travel between oasis towns on a timetable, and raider bands
+roam the desert; a player sees where each one is now and when it arrives. Sandstorms, the time of day and the seasons
+change what a journey costs.
+
+**What I need.** Map occupants that the game moves: a route and a speed, a position worked out from the time (or moved
+by a scheduled task), and an event when one reaches a place or meets a player. Weather as a round modifier that changes
+`map.rules.travel` for a while, over part of the map.
+
+**In the engine's plan:** partly. Batch 3 has occupants (raider camps, holdings) but they stand still, and batch 4 lets
+a round modifier change `map.rules.*` for the whole map. Moving occupants and weather over part of the map are not
+planned.
 
 ## Done in RealmForge releases
 

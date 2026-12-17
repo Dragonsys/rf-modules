@@ -49,6 +49,12 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 
 ## Modules
 
+### All families
+
+| Module | What it does | Engine | State |
+|--------|--------------|--------|-------|
+| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the top menu | RealmForge 0.5 (module API 1) | Being built |
+
 ### Empire
 
 | Module | What it does | Engine | State |
@@ -58,7 +64,8 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 ## Layout
 
 Packages are grouped by game family (`empire`, `saga`, `traders`). A package made for one game sits in that game's
-folder inside its family; one that works with every game in the family sits in the family's folder.
+folder inside its family; one that works with every game in the family sits in the family's folder. A module that
+works in every game of every family sits in `all`, which is not a family but the place for such modules.
 
 ```
 rulesets/<family>/<key>/                a ruleset (README.md, manifest ruleset.json, config.php, lang/, views/, src/,
@@ -66,9 +73,11 @@ rulesets/<family>/<key>/                a ruleset (README.md, manifest ruleset.j
 modules/<family>/<name>/                a module for every game in the family (README.md, manifest module.json, its
                                         class, views/, migrations/)
 modules/<family>/<key>/<name>/          a module for one game
+modules/all/<name>/                     a module for every game in every family (manifest `"families": ["*"]`)
 themes/<family>/[<key>/]<name>/         a theme, laid out the same way
 addons/<family>/[<key>/]<name>/         any other add-on, laid out the same way
 tests/<family>/<key>.php                a ruleset's or module's checks; tests/lib/ holds what they share
+tests/all/<name>.php                    the checks of a module in modules/all/
 ```
 
 The family and game folders exist only in this repository. On a server, a package goes straight into the engine's own
@@ -110,8 +119,9 @@ request:
 
 - PHP syntax on every supported PHP version, and JSON syntax;
 - each package's checks, `tests/<family>/<key>.php`, against RealmForge's `dev` branch. Run one yourself with
-  `php tests/<family>/<key>.php <path to realmforge>`. A check of a module that keeps data (`tests/empire/lottery.php`)
-  also runs it in a game on a throw-away database: CI starts a MariaDB service for it, and a run of your own needs
+  `php tests/<family>/<key>.php <path to realmforge>`. The folder `tests/all/` holds the checks of the modules for every
+  family. A check of a module that keeps data (`tests/empire/lottery.php`, `tests/all/staff.php`) also runs it in a game
+  on a throw-away database: CI starts a MariaDB service for it, and a run of your own needs
   `RF_TEST_DB_HOST`, `RF_TEST_DB_PORT`, `RF_TEST_DB_USER` and `RF_TEST_DB_PASS` (an account that may create databases
   named `rf_test_*`); without them that part is skipped;
 - a [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Dragonsys_rf-modules) scan, whose quality gate a pull

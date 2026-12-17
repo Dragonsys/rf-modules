@@ -45,8 +45,8 @@ jobs:
       fail-fast: false
       matrix:
         php: ['8.4', '8.6']   # the oldest and the newest supported
-    # The checks of modules that keep data (tests/empire/lottery.php) run against a database server, as RealmForge's own
-    # tests do. Without one they skip, which RF_TEST_DB_REQUIRED turns into a failure.
+    # The checks of modules that keep data (tests/empire/lottery.php, tests/all/staff.php) run against a database server,
+    # as RealmForge's own tests do. Without one they skip, which RF_TEST_DB_REQUIRED turns into a failure.
     services:
       db:
         # The official image through AWS ECR Public's mirror of Docker Hub: Docker Hub refuses anonymous pulls

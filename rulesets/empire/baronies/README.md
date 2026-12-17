@@ -15,16 +15,17 @@
 
 Long after the fall, barons scratch new holdings out of the ash. Buy regions from a shared market and choose what
 each becomes: salt coasts, ore ridges, sun flats, farmland, river valleys, foundries, cities or labs. Foundries arm
-the barony; labs raise its tech level. Send infantry, jets and tanks to seize a rival's regions, spend gold on spies
-to weaken them, and sign treaties to keep the peace or share the roads. Let rations or upkeep run short, and your
-people's support, and your army's morale with it, falls. A round lasts four to eight weeks.
+the barony; labs raise its tech level. Send infantry, jets, tanks and bombers to seize a rival's regions, launch
+missiles that leave waste behind, hunt the raider gangs for their loot, spend gold on spies to weaken a rival, and sign
+treaties to keep the peace or share the roads. Let rations or upkeep run short, and your people's support, and your
+army's morale with it, falls. A round lasts four to eight weeks.
 
 ### A year in the barony
 
 Each turn is one year, and a baron has 8 a day; a turn not taken that day is lost. The regions produce, the people pay
-their tithes, every region and troop is paid for, people and troops eat, the people grow toward the shelter the
-regions give, and 5% of the rations spoil. Then you spend the turn: a plain year, or one that turns every foundry to
-one kind of troop, which makes three times as many of it.
+their tithes (5% of them go to the common fund, see below), every region and troop is paid for, people and troops eat,
+the people grow toward the shelter the regions give, and 5% of the rations spoil. A turn is a plain year: what the
+foundries and river valleys make is set once, in the barony's settings, and keeps on until you change it.
 
 A new baron starts with 15 regions (2 farmland, 5 sun flats, 5 ore ridges and 3 salt coasts), 100,000,000 people (the
 game counts them in tens of thousands), 1,000 rations, 2,000 gold, 100 infantry and a 15% tithe, with protection for
@@ -39,12 +40,22 @@ Every region costs 913 gold a year to hold and shelters 10,000,000 people.
 |--------|--------------------|
 | Salt coast | 4,330 gold from visitors, falling to 70%, 40% and 10% as support slips |
 | Ore ridge | 3,750 gold; and the foundries make 1% more troops for each 1% of the land in ridges, up to +25% |
-| Sun flats | 4,390 gold |
+| Sun flats | 4,390 gold, which swings with the weather (see below) |
 | Farmland | 301 rations |
-| River valley | 2,500 gold and 150 rations |
-| Foundry | about 5 infantry, 3 jets, 3 turrets and 1 tank, and 250 gold |
+| River valley | 3,125 gold or 750 rations, as you split it; at the starting fifth in rations, 2,500 gold and 150 rations |
+| Foundry | gold (625 in all) and 31.6 infantry, 22.7 jets, 20.9 turrets and 6.2 tanks, as you split it; at the starting 15% to each kind of troop, about 5 infantry, 3 jets, 3 turrets and 1 tank, and 250 gold |
 | City | shelter for three times the people |
 | Lab | a tech point |
+| Waste | nothing, shelters no one and costs nothing to hold; it can be cleared |
+
+**The mix is yours.** Two barony settings split a region's output: the *foundry output* gives each kind of troop a whole
+percent of the foundries' work (infantry, jets, turrets, tanks; the rest of the 100 is gold), and the *river valley
+harvest* gives rations a percent of the valleys' work (the rest is gold). A change takes hold next year. Ore ridges still
+speed the troops, never the gold.
+
+**Weather.** Every few days (3 times a week on average) the weather turns for the whole round for a day: a heatwave lifts
+the sun flats' gold by 30%, clear skies by 15%, overcast takes 15% and a dust storm 35% off. The odds balance out over a
+week. The news and each baron's notices say when it turns; no other region cares.
 
 Each tech point raises output, tithes, attack and defence by 0.05% and cuts upkeep by 0.025%, up to 1,000 points
 (+50% and -25%).
@@ -64,13 +75,37 @@ no one comes at all.
 | Jets | 343 | 2 | 0 | 1 | attack only |
 | Turrets | 376 | 0 | 2 | 0.5 | defend only |
 | Tanks | 2,231 | 4 | 4 | 0.8 | both, cheap to keep |
+| Bombers | 1,100 | 6 | 0 | 1.5 | attack only; fly only as far as carriers take them |
+| Carriers | 2,800 | 0 | 2 | 1 | each takes 5 bombers into battle |
 | Spies | 706 | – | – | 0.5 | for covert work |
 
 Troops sell back for a third of their price. Attacking costs no turns. An **assault** takes a fifth of the target's
-regions; a **lightning strike** fights at 110% for half that; a **siege** fights at 85% for a quarter. A battle has
-three rounds and each side loses about 15%. You may attack 10 times a day after declaring war; a barony takes at most
-3 hits a day, each repeat on the same target takes half as much, and you may only strike barons with at least 30% of
-your score.
+regions; a **lightning strike** fights at 110% for half that and is over sooner; a **siege** fights at 85% for a
+quarter and goes on longer. A battle goes on, round after round, until either side has lost a share of the troops it
+started with: 15% for an assault, 10% for a strike, 20% for a siege. At even strength each side loses about 5% a round,
+so an assault runs three rounds. Bombers beyond what the carriers can take (5 for each) stay home: 25 bombers with no
+carrier do not fight at all. You may attack 10 times a day after declaring war; a barony takes at most 3 hits a day,
+each repeat on the same target takes half as much, and you may only strike barons with at least 30% of your score.
+
+A **guerrilla raid** is a band of infantry that slips past turrets and jets: only the target's infantry and tanks fight
+it, it ends once a tenth of either side is lost, it fights up to twice as hard against a big army (1% harder for each
+troop per region of the target) and, if it wins, carries off 5% of the target's gold and rations instead of land.
+
+**Missiles** cost no battle and no attack slot, and are used up when launched. A **cinder missile** (120,000 gold, 20 a
+year to keep; the whole round may train 20 a day) lays waste to 8% of the target's regions, killing a tenth of its
+people, but the world condemns the launch and your tithes fall 10% for a day. A **venom missile** (60,000; 40 a day)
+kills 15% of the people and nothing else. A **blight missile** (60,000; 40 a day) spoils 40% of the target's rations,
+kills 5% of its people and halves its growth for a day. You may launch one cinder missile and two of each other kind a
+day. Turrets shoot missiles down: each turret per region of the target gives 2% (up to 50%) of a missile being lost,
+the launch is still condemned. Missiles are never sold or lent. Land a missile lays waste is **waste**, which
+makes nothing, shelters no one and costs nothing; **clear waste** turns it back into any kind of region for 500 gold
+a region, up to 500 at a time, without spending a turn.
+
+Three **raider gangs** (the Ash Gang, the Dust Riders and the Iron Warband) belong to no baron. Each sits on loot and
+land, gains troops, loot and land every day up to a cap, and has a chance each day (10 to 15%) of striking a baron out of
+protection for 3 to 10% of its gold and rations. **Hunt** a gang with your army to take half its loot and land, even
+under protection; **scout a gang** (3,000 gold) to see what it holds before you do. Gold in the bank is out of the
+raiders' reach.
 
 Covert work costs gold, not turns: **scout** a rival (5,000), **stir unrest** (25,000: their tithes fall 15% and
 their growth halves for a day), **buy deserters** (80,000: 5% of their infantry walk off), **sow dread** (80,000: their
@@ -78,15 +113,19 @@ troops fight at 85% for a day) or **sabotage the stores** (100,000: 5% of their 
 when your spies per acre outmatch theirs; a failed one loses a tenth of the spies sent and may tell the target who
 sent them.
 
-A barony with no troops left that can defend it (infantry, turrets or tanks) that loses a battle is **overrun**: every
-region goes to the attacker and its jets are lost. A barony with no land left falls and is listed
+A barony with no troops left that can defend it (infantry, turrets or tanks) that loses a battle for land is
+**overrun**: every region goes to the attacker and its jets are lost. A barony with no land left falls and is listed
 in ashes below the living in the rankings. A baron may also abdicate; either way, a fresh barony may start the next
 day, once a round.
 
 ### Rule and diplomacy
 
-Popular support runs from loyal to uneasy, rioting and civil war. A year of hunger or unpaid upkeep pushes it down a
-step each; a good year lifts it one. Your troops fight at 100%, 90%, 75% or 50% of their strength down that ladder.
+Popular support is a meter from 0 to 100: 90 and over is loyal, 60 and over uneasy, 25 and over rioting, less is civil
+war. A year of hunger or of unpaid upkeep costs 45 points (both, 90), and each year gives back 20, so a good year
+lifts you one step at a time. Your army's morale is a second meter, with hunger costing 40 points and unpaid upkeep 60;
+the troops fight at 50% of their strength with none and at full strength with all 100. A **feast** (10,000 gold)
+lifts support by 10 points and a **bounty** (10,000 gold) lifts morale by 10, up to 10 of either at a time, with no
+turn spent.
 
 Treaties keep the peace between two barons: a **toll pact** (+2% tithes), **guarded trade** (+2% tithes, and each
 sends a tenth of its army to the other's defence), **open roads** (+6% tithes and aid may travel), a **watch pact**
@@ -96,6 +135,18 @@ the other; 3 at most). Up to 5 barons form an alliance. Rations trade on a share
 
 The baron with the highest net worth (regions count most, then people and troops) leads the round; the Hall of Fame
 also honours the widest barony, the mightiest army and the most people.
+
+### The common fund and the bank
+
+**5% of every baron's tithes** goes into the **common fund**. The rate drifts a point a
+day between 2% and 8%, and each day half of what the fund holds is shared out evenly among the barons. The bank turns
+gold into **deposits** (1% each way) that no attack takes and no spy steals, and pays 1% a day on them, up to 50,000 a
+payment. A **bond** (a three-day holding) pays 8% at the end, and its rate rises half a point for each 100,000 gold in
+the common fund, up to 12%.
+
+Where the server installs the **moneylender** module, a baron can also borrow gold (at most 100,000 owed, and ten
+loans, repayments or vault moves a day) and keep gold in a vault that no raid reaches. A barony's score is small beside
+its gold, so the module's `credit_share` setting should be about 2,000% for loans worth having.
 
 ### Colours
 
@@ -109,17 +160,18 @@ The game has its own pictures, generated by Dragonsys from the prompts in
 picture beside each kind of region, troop, spy mission, attack and store. They sit beside the names and never replace
 them.
 
+The pictures cover the first set of regions, troops, spy missions, attacks and stores. What came later (waste, bombers,
+carriers, the missiles and their strikes, the guerrilla raid, the hunt, scouting a gang, the bank's deposits) has no
+picture yet and shows its name alone.
+
 ### Still to come
 
-These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's
-[docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md)):
-
-- foundries whose mix each baron sets, instead of a fixed split and a yearly focus;
-- battles that end when a side's losses pass a threshold, as the three attack styles want;
-- missiles (nuclear, chemical and biological), waste land and its clean-up, and guerrilla strikes;
-- bombers and carriers, raider gangs to fight, and paid support and morale;
-- river valleys that change between gold and food, and sun flats that swing with the weather;
-- a bank with interest and investments, and a planetary tax that is shared back out.
+- Group attacks, where several barons strike one target together: RealmForge has not built them yet (item 30 in this
+  repository's [docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md)).
+- Balance. The numbers for bombers, carriers and missiles, the raider gangs, the bank, the common fund, the weather and
+  the new meters are mine, not recorded from the original, and wait for a test round to correct them. The original's
+  win points for battles, tech measured against the size of the land, and tech cutting what the rations lose to
+  spoilage are not in the game either.
 
 ## Based on Barren Realms Elite
 
@@ -135,7 +187,7 @@ project is not affiliated with or endorsed by John Dailey Software.
 ## State
 
 In the build for its first release, `baronies-v0.1.0`, on the `feature/baronies` branch. The game is in `config.php`
-and its class, and loads on RealmForge 0.5; it has not yet had a test round, so the numbers may change. The design is in
+and its class, and loads on RealmForge 0.5 (checked against its dev branch at 0.5.0-dev); it has not yet had a test round, so the numbers may change, the newest most of all. The design is in
 RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
@@ -157,7 +209,7 @@ format and every config section.
 |------|---------------|
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number |
-| `src/BaronyRuleset.php` | The rules of its own: ore ridges speeding the foundries (`region_bonuses`), the tech level (`tech`), coasts that fade with support (`support_output`), the tax drag on growth (`tax_drag`) and an army-less barony overrun in battle |
+| `src/BaronyRuleset.php` | The rules of its own: ore ridges speeding the foundries (`region_bonuses`), the tech level (`tech`), coasts that fade with support (`support_output`), the tax drag on growth (`tax_drag`), sun flats that swing with the weather (`weather_output`), the army's morale (`army_morale`), guerrilla strength (`army_scaling`), the missiles' damage and the turrets that shoot them down (`missiles`, `interception`), and an army-less barony overrun in battle |
 | `lang/en.php` | The barony's wording |
 | `README.md` | This page |
 | `assets/` | The pictures, WebP: `logo.webp`, `banner.webp` and one icon for each region, unit, op, attack and resource |

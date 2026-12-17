@@ -3,7 +3,7 @@
  * The staff list's public page.
  * @var string $title @var string $intro
  * @var list<array{name:string,role:string,contact_kind:string,contact:string,href:?string}> $members
- * @var bool $canMessage true when players can write to each other in this game
+ * @var bool $canMessage true when the viewer is a signed-in player and players can write to each other in this game
  */
 ?>
 <h1><?= e($title) ?></h1>

@@ -39,14 +39,14 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 | 29 | [Modules that change an empire](#29-modules-that-change-an-empire) | `cornerkings`, `sovereign`, `baronies` | A casino, a lottery, a bank as a module | Built in dev for 0.4.0, [#158](https://github.com/Dragonsys/realmforge/pull/158) and [#159](https://github.com/Dragonsys/realmforge/pull/159) |
 | 30 | [Group attacks and nations](#30-group-attacks-and-nations) | `shires`, `glassfalcon`, `baronies` (optional) | Joint attacks; nations with an elected leader | Later, with play between servers |
 | 31 | [Smaller things](#31-smaller-things) | several (optional) | Convenience and flavour | Later, each when its code is touched |
-| 32 | [Map size](#32-map-size) | LORD II-style explorer, Worldkampf '72 | Worlds of more than 2,500 cells | Not planned: 0.5.0 limits a map to 2,500 cells |
+| 32 | [Map size](#32-map-size) | LORD II-style explorer, Worldkampf '72, Vampires! The Dark Alleyway | Worlds of more than 2,500 cells | Not planned: 0.5.0 limits a map to 2,500 cells |
 | 33 | [Several maps per round, with warps](#33-several-maps-per-round-with-warps) | LORD II-style explorer | A world of linked screens | Not planned: one map per round |
 | 34 | [Terrain movement costs and roads](#34-terrain-movement-costs-and-roads) | Worldkampf '72, LORD II-style explorer | Marching speed by terrain; water and walls | Partly: batch 4 has one cost per step and `travelMinutes()` |
 | 35 | [Many positions per player](#35-many-positions-per-player) | Worldkampf '72 | Several towns and armies | Not planned: an empire is one place |
 | 36 | [Owned tiles](#36-owned-tiles) | Worldkampf '72 | Claiming land tile by tile | Not planned: land is a number |
 | 37 | [Battles over time](#37-battles-over-time) | Worldkampf '72 | Volleys while both sides stay on a tile | Not planned: a battle is settled at once |
-| 38 | [Cells with contents](#38-cells-with-contents) | LORD II-style explorer | Terrain per cell, hotspots, safe areas | Partly: generated terrain weights; nothing per cell |
-| 39 | [Seeing other players on the map](#39-seeing-other-players-on-the-map) | LORD II-style explorer | Who is on your screen | Partly: occupants are empires, camps and items |
+| 38 | [Cells with contents](#38-cells-with-contents) | LORD II-style explorer, Vampires! The Dark Alleyway | Terrain per cell, hotspots, safe areas | Partly: generated terrain weights; nothing per cell |
+| 39 | [Seeing other players on the map](#39-seeing-other-players-on-the-map) | LORD II-style explorer, Vampires! The Dark Alleyway | Who is on your screen | Partly: occupants are empires, camps and items |
 | 40 | [Games that score against each other](#40-games-that-score-against-each-other) | MetalDerby and DBWorld (a game war) | Two games on one server | Not planned; likely a non-goal |
 | 41 | [Things that move on the map by themselves](#41-things-that-move-on-the-map-by-themselves) | Dunewalker | Caravans and raider bands that travel; weather | Not planned: occupants stand still |
 

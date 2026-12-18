@@ -5,7 +5,7 @@ can look at another framework for them. The games I still think could become rul
 [RULESET_IDEAS.md](RULESET_IDEAS.md); the engine changes some of them need are in
 [ENGINE_CHANGES.md](ENGINE_CHANGES.md).
 
-Last reviewed 2026-12-16. "Ruled out" is about RealmForge as it is planned: short sessions, a turn or a day at a time,
+Last reviewed 2026-12-18. "Ruled out" is about RealmForge as it is planned: short sessions, a turn or a day at a time,
 one ruleset per install, played in a browser. It says nothing about the quality of a game.
 
 ## Ruled out
@@ -18,6 +18,8 @@ one ruleset per install, played in a browser. It says nothing about the quality 
 | AI Town | [a16z-infra/ai-town](https://github.com/a16z-infra/ai-town) | A simulation of AI characters that you watch | A simulation to watch, not a game players compete in | None: a simulation |
 | Marosia | [marosia.com](https://marosia.com/) | A live RPG community with a world its players write | Not open source, and no turns or rules to remake | A live-world engine |
 | Nullvald | [nullvald.com](https://www.nullvald.com/) | A persistent idle fantasy RPG with one adventurer | A live commercial game; Wyrmhaven already covers its loop, and Saga isn't built yet. Six generic ideas went into the feature table in RULESET_IDEAS.md instead | None needed |
+| Vampire: The Masquerade, Nightquest | Not found as a game; the nearest are Choice of Games' *Vampire: The Masquerade* stories | Single-player interactive fiction, as far as I can tell | Not found, and the setting is a licensed one (World of Darkness), so its names and lore can't be used. The vampire ruleset in RULESET_IDEAS.md covers the theme | A choice-based story engine |
+| Les Vampires and Mordre | Not found | Unknown | I found no game by these names ("Mordre" is Norwegian and Danish for "murder", so it may be a Nordic game). To look at again with a link | Unknown |
 
 ## Ruled out in part
 
@@ -27,6 +29,7 @@ one ruleset per install, played in a browser. It says nothing about the quality 
 | Worldkampf '72 | [worldkampf.com](https://worldkampf.com/) | A smaller version on the 0.5.0 map and its rules | A huge map, many towns and armies with positions of their own, volleys over game time (for now) | A large tile-map strategy engine, or a much extended RealmForge map (ENGINE_CHANGES.md, items 32 to 37) |
 | MetalDerby and DBWorld | [MetalDerby](https://metalderby.mistyfrog.studio/), [DBWorld](https://dbworld.mistyfrog.studio/) | The whole game as a Saga ruleset | The cross-game war between two games on one server | A server that hosts several games or realms that score together |
 | Spirit World | [alpha.spiritworld.io](https://alpha.spiritworld.io/) | Its skills and crafting (agility, fishing, smithing, brewing and more), quests and a bestiary, as ideas for `saga` | The game itself: a real-time pixel-art world drawn in the browser, where you walk, fight and gather live with other players | A real-time live-world engine with a 2D tile renderer |
+| Lamentosa | [pt2.lamentosa.com](https://pt2.lamentosa.com/) | Its vampires against werewolves, PvP in rounds, masters, clan wars, monthly tournaments and elected leaders, as ideas for the vampire ruleset (RULESET_IDEAS.md) | The daily live group battle at a set hour, where every vampire online fights at once, and play built on live chat | A continuous (live) mode of the engine, like Pantheon Wars' |
 
 ## Set aside by the engine's plans
 

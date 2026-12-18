@@ -193,6 +193,7 @@ if ($lottery === null) {
 // It sets needs_ruleset_entry, so a ruleset with no modules.lottery entry doesn't load it (engines that read the key)
 $noEntry = ($moduleList->manifest('lottery')[0]['needs_ruleset_entry'] ?? false) === true;
 check('manifest needs a ruleset entry', $noEntry, true);
+check('manifest groups it under Economy on the admin\'s Modules page', $moduleList->manifest('lottery')[0]['category'] ?? null, 'Economy');
 if (method_exists(Modules::class, 'offReason')) {
     $shires = new Game($db, EmpireFamily::ruleset('shires', $dir), $config, $clock, $dice);
     $shireModules = new Modules($db, $clock, ['modules' => ['dir' => $modules, 'verify' => false]], 'empire', 'shires');

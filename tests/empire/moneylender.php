@@ -173,6 +173,7 @@ check('the module made its three tables', count($db->fetchAll("SHOW TABLES LIKE 
 
 // It sets needs_ruleset_entry, so a ruleset with no modules.moneylender entry does not load it
 check('manifest needs a ruleset entry', ($moduleList->manifest('moneylender')[0]['needs_ruleset_entry'] ?? false) === true, true);
+check('manifest groups it under Economy on the admin\'s Modules page', $moduleList->manifest('moneylender')[0]['category'] ?? null, 'Economy');
 if (method_exists(Modules::class, 'offReason')) {
     $shires = new Game($db, EmpireFamily::ruleset('shires', $dir), $config, $clock, new SystemRandom());
     $shireModules = new Modules($db, $clock, ['modules' => ['dir' => $modules, 'verify' => false]], 'empire', 'shires');

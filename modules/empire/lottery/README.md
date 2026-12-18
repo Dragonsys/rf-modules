@@ -8,6 +8,7 @@ ticket.*
 | Name | `lottery` |
 | Version | 0.1.0-dev |
 | Module API | 2 |
+| Category | Economy (the group it sits in on the admin's Modules page) |
 | Engine | RealmForge 0.4 or later |
 | Families | empire |
 | Rulesets | all (`*`), but it loads only where the ruleset has a `modules.lottery` entry |
@@ -104,7 +105,7 @@ module offers to keep its tables (`mod_lottery_...`), so installing it again fin
 
 | File | What it holds |
 |------|---------------|
-| `module.json` | The manifest: name, title, version, API, class, families, rulesets, hooks and settings |
+| `module.json` | The manifest: name, title, version, category, API, class, families, rulesets, hooks and settings |
 | `Lottery.php` | The module's class: buying a ticket through the host, the draw on `round.daily`, the menu link and the page |
 | `Rules.php` | The game's rules with no database: picks, quick picks, matches, prizes, the jackpot's split and growth, the odds |
 | `migrations/0001_lottery.sql` | Its tables: tickets, draws and jackpots |

@@ -8,6 +8,7 @@ of the money where attacks and thieves cannot reach it.*
 | Name | `moneylender` |
 | Version | 0.1.0-dev |
 | Module API | 2 |
+| Category | Economy (the group it sits in on the admin's Modules page) |
 | Engine | RealmForge 0.4 or later |
 | Families | empire |
 | Rulesets | all (`*`), but it loads only where the ruleset has a `modules.moneylender` entry |
@@ -145,7 +146,7 @@ module offers to keep its tables (`mod_moneylender_...`), so installing it again
 
 | File | What it holds |
 |------|---------------|
-| `module.json` | The manifest: name, title, version, API, class, families, rulesets, hooks and settings |
+| `module.json` | The manifest: name, title, version, category, API, class, families, rulesets, hooks and settings |
 | `Moneylender.php` | The module's class: loans, repayments and the vault through the host, the daily interest and collection on `round.daily`, the menu link and the page |
 | `Rules.php` | The rules with no database: worth, the credit limit, interest and fees rounded up, the vault's largest deposit, the order of a collection, reading a typed amount |
 | `migrations/0001_moneylender.sql` | Its tables: `mod_moneylender_accounts` (what each empire owes and keeps in its vault), `mod_moneylender_ledger` (what happened) and `mod_moneylender_days` (the latest daily run seen) |

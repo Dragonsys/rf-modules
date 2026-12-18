@@ -8,6 +8,7 @@ every game, in every game family.*
 | Name | `staff` |
 | Version | 0.1.0-dev |
 | Module API | 2 |
+| Category | Community (the group it sits in on the admin's Modules page) |
 | Engine | RealmForge 0.5 or later |
 | Families | all (`*`) |
 | Rulesets | all (`*`) |
@@ -81,7 +82,7 @@ module offers to keep its table (`mod_staff_members`), so installing it again fi
 
 | File | What it holds |
 |------|---------------|
-| `module.json` | The manifest: name, title, version, API, class, families, rulesets, hooks and settings |
+| `module.json` | The manifest: name, title, version, category, API, class, families, rulesets, hooks and settings |
 | `Staff.php` | The module's class: the list (add, change, remove, reorder), the top bar, footer and admin menu links, and the public and admin pages with their sign-in and form token checks |
 | `Rules.php` | What the list accepts, with no database: a member's name and role, the two kinds of contact, and where an address links to |
 | `migrations/0001_staff.sql` | Its table, `mod_staff_members` |

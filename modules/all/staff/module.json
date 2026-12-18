@@ -4,6 +4,7 @@
     "description": "A public page that lists the game's staff, each with a role and a way to reach them: an in-game message or an address the admin chooses. The admin keeps the list in the admin panel.",
     "version": "0.1.0-dev",
     "author": "Dragonsys",
+    "category": "Community",
     "license": "CC BY-NC-SA 4.0",
     "api": 2,
     "class": "Staff",

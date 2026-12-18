@@ -4,6 +4,7 @@
     "description": "A daily lottery: pick five different numbers from 1 to 20, or let the game pick them, and match them in the next draw. A jackpot grows with every ticket sold.",
     "version": "0.1.0-dev",
     "author": "Dragonsys",
+    "category": "Economy",
     "license": "CC BY-NC-SA 4.0",
     "api": 2,
     "needs_ruleset_entry": true,

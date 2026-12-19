@@ -57,7 +57,8 @@ winning.
 your style item over 10, plus 35% times your street over 99, never over 95%. Each cook asks $300 to $420 an hour and
 works 8 or 10 hours. Overnight she earns her rate times her hours times a roll of 40% to 85%, plus $700 to $900 of odd
 jobs if you have a stand; her rate then drifts by up to 4% either way, between $250 and $480. A vendor's **score** is the
-**daily profit**: cash plus what every cook asks for her hours. The ranking shows the number of cooks beside it.
+**daily profit**: cash plus what every cook asks for her hours. The rankings show the number of cooks and the daily
+profit, and leave out the engine's Land and Population columns (`rankings.hide`, RealmForge 0.5.0).
 
 **Health permits** are never used up. They cover your cooks in the order you hired them: with 3 permits, cooks 1, 2 and
 3 are safe from the inspector.

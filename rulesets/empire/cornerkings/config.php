@@ -67,6 +67,9 @@ return [
     // The round ends on the 28th of a month, at least 14 days after it starts, or when a vendor buys the diner.
     'round' => ['ends_on_day' => 28, 'min_days' => 14],
 
+    // The rankings show cooks and the daily profit; a street has no land or population to rank by.
+    'rankings' => ['hide' => ['land', 'population']],
+
     // A street-food city has no alliances and no aid; vendors may write to each other.
     'diplomacy' => ['alliances' => false, 'aid' => false],
     'messages' => ['players' => true],

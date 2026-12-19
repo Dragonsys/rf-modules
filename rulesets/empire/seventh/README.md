@@ -35,6 +35,9 @@ tick): it starts the day and, when it is time, fights the final battle. A new go
 A god's **strength** is its followers, times 1 plus 2% for each respect and 4% for each miracle it has devised. Strength
 decides a banishing and the final battle.
 
+The rankings show respect, miracles and followers, and leave out the engine's Land and Population columns
+(`rankings.hide`, RealmForge 0.5.0).
+
 ### The actions
 
 All of them are on one page, the Heavens.

@@ -69,6 +69,9 @@ return [
         'join' => ['close_below' => 5, 'late' => ['after_day' => 3]],
     ],
 
+    // The rankings show followers, respect and miracles; gods hold no land and no population.
+    'rankings' => ['hide' => ['land', 'population']],
+
     // Gods have no alliances of the engine's kind, no aid and no market; they may write to each other. (Allies and
     // enemies are the gods' own: see `seventh`.)
     'diplomacy' => ['alliances' => false, 'aid' => false],

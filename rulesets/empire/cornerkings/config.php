@@ -3,11 +3,139 @@
 declare(strict_types=1);
 
 /**
- * Ruleset "cornerkings": Corner Kings. Its identity (key, name, tagline, family, version) is in ruleset.json; this file will hold
- * every game number once the ruleset is built (RealmForge's docs/RULESETS.md and docs/REALMFORGE_PLAN.md). Until then
- * it names only the turn model, and a server running it shows "being forged".
+ * Ruleset "cornerkings": Corner Kings. Its identity (key, name, tagline, family, version, class) is in ruleset.json; this
+ * file holds every game number (RealmForge's docs/RULESETS.md and docs/REALMFORGE_PLAN.md). The engine's sections set the
+ * pace (an evening of minutes), the stores, the actions and what ends a vendor's game or the round; the `corner` section,
+ * checked by CornerKingsRuleset, holds every price and chance of the vendors' own rules. The numbers are this game's own.
  */
 return [
     // DailyTurns, ContinuousWithActions or WorldCalendar (RealmForge's docs/REALMFORGE_PLAN.md#turn-models)
     'turn_model' => 'DailyTurns',
+
+    // An evening of 540 minutes (1 PM to 10 PM in the story), nothing kept overnight and no economy tick: the night's
+    // business runs once, at the refill hour, in the nightly run.
+    'pace' => [
+        'turns_per_day' => 540,
+        'max_turns' => 540,
+        'start_turns' => 540,
+        'protection_turns' => 0,
+        'clock' => ['refill_hour' => 6, 'bank' => false, 'tick' => false, 'unit' => 'minutes', 'shows_from' => 780],
+    ],
+    'nightly' => ['hour' => 6],
+
+    'resources' => [
+        'cash' => ['start' => 1000, 'role' => 'money'],
+        // health permits are never traded, only bought
+        'permits' => ['start' => 0, 'trade' => false],
+    ],
+
+    // the real score is the daily profit (CornerKingsRuleset::score()); this weight is cash alone
+    'score' => ['resources' => ['cash' => 1]],
+
+    // Every action costs minutes. Prices and chances are in `corner` below, except the bribe's deposit, which the engine
+    // takes when the order is given (it must equal corner.bribe.max; the inspector's change comes back overnight).
+    'ruleset_actions' => [
+        'stand' => ['params' => ['amount'], 'max_amount' => 99, 'turns' => 75],
+        'style' => ['turns' => 20],
+        'permits' => ['params' => ['amount'], 'turns' => 25],
+        'hire' => ['turns' => [40, 50]],
+        'release' => ['params' => ['item'], 'items' => [
+            'cook_1', 'cook_2', 'cook_3', 'cook_4', 'cook_5', 'cook_6', 'cook_7', 'cook_8', 'cook_9', 'cook_10',
+            'cook_11', 'cook_12', 'cook_13', 'cook_14', 'cook_15', 'cook_16', 'cook_17', 'cook_18', 'cook_19', 'cook_20',
+        ], 'turns' => 10],
+        'theft' => ['params' => ['target'], 'turns' => 35],
+        'poach' => ['params' => ['target'], 'turns' => [40, 50]],
+        'bribe' => ['params' => ['target', 'item'], 'items' => [
+            'cook_1', 'cook_2', 'cook_3', 'cook_4', 'cook_5', 'cook_6', 'cook_7', 'cook_8', 'cook_9', 'cook_10',
+            'cook_11', 'cook_12', 'cook_13', 'cook_14', 'cook_15', 'cook_16', 'cook_17', 'cook_18', 'cook_19', 'cook_20',
+        ], 'turns' => 30, 'cost' => ['cash' => 1500], 'queue' => 'nightly'],
+        'police' => ['params' => ['target'], 'turns' => 40],
+        'sabotage' => ['params' => ['target'], 'turns' => 65],
+        'lookup' => ['params' => ['target'], 'turns' => 5],
+        'dine' => ['turns' => 30],
+    ],
+
+    // A vendor with under the price of the cheapest stand, no stand and no cooks is out of business
+    // (CornerKingsRuleset::defeated(), reason `broke`), and may start again once, with protection. An idle vendor
+    // is deleted after two weeks.
+    'defeat' => [
+        'restart' => ['allowed' => true, 'max' => 1, 'protection' => true],
+        'idle_days' => 14,
+        'idle_action' => 'delete',
+    ],
+
+    // The round ends on the 28th of a month, at least 14 days after it starts, or when a vendor buys the diner.
+    'round' => ['ends_on_day' => 28, 'min_days' => 14],
+
+    // A street-food city has no alliances and no aid; vendors may write to each other.
+    'diplomacy' => ['alliances' => false, 'aid' => false],
+    'messages' => ['players' => true],
+
+    // colours (RealmForge 0.4, docs/RULESETS.md#colours-and-themes): every theme uses the humanist font; players pick one
+    // on the Preferences page. Lantern (dusk indigo and lamp amber) is the default; Daylight is cream and chili red.
+    'theme' => ['font' => 'humanist'],
+    'themes' => [
+        'lantern' => ['colors' => ['bg' => '#1d1a2e', 'panel' => '#2a2540', 'line' => '#433b62', 'text' => '#f5ead6',
+            'muted' => '#b4abc9', 'accent' => '#f2a93b', 'ok' => '#8fd4b4', 'bad' => '#ef6b57', 'warn' => '#f0c35a']],
+        'daylight' => ['colors' => ['bg' => '#f5ead6', 'panel' => '#fffaf0', 'line' => '#dccdb0', 'text' => '#2a2540',
+            'muted' => '#6e6585', 'accent' => '#c8402f', 'ok' => '#2f7d5b', 'bad' => '#b3261e', 'warn' => '#9a6200']],
+    ],
+    'default_theme' => 'lantern',
+
+    // pictures (RealmForge 0.5, docs/RULESETS.md#images), generated by Dragonsys from docs/images/cornerkings.md's
+    // prompts, in assets/. Each sits beside the thing's name; the favicon is the logo as a 256 px PNG.
+    'images' => [
+        'logo' => 'logo.webp',
+        'banner' => 'banner.webp',
+        'favicon' => 'favicon.png',
+        'resources' => ['cash' => 'resource-cash.webp', 'permits' => 'resource-permits.webp'],
+    ],
+
+    // The vendors' own rules: every price, chance and roll.
+    'corner' => [
+        // a stand at street n costs price x n squared; a new one sells the old back for the `refund` share of its price
+        'stand' => ['price' => 60, 'streets' => 99, 'refund' => 0.5, 'avenue' => 'Main'],
+        // style item n costs price x n squared; the vendor owns item `start` to begin with; items are named in lang as style.<key>
+        'style' => [
+            'price' => 4000,
+            'start' => 1,
+            'items' => ['apron', 'neckerchief', 'paper_hat', 'cooks_cap', 'checked_trousers', 'embroidered_apron', 'clogs',
+                'double_breasted_jacket', 'silk_scarf', 'gold_chefs_coat'],
+        ],
+        'permits' => ['price' => 12],
+        // cooks: the most a vendor may have, the most hires a game day, the rate and hours a new cook asks, how far a
+        // rate drifts a night (a share of itself, either way) and the bounds it stays within
+        'cooks' => [
+            'max' => 20,
+            'hires_a_day' => 4,
+            'rate' => [300, 420],
+            'hours' => [8, 10],
+            'drift' => 0.04,
+            'rate_bounds' => [250, 480],
+            'names' => ['Rosa', 'Ines', 'Marco', 'Tilda', 'Basil', 'Greta', 'Omar', 'Lucia', 'Dmitri', 'Nadia', 'Felix', 'Priya',
+                'Hugo', 'Mabel', 'Tomas', 'Yara', 'Ivor', 'Celia', 'Bruno', 'Aiko', 'Gus', 'Odette', 'Raj', 'Wanda',
+                'Enzo', 'Maeve', 'Kofi', 'Sasha', 'Leona', 'Pablo', 'Edda', 'Jonas', 'Mina', 'Cyrus', 'Dolores', 'Arlo',
+                'Pearl', 'Stavros', 'Noor', 'Clyde'],
+        ],
+        // the chance a cook joins: base + style x (items owned / items) + street x (street / streets), at most `max`
+        'join' => ['base' => 0.15, 'style' => 0.5, 'street' => 0.35, 'max' => 0.95],
+        // overnight: each cook earns hours x asking rate x a roll of `earn`, plus (with a stand) an `odd_jobs` sum
+        'night' => ['earn' => [0.40, 0.85], 'odd_jobs' => [700, 900]],
+        // theft: `take` of the time the thief takes `share` of the cash, `nothing` finds nothing, `noticed` is chased
+        // off; the rest are caught and lose all their own cash
+        'theft' => ['take' => 0.40, 'nothing' => 0.25, 'noticed' => 0.25, 'share' => [0.05, 0.15]],
+        // poaching: base + style x (style difference / items) + street x (street difference / streets), within min and max
+        'poach' => ['base' => 0.3, 'style' => 0.4, 'street' => 0.2, 'min' => 0.05, 'max' => 0.8],
+        // the inspector's bribe is rolled between min and max; `max` is the deposit taken when the order is given
+        'bribe' => ['min' => 150, 'max' => 1500],
+        // a police tip: `chance` of a fine of `fine` of the target's cash, at least `least`, never more than it has
+        'police' => ['chance' => 0.55, 'fine' => 0.08, 'least' => 100],
+        // sabotage: `works` of the time the stand is lost and business is poor (income x `poor`) for `hours` hours;
+        // `fizzles` of the time nothing happens; the rest backfire and cost the saboteur a style item
+        'sabotage' => ['works' => 0.50, 'fizzles' => 0.35, 'poor' => 0.5, 'hours' => 72],
+        // buying the diner: its price (it also needs the last style item and no cooks)
+        'diner' => ['price' => 4000000],
+        // a vendor with cash under this, no stand and no cooks is out of business
+        'broke' => ['cash' => 60],
+    ],
 ];

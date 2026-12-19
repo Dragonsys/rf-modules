@@ -449,6 +449,10 @@ $csrf = new class ($session) extends Csrf {
     }
 };
 $view = new View(['lang' => $words, 'csrf' => $csrf, 'rules' => $r], "$dir/cornerkings/views");
+$heads = rankingHeadings($r, $view, ['cooks' => 2]);
+if ($heads !== null) {
+    check('the rankings show cooks and the daily profit, with no land or population', $heads, ['#', 'Vendor', 'Cooks', 'Daily profit']);
+}
 $empire = new Empire(1, 1, 1, 'Tasty Tom', vendor($r, 7700, 4, 12, 2, [['Ann', 300, 8], ['Bea', 310, 10], ['Cy', 320, 10]], 2), turns: 310, score: 9999);
 $shown = [
     'title' => 'Tasty Tom', 'empire' => $empire, 'rules' => $r, 'flash' => null, 'report' => [], 'night' => ['Ann took in $2,000.'], 'protected' => 0,

@@ -30,6 +30,7 @@ return [
     'resource.respect' => 'Respect',
     'ranking.respect' => 'Respect',
     'ranking.miracles' => 'Miracles',
+    'ranking.score' => 'Followers',
     'status.dead' => 'Struck down',
     'status.out' => 'In Hell',
 

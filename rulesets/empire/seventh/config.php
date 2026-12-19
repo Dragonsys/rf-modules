@@ -95,6 +95,10 @@ return [
             'respect' => 'resource-respect.webp'],
     ],
 
+    // The rankings (the faiths) show respect, miracles and followers, without the engine's Land and Population: gods
+    // hold neither (RealmForge 0.5.0, docs/RULESETS.md).
+    'rankings' => ['hide' => ['land', 'population']],
+
     // The gods' own rules: every number.
     'seventh' => [
         // energy: the most a god holds, and what resting restores

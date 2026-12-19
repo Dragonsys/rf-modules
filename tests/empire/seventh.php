@@ -541,6 +541,10 @@ $csrf = new class ($session) extends Csrf {
     }
 };
 $view = new View(['lang' => $words, 'csrf' => $csrf, 'rules' => $r], "$dir/seventh/views");
+$heads = rankingHeadings($r, $view, ['respect' => 3, 'miracles' => 4]);
+if ($heads !== null) {
+    check('the rankings show respect, miracles and followers, with no land or population', $heads, ['#', 'God', 'Respect', 'Miracles', 'Followers']);
+}
 $mine = god($r, 1234, 62, 3, ['uid' => 11, 'tier' => 3, 'peak' => 1300, 'enemies' => [22, 33], 'ally' => 44, 'shield' => [22 => NOW + 3600, 55 => NOW - 5]]);
 $empire = new Empire(1, 1, 1, 'Aria', $mine, turns: 7, score: 1234);
 $shown = [

@@ -202,3 +202,22 @@ function themeProblems(object $ruleset, string $rulesetLang, string $want): arra
     $summary = implode(' ', $got) . ' / ' . $themes->defaultKey();
     return $summary === $want ? $out : [...$out, "themes are $summary"];
 }
+
+/**
+ * The column headings of the engine's rankings table (src/Views/partials/ranking_table.php) as a ruleset's players see
+ * it: its `rankings.hide` and its wording, one row with the ruleset's own ranking columns. Null on an engine without
+ * hidden columns (before RealmForge 0.5.0).
+ *
+ * @param array<string, int|float> $columns the ruleset's own ranking columns, by key
+ * @return ?list<string>
+ */
+function rankingHeadings(object $ruleset, \RealmForge\Core\View $view, array $columns): ?array
+{
+    if (!method_exists($ruleset, 'rankingsHide')) {
+        return null;
+    }
+    $row = ['rank' => 1, 'name' => 'First', 'race' => null, 'land' => 0, 'population' => 0, 'columns' => $columns, 'score' => 1];
+    $html = $view->render('partials/ranking_table', ['rows' => [$row], 'hideColumns' => $ruleset->rankingsHide()], null);
+    preg_match_all('#<th[^>]*>(.*?)</th>#s', $html, $m);
+    return array_map(static fn(string $h): string => html_entity_decode(strip_tags($h)), $m[1]);
+}

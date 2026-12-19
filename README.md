@@ -19,7 +19,7 @@ hold only their identity until RealmForge has those families.
 | `sovereign` | Sovereign Stars | Space empires built on planets | Daily turns | Built |
 | `shires` | Shires of Arcady | Medieval shires, where every order costs days of the month | Daily turns | Built |
 | `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns | Built |
-| `seventh` | Seventh Day | Optional: young gods competing for followers | Daily turns | Being forged |
+| `seventh` | Seventh Day | Optional: young gods competing for followers | Daily turns | Built |
 
 ### Saga (character RPGs)
 

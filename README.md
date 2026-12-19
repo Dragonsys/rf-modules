@@ -18,7 +18,7 @@ hold only their identity until RealmForge has those families.
 | `glassfalcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns | Built |
 | `sovereign` | Sovereign Stars | Space empires built on planets | Daily turns | Built |
 | `shires` | Shires of Arcady | Medieval shires, where every order costs days of the month | Daily turns | Built |
-| `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns | Being forged |
+| `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns | Built |
 | `seventh` | Seventh Day | Optional: young gods competing for followers | Daily turns | Being forged |
 
 ### Saga (character RPGs)

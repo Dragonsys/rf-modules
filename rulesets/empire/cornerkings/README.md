@@ -16,27 +16,105 @@
 An optional, lighter game. Rival street-food vendors work one city, and each evening is a clock: every action costs
 minutes until nightfall. Set up a stand on a street corner, buy style items in order, and hire cooks who earn for you
 overnight. Bribe an inspector to close a rival's cook, poach their cooks, steal their cash, tip off the police or
-sabotage their stand, and try your luck at the casino. Save enough cash, own the finest style, let your cooks go, and
-the owner of the city's famous diner sells it to you: you win the round.
+sabotage their stand. Save enough cash, own the finest style, let your cooks go, and the owner of the city's famous
+diner, The Golden Griddle, sells it to you: you win the round.
+
+### A day on the street
+
+A vendor has 540 minutes a day. The page shows them as an evening on a story clock that runs from 1 PM to 10 PM; time
+not spent is lost, and nothing is saved for the next day. The clock refills at 06:00 UTC, which is also when the night's
+work is settled: that run is where the cooks earn, rates drift, the day's hires start again and the morning report tells
+what rivals did. Every action costs minutes, shown beside it:
+
+| Action | Minutes | What it does |
+|--------|---------|--------------|
+| Set up a stand | 75 | Stand on a street from 1 to 99 |
+| Buy the next style item | 20 | Style items are bought strictly in order |
+| Buy health permits | 25 | $12 each; they cover your cooks against the inspector |
+| Hire a cook | 40 to 50 | She may say no; the time is spent either way |
+| Let a cook go | 10 | The cooks after her move up a number |
+| Look up a rival | 5 | Shows all their figures; they are told |
+| Pick a pocket | 35 | Take a share of a rival's cash, or fail |
+| Poach a cook | 40 to 50 | Lure a cook from a rival |
+| Bribe the inspector | 30 | Have a rival's cook closed; settled overnight |
+| Tip off the police | 40 | A fine for a rival, or a hoax |
+| Sabotage a stand | 65 | Wreck a rival's stand, or backfire |
+| Dine at The Golden Griddle | 30 | Buy the diner and win |
+
+A new vendor starts with $1,000, the first style item, no stand, no cooks and no permits, standing at 1st & Main. There
+is no protection and no way to save time: the whole game is how you spend the 540 minutes.
+
+### Stands, style and cooks
+
+A **stand** at street n costs $60 times n squared: $60 at 1st & Main, $6,000 at 10th, $588,060 at 99th. A new stand sells
+the old one back for half its price. A better street helps your cooks earn, and helps you hire.
+
+**Style** is ten items, bought strictly in order; the first you own at the start. Item n costs $4,000 times n squared:
+the second costs $16,000, the tenth $400,000. The best item you own helps you hire and poach, and the last one is part of
+winning.
+
+**Cooks** are hired with a stand, at most 4 a day and 20 in all. The chance that one says yes is 15%, plus 50% times
+your style item over 10, plus 35% times your street over 99, never over 95%. Each cook asks $300 to $420 an hour and
+works 8 or 10 hours. Overnight she earns her rate times her hours times a roll of 40% to 85%, plus $700 to $900 of odd
+jobs if you have a stand; her rate then drifts by up to 4% either way, between $250 and $480. A vendor's **score** is the
+**daily profit**: cash plus what every cook asks for her hours. The ranking shows the number of cooks beside it.
+
+**Health permits** are never used up. They cover your cooks in the order you hired them: with 3 permits, cooks 1, 2 and
+3 are safe from the inspector.
+
+### Against a rival
+
+| Action | Odds and costs |
+|--------|----------------|
+| Pick a pocket | 40% a share of 5% to 15% of their cash; 25% nothing; 25% you are noticed and run; 10% you are caught and lose all your own cash. They are told in every case |
+| Poach a cook | 30%, plus 40% times your style over theirs over 10, plus 20% times your street over theirs over 99, held between 5% and 80%. You need a stand and room for another cook |
+| Bribe the inspector | You put down $1,500 now; overnight the bribe is rolled at $150 to $1,500 and the rest comes back. If the cook is not covered by a permit she is closed for good |
+| Tip off the police | 55% a fine of 8% of their cash, at least $100 and never more than they have; otherwise it is a hoax and they are told who sent it |
+| Sabotage a stand | 50% their stand is lost and their business is poor (half the night's takings) for 72 hours; 35% it fizzles; 15% it backfires and costs you a style item (never below the first). It needs a stand to wreck |
+
+### Winning, going broke and the round
+
+Buy the diner for $4,000,000 with the tenth style item and no cooks, and the round ends with you as its winner. The round
+also ends on day 28 (never before day 14), and then the best daily profit wins. A vendor with under $60, no stand and no
+cooks is out; they may start again once, with protection. A vendor who stays away for 14 days is deleted.
+
+There are no alliances and no aid between vendors; players may write to each other.
+
+### Pages
+
+The **Vendor** page holds the report since your last visit, tonight's clock, your stand, your cooks and the news. The
+**Street work** page holds every action, with what it costs in minutes and cash, a list of what waits for tonight, and
+what happened when you last acted. The engine's Diplomacy and Notes pages are on; War, Plans and the Market are not
+part of this game.
+
+### Looks and pictures
+
+The game has two colour themes: **Lantern** (dusk indigo and lamp amber, the default) and **Daylight** (cream and
+chili red); players pick one on the Preferences page. It has its own pictures, generated by Dragonsys from the prompts in
+[docs/images/cornerkings.md](../../../docs/images/cornerkings.md): a logo, a banner over the front page, the
+browser tab's icon, and a small picture beside cash and health permits. They sit beside the names and never replace
+them. The engine has no place for pictures of the style items, the cooks or the actions yet, so those show their names
+alone.
 
 ## Based on PimpWars
 
 Corner Kings is based on **PimpWars**, the BBS door game written by Paul J. Martino and published by Ahpah Software in
 1990 (PimpWars II followed in 1994, and James Coyle of Mystic BBS kept later versions going). Like it, Corner Kings is
 a small daily business war played against an evening clock: a place on a street corner, ten style items that decide
-who will work for you, workers who earn overnight, dirty tricks against rivals, a casino, and buying a famous
-restaurant to win. Corner Kings moves it to rival street-food vendors.
+who will work for you, workers who earn overnight, dirty tricks against rivals, and buying a famous restaurant to win.
+Corner Kings moves it to rival street-food vendors.
 
-It is a clean-room remake. Its rules will follow the original's mechanics; every name and line of text is new, and
+It is a clean-room remake. Its rules follow the original's mechanics; every name, line of text and number is new, and
 nothing is copied from the original game or its files. PimpWars belongs to its authors; this project is not affiliated
 with or endorsed by Paul J. Martino, Ahpah Software or James Coyle.
 
 ## State
 
-Being forged. The package holds only its identity (`ruleset.json`) and its turn model (`config.php`), so a server
-running it shows "being forged" and no game pages. It is built on the `feature/cornerkings` branch and comes to `main` with
-its first release, tagged `cornerkings-v<version>`. The design is in RealmForge's
-[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md); the numbers come with the build.
+Playable on `dev`: the game is in `config.php` and its class, and loads on RealmForge 0.5 (checked against its dev
+branch at 0.5.0-dev). It has not yet had a test round, so the numbers may change. It comes to `main` with its first
+release, tagged `cornerkings-v<version>`. The casino of the original is not part of this package: it comes later as a
+separate module (with a top stake of 2.5% of a vendor's cash, `max_stake_share` 0.025). The design is in RealmForge's
+[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
@@ -55,8 +133,13 @@ format and every config section.
 
 | File | What it holds |
 |------|---------------|
-| `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license |
-| `config.php` | Every game number; for now only the turn model |
+| `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
+| `config.php` | Every game number: the clock, the actions' minutes, the two themes, the pictures, and the `corner` section with the prices, the odds and the cooks' names |
+| `src/CornerKingsRuleset.php` | The rules of its own: stands, style, permits, hiring and letting go, the night's takings, theft, poaching, the inspector, the police, sabotage, looking up and buying the diner, the daily-profit score, going broke, and a check of the `corner` section |
+| `lang/en.php` | The game's wording |
+| `views/empire/show.php` | The Vendor page |
+| `views/empire/actions-actions.php` | The Street work page |
+| `assets/` | The pictures: `logo.webp`, `banner.webp`, `favicon.png` and the two resources' icons |
 | `README.md` | This page |
 
 ## License

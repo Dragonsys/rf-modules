@@ -14,10 +14,97 @@
 ## The game
 
 An optional, lighter game. Every player is a young god on a newly made world, and followers are everything: they are
-your strength and your score. Spend each day's actions resting to gather energy, working miracles on your enemies to
-win their followers over, learning greater miracles as your following grows, making allies and showing respect to
-gods stronger than you. A god with almost no followers can be banished, and a god with none can be ended for good.
-When only two gods remain, a final battle decides which of them the world worships.
+your strength and your score. Spend each day's actions resting to gather energy, learning greater miracles as your
+following grows, working miracles on your enemies to win their followers over, making allies and showing respect to gods
+stronger than you. A god with almost no followers can be banished, and a god with none can be ended for good. When only
+two gods remain, a final battle decides which of them the world worships.
+
+### A day of a god
+
+A god has 10 actions a day. At 00:00 UTC every day it gets exactly 10 fresh ones: actions left over are lost, and
+nothing is saved. Every action costs one. The night's run at the same hour has little to do (there is no economy to
+tick): it starts the day and, when it is time, fights the final battle. A new god starts with 250 followers, 100 energy,
+1 respect and no miracles.
+
+| Resource | What it is |
+|----------|------------|
+| Followers | Your strength and your **score**. Most of what a god does moves followers from one god to another |
+| Energy | The cost of a miracle. It holds at most 100 and comes back by letting time pass |
+| Respect | What other gods give you by bowing to you. It adds to your strength |
+
+A god's **strength** is its followers, times 1 plus 2% for each respect and 4% for each miracle it has devised. Strength
+decides a banishing and the final battle.
+
+### The actions
+
+All of them are on one page, the Heavens.
+
+| Action | What it does |
+|--------|--------------|
+| Let time pass | Followers grow by 2% to 4% and 10 more; energy rises by 25, up to 100 |
+| Devise a new miracle | Learn the next of 25 miracles (below) when your followers allow; or forget your greatest if they have fallen |
+| Work a miracle | Turn a miracle you know on an enemy you named: it takes followers from them, and some come over to you; costs energy |
+| Declare an enemy | Name a god your enemy, and the world hears of it |
+| Declare an ally | Name a god your ally; you are allies when each has named the other |
+| Work with your ally | Both of you gain 3% of your own followers; once a day for the two of you |
+| Show respect | Bow to a stronger god: it gains respect, you gain followers and its miracles cannot touch you for a day |
+| Banish a god | Send a god with fewer than 100 followers away, or be cast into Hell yourself |
+| End a god | Put an end to a god with no followers, or be cast into Hell yourself |
+
+**Miracles.** There are 25, learned strictly in order from the cool breeze (tier 1) to the everlasting dawn (tier 25).
+Tier n needs 100 times n squared followers: 100 for the first, 400 for the second, 62,500 for the last. If your
+followers are under half of the most you have had, devising does the opposite: you forget your greatest miracle (and the
+count of your best starts again from what you have). To work a miracle you need the miracle, an enemy you named, and
+energy: 5 plus 2 for each tier. Its power is the tier times the square root of your followers, times a roll from 0.8 to
+1.2. The enemy loses that many followers, never below none, and you gain a share of what it lost: 25% plus 1% for each
+tier. A god a miracle leaves with no followers is **struck down**: it is out of play and may start again.
+
+**Enemies and allies.** You may name up to 10 enemies, and miracles work only on them; they are told that you named them.
+An enemy and an ally cannot be the same god. You have one ally at a time, and naming a new one replaces the old. Working
+with an ally works only when each of you has named the other, and only once a day for the two of you.
+
+**Respect.** You may bow to a god with more followers than you, unless you named it your enemy. It gains 1 respect; you
+gain 2% of your followers; and for 24 hours that god cannot work a miracle on you (they may still do everything else).
+You cannot bow to the same god again until the day is over.
+
+**Banishing and ending.** Banish a god with 1 to 99 followers: you win if a roll falls under your strength divided by
+both gods' strengths (kept between 5% and 95%); the god is left with none and you gain 25% to 50% of what it had. If you
+lose, you are cast into Hell: out of play, and may start again with 1,000 followers. Ending a god needs it to have no
+followers: it works 75% of the time, and the god is struck down for good, never to start again; otherwise you go to Hell.
+
+### Going down, and the final battle
+
+A god **struck down** may start again from its page with 100 followers and 1 respect, keeping its energy, its miracles,
+its enemies and its ally. A god **cast into Hell** may start again with 1,000 followers instead. There is no limit to
+how often a god starts again, and no protection after it. A god that was **ended** cannot start again. A god that has
+not played for 14 days is struck down.
+
+When only two gods are left in play, a **final battle** begins and runs for 3 days, one day for each daily run. Each day
+both gods lose followers, the weaker more: each loses 25% times 2 times the other's share of both strengths, times a
+roll from 0.9 to 1.1, of its followers (at least one). It ends early if a god runs out of followers. The god with more
+followers left wins the round (then the one with more respect, then the older), and it is announced to the whole round.
+If a third god returns while the battle is on, the battle is called off. One god left in play wins at once; if none
+is left, the round ends with no winner.
+
+A round closes to new gods when fewer than 5 are left. Gods founded after day 3 of the round start with 100 followers
+instead of 250, so a late arrival is not far behind an early one.
+
+There are no alliances, aid or land between gods beyond what is above; players may write to each other. The engine's War,
+Market and Plans pages are not part of this game.
+
+### Pages
+
+The **God** page holds the report since your last visit, your day's actions and clock, your followers, energy and
+respect, the miracles you know and the next one, the final battle if you are in it, and your news. The **Heavens** page
+holds every action, with what it costs, and what happened when you last acted.
+
+### Looks and pictures
+
+The game has two colour themes: **Dawn** (deep violet and gold, the default) and **Morning** (ivory and violet);
+players pick one on the Preferences page. It has its own pictures, generated by Dragonsys from the prompts in
+[docs/images/seventh.md](../../../docs/images/seventh.md): a logo, a banner over the front page, the browser
+tab's icon, and a small picture beside followers, energy and respect. They sit beside the names and never replace
+them. The engine has no place for pictures of the miracles yet, so those show their names alone.
 
 ## Based on On The Seventh Day
 
@@ -26,17 +113,23 @@ Seventh Day is based on **On The Seventh Day**, the BBS door game written by Ran
 one after another as a following grows, allies and enemies, respect paid to stronger gods, banishing and ending the
 weakest, and a final battle between the last two.
 
-It is a clean-room remake. Its rules will follow the original's mechanics; every name, miracle and line of text is
+It is a clean-room remake. Its rules follow the original's mechanics; every name, miracle and line of text is
 new, and nothing is copied from the original game or its files. On The Seventh Day belongs to its author; this
 project is not affiliated with or endorsed by Randy Schad or ArenaSoft.
 
 ## State
 
-Being forged. The package holds only its identity (`ruleset.json`) and its turn model (`config.php`), so a server
-running it shows "being forged" and no game pages. It is built on the `feature/seventh` branch and comes to `main` with
-its first release, tagged `seventh-v<version>`. It waits on engine features listed in this repository's
-[docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md) (items 10, 15, 16, 25, 26 and 28). The design is in RealmForge's
-[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md); the numbers come with the build.
+Playable on `dev`: the game is in `config.php` and its class, and loads on RealmForge 0.5 (checked against its dev
+branch at 0.5.0-dev). It has not yet had a test round, so the numbers may change. It comes to `main` with its first
+release, tagged `seventh-v<version>`. It has no pictures or colour themes yet.
+
+Where the engine does not reach, the game keeps its own books. An action sees only the two gods' states, never their
+names or the engine's treaties, so enemies, allies, the day's safety and the day of a pair's last work are kept in each
+god's own state under a number the god is given the first time another god's action needs it. That is why the
+page counts enemies and allies rather than listing them, and why the round's news tells that a god named an enemy
+without naming it (the god it names is told). The final battle follows the engine's order of events: it asks whether
+two gods are left first, then runs the day. The design is in RealmForge's
+[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
@@ -55,8 +148,13 @@ format and every config section.
 
 | File | What it holds |
 |------|---------------|
-| `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license |
-| `config.php` | Every game number; for now only the turn model |
+| `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
+| `config.php` | Every game number: the clock, the stores, the actions, the round, the two themes, the pictures, and the `seventh` section with the miracles' list and every number of the gods' own rules |
+| `src/SeventhRuleset.php` | The rules of its own: resting, devising and forgetting, miracles, enemies and allies, working together, respect, banishing and ending, Hell, starting again, late joiners, the final battle, and a check of the `seventh` section |
+| `lang/en.php` | The game's wording, with the names of the 25 miracles |
+| `views/empire/show.php` | The God page |
+| `views/empire/actions-actions.php` | The Heavens page |
+| `assets/` | The pictures: `logo.webp`, `banner.webp`, `favicon.png` and the three stores' icons |
 | `README.md` | This page |
 
 ## License

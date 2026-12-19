@@ -69,9 +69,6 @@ return [
         'join' => ['close_below' => 5, 'late' => ['after_day' => 3]],
     ],
 
-    // The rankings show followers, respect and miracles; gods hold no land and no population.
-    'rankings' => ['hide' => ['land', 'population']],
-
     // Gods have no alliances of the engine's kind, no aid and no market; they may write to each other. (Allies and
     // enemies are the gods' own: see `seventh`.)
     'diplomacy' => ['alliances' => false, 'aid' => false],
@@ -97,6 +94,10 @@ return [
         'resources' => ['followers' => 'resource-followers.webp', 'energy' => 'resource-energy.webp',
             'respect' => 'resource-respect.webp'],
     ],
+
+    // The rankings (the faiths) show respect, miracles and followers, without the engine's Land and Population: gods
+    // hold neither (RealmForge 0.5.0, docs/RULESETS.md).
+    'rankings' => ['hide' => ['land', 'population']],
 
     // The gods' own rules: every number.
     'seventh' => [

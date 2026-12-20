@@ -51,9 +51,17 @@ Each ruleset's file gives the details, what is unverified, and the sources.
    ruleset's `assets/` folder.
 4. Name it in the `images` section of the ruleset's `config.php`.
 
-The engine warns about a file over 512 KB or 1024 pixels a side (2400 for the banner), and about more than 300
-pictures in one package. A thing without a picture is shown by its name alone.
+The engine warns about a file over 512 KB or 1024 pixels a side (2400 for the banner and, from RealmForge 0.5.0, the
+logo), and about more than 300 pictures in one package. A thing without a picture is shown by its name alone.
 
 The rulesets of the saga and traders families are not built yet, so their prompts use provisional keys, and the file
 names follow the ruleset's keys once it is built. They also include scenes (`scene-<key>.webp`, opaque, 3:2 at
 1536 x 1024) that wait for a page to show them. The engine's slots for those families may change when they are built.
+
+## The logo in the header
+
+From RealmForge 0.5.0 the ruleset's `logo` stands in the header in place of the engine's logo, at the header's height
+and in its own proportions, with the game's name beside it. The prompts here ask for no lettering, so a logo is a
+picture alone and the name stays. A logo that does spell out the game's name sets `'logo_has_name' => true` in the
+`images` section: the header then shows the logo alone, and its alt text gives the name. None of the logos here does,
+so none sets it.

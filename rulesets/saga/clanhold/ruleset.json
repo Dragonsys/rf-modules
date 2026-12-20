@@ -4,7 +4,7 @@
     "tagline": "Lead a clan of fighters, build up its village, and win the wars between the clans.",
     "version": "0.1.0-dev",
     "family": "saga",
-    "engine": "^0.5",
+    "engine": "^0.5 || ^0.6",
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0"
 }

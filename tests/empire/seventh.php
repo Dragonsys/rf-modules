@@ -38,7 +38,7 @@ check('package has no problems', Rulesets::problems($dir)['seventh'] ?? [], []);
 // The manifest
 $manifest = json_decode((string)file_get_contents("$dir/seventh/ruleset.json"), true);
 check('manifest', [$manifest['key'], $manifest['name'], $manifest['family'], $manifest['engine'], $manifest['class']],
-    ['seventh', 'Seventh Day', 'empire', '^0.5', 'SeventhRuleset']);
+    ['seventh', 'Seventh Day', 'empire', '^0.5 || ^0.6', 'SeventhRuleset']);
 
 // The clock: ten actions a day at 00:00 UTC, nothing kept, no economy tick
 $clock = DayClock::of($r);

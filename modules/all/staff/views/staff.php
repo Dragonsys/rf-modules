@@ -4,6 +4,7 @@
  * @var string $title @var string $intro
  * @var list<array{name:string,role:string,contact_kind:string,contact:string,href:?string}> $members
  * @var bool $canMessage true when the viewer is a signed-in player and players can write to each other in this game
+ * @var string $messagesUrl the messages page, at the running ruleset's path for it
  */
 ?>
 <h1><?= e($title) ?></h1>
@@ -24,7 +25,7 @@
                     <td>
                     <?php if ($m['contact_kind'] === 'player'): ?>
                         In-game message to <strong><?= e($m['contact']) ?></strong><?php if ($canMessage): ?>
-                        (<a href="/messages">open your messages</a>)<?php endif; ?>
+                        (<a href="<?= e($messagesUrl) ?>">open your messages</a>)<?php endif; ?>
                     <?php elseif ($m['href'] !== null): ?>
                         <a href="<?= e($m['href']) ?>" rel="noopener noreferrer"><?= e($m['contact']) ?></a>
                     <?php else: ?>

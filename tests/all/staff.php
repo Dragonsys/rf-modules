@@ -114,6 +114,11 @@ check('every table it creates is mod_staff_...', array_values(array_unique(array
 check('the checker would refuse a table of the engine', [Modules::statementProblem('staff', 'DROP TABLE users') !== null,
     Modules::statementProblem('staff', 'DELETE FROM mod_other_x') !== null, Modules::statementProblem('staff', 'CREATE TABLE mod_staff_x (a INT)')], [true, true, null]);
 
+// ---- the page's messages link is the one the module hands it (a ruleset may move /messages, RealmForge 0.6's paths)
+$listed = (new View([], "$modules/staff/views"))->render('staff', ['title' => 'Staff', 'intro' => '', 'canMessage' => true, 'messagesUrl' => '/notes',
+    'members' => [['name' => 'Ada', 'role' => 'Admin', 'contact_kind' => 'player', 'contact' => 'ada', 'href' => null]]], null);
+check('page: the messages link is at the ruleset\'s path for it', [str_contains($listed, 'href="/notes"'), str_contains($listed, '"/messages"')], [true, false]);
+
 // ---- the module in a game, on a throw-away database
 foreach (['TestCase', 'DbTestCase'] as $helper) {
     if (!is_file("$engine/tests/php/$helper.php")) {

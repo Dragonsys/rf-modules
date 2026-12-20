@@ -8,6 +8,7 @@ use RealmForge\Core\GameError;
 use RealmForge\Core\Random;
 use RealmForge\Engine\ActionContext;
 use RealmForge\Engine\ActionResult;
+use RealmForge\Engine\EditorContext;
 use RealmForge\Engine\EmpireState;
 use RealmForge\Engine\TickContext;
 use RealmForge\Engine\TickReport;
@@ -42,6 +43,10 @@ class CornerKingsRuleset extends ConfigRuleset
 {
     /** The most the log of what rivals did keeps between two nights. */
     private const LOG_LIMIT = 40;
+
+    /** What a cook's name is: letters and apostrophes, from a letter, at most NAME_LENGTH (the config's names follow it too). */
+    private const NAME_PATTERN = '/^[A-Za-z][A-Za-z\']{0,23}$/';
+    private const NAME_LENGTH = 24;
 
     public function __construct(array $config)
     {
@@ -625,6 +630,129 @@ class CornerKingsRuleset extends ConfigRuleset
         return $report;
     }
 
+    // ------------------------------------------------------------------ the admin's player editor
+
+    /**
+     * The fields the admin's player editor adds (RealmForge 0.5, docs/RULESETS.md#fields-in-the-admins-player-editor): the
+     * stand's street, the style, the day's hires and every cook's name, rate and hours, all kept in the vendor's `extra`.
+     * The note and the labels are plain English, since a ruleset hook has no way to the language file. The count of cooks
+     * comes before the cooks, so a cook the form removes is not edited in the same save.
+     * @return list<array<string,mixed>>
+     */
+    public function editorFields(EmpireState $state, EditorContext $context): array
+    {
+        $c = $this->config['corner'];
+        $v = $this->vendor($state);
+        $fields = [
+            ['name' => '', 'type' => 'note', 'group' => 'Stand', 'value' => '',
+                'label' => 'Street 0 means no stand. Changing the street or the style here does not touch the cash.'],
+            ['name' => 'street', 'label' => 'Street of the stand', 'type' => 'number', 'group' => 'Stand', 'min' => '0',
+                'max' => (string)(int)$c['stand']['streets'], 'value' => (string)$v['street']],
+            ['name' => 'style', 'label' => 'Style items owned', 'type' => 'number', 'group' => 'Stand', 'min' => '1',
+                'max' => (string)count($this->styleItems()), 'value' => (string)$v['style']],
+            ['name' => 'hires', 'label' => 'Cooks hired today', 'type' => 'number', 'group' => 'Cooks', 'min' => '0',
+                'max' => (string)(int)$c['cooks']['hires_a_day'], 'value' => (string)$v['hires'],
+                'note' => 'Set it to 0 to let the vendor hire again today.'],
+            ['name' => 'cooks', 'label' => 'Number of cooks', 'type' => 'number', 'group' => 'Cooks', 'min' => '0',
+                'max' => (string)(int)$c['cooks']['max'], 'value' => (string)count($v['cooks']),
+                'note' => 'More cooks join at the middle rate and hours; fewer lets the last ones go.'],
+        ];
+        $hours = array_map('intval', array_values($c['cooks']['hours']));
+        foreach ($v['cooks'] as $i => $cook) {
+            $n = $i + 1;
+            $group = "Cook $n";
+            $fields[] = ['name' => "cook_{$n}[name]", 'label' => 'Name', 'type' => 'text', 'group' => $group,
+                'max_length' => self::NAME_LENGTH, 'value' => $cook['name']];
+            $fields[] = ['name' => "cook_{$n}[rate]", 'label' => 'Rate an hour', 'type' => 'number', 'group' => $group,
+                'min' => (string)(int)$c['cooks']['rate_bounds'][0], 'max' => (string)(int)$c['cooks']['rate_bounds'][1],
+                'value' => (string)$cook['rate']];
+            $fields[] = ['name' => "cook_{$n}[hours]", 'label' => 'Hours a day', 'type' => 'number', 'group' => $group,
+                'min' => (string)min($hours), 'max' => (string)max($hours), 'value' => (string)$cook['hours']];
+        }
+        return $fields;
+    }
+
+    /**
+     * Set one of the editor's fields. A new cook arrives without dice (see plainCook()).
+     * @throws GameError bad_value, no_such_cook, unknown_field
+     */
+    public function editorSet(string $field, string|int|float|bool $value, EmpireState $state, EditorContext $context): EmpireState
+    {
+        $c = $this->config['corner'];
+        $v = $this->vendor($state);
+        $bad = static fn (): GameError => new GameError('bad_value', ['name' => $field]);
+        if (preg_match('/^cook_(\d+)\[(name|rate|hours)\]$/', $field, $m) === 1) {
+            $number = (int)$m[1];
+            if ($number < 1 || $number > count($v['cooks'])) {
+                throw new GameError('no_such_cook', ['number' => $number]);
+            }
+            if ($m[2] === 'name') {
+                if (!is_string($value) || preg_match(self::NAME_PATTERN, $value) !== 1) {
+                    throw $bad();
+                }
+                $v['cooks'][$number - 1]['name'] = $value;
+            } else {
+                $hours = array_map('intval', array_values($c['cooks']['hours']));
+                [$low, $high] = $m[2] === 'rate' ? array_map('intval', $c['cooks']['rate_bounds']) : [min($hours), max($hours)];
+                if (!is_numeric($value) || (int)$value < $low || (int)$value > $high) {
+                    throw $bad();
+                }
+                $v['cooks'][$number - 1][$m[2]] = (int)$value;
+            }
+            return $this->put($state, $v);
+        }
+        $number = is_numeric($value) ? (int)$value : -1;
+        switch ($field) {
+            case 'street':
+                if ($number < 0 || $number > (int)$c['stand']['streets']) {
+                    throw $bad();
+                }
+                $v['street'] = $number;
+                $v['at'] = $number > 0 ? $number : $v['at'];
+                break;
+            case 'style':
+                if ($number < 1 || $number > count($this->styleItems())) {
+                    throw $bad();
+                }
+                $v['style'] = $number;
+                break;
+            case 'hires':
+                if ($number < 0 || $number > (int)$c['cooks']['hires_a_day']) {
+                    throw $bad();
+                }
+                $v['hires'] = $number;
+                break;
+            case 'cooks':
+                if ($number < 0 || $number > (int)$c['cooks']['max']) {
+                    throw $bad();
+                }
+                $v['cooks'] = array_slice($v['cooks'], 0, $number);
+                while (count($v['cooks']) < $number) {
+                    $v['cooks'][] = $this->plainCook($v['cooks']);
+                }
+                break;
+            default:
+                return parent::editorSet($field, $value, $state, $context);
+        }
+        return $this->put($state, $v);
+    }
+
+    /**
+     * A cook for the editor, with no dice: the middle of the rate, the lower middle of the hours the config lists, and the
+     * first name in the list that none of the vendor's cooks has (the list again from the start when every name is taken).
+     * @param list<array{name:string, rate:int, hours:int}> $cooks the cooks the vendor has now
+     * @return array{name:string, rate:int, hours:int}
+     */
+    private function plainCook(array $cooks): array
+    {
+        $c = $this->config['corner']['cooks'];
+        $names = array_values($c['names']);
+        $free = array_values(array_diff($names, array_column($cooks, 'name')));
+        $hours = array_values($c['hours']);
+        return ['name' => $free[0] ?? $names[count($cooks) % count($names)],
+            'rate' => intdiv((int)$c['rate'][0] + (int)$c['rate'][1], 2), 'hours' => (int)$hours[intdiv(count($hours) - 1, 2)]];
+    }
+
     // ------------------------------------------------------------------ the config section's checks
 
     /** @return list<string> what is wrong with the `corner` section (and what ties it to the engine's sections) */
@@ -770,7 +898,7 @@ class CornerKingsRuleset extends ConfigRuleset
         }
         $names = $k['names'] ?? null;
         if (!is_array($names) || !array_is_list($names) || $names === []
-            || array_filter($names, static fn (mixed $n): bool => !is_string($n) || preg_match('/^[A-Za-z][A-Za-z\']{0,23}$/', $n) !== 1) !== []) {
+            || array_filter($names, static fn (mixed $n): bool => !is_string($n) || preg_match(self::NAME_PATTERN, $n) !== 1) !== []) {
             $problems[] = 'corner.cooks.names must list first names of letters';
         }
         return $problems;

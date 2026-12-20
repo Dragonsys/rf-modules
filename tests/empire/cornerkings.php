@@ -487,6 +487,72 @@ $freshPage = $view->render('empire/actions-actions', ['title' => 'Street work', 
     'counts' => [], 'outcome' => null], null);
 check('a new vendor\'s street list', [str_contains($freshPage, '<option value="4" selected>4th &amp; Main: $960</option>'),
     str_contains($freshPage, '<option value="5" disabled>5th &amp; Main: $1,500 (more than you have)</option>')], [true, true]);
+// The admin's player editor (RealmForge 0.5 with the editor hooks): the vendor's own state as fields, and each field set
+if (method_exists($r, 'editorFields') && class_exists(\RealmForge\Engine\EditorContext::class)) {
+    // nothing here touches the database, so the lightest valid context is a Database that never connects
+    $editor = new \RealmForge\Engine\EditorContext(new \RealmForge\Core\Database(['database' => []]), 7, 1, 1, 1_000_000);
+    $base = vendor($r, 5000, 3, 7, 2, [['Ana', 300, 8], ['Bo', 400, 10]], 2);
+    $sample = $base->with(['extra' => ['log' => [['k' => 'theft', 'sum' => 5]]] + $base->extra]);
+    $set = static fn (string $field, string|int|float|bool $value, EmpireState $from): EmpireState => $r->editorSet($field, $value, $from, $editor);
+    $unset = static function (string $field, string|int $value, EmpireState $from) use ($set): string {
+        try {
+            $set($field, $value, $from);
+        } catch (GameError $e) {
+            return $e->key;
+        }
+        return 'not refused';
+    };
+    $fields = $r->editorFields($sample, $editor);
+    $byName = array_column($fields, null, 'name');
+    check('editor: the fields, in order', array_column($fields, 'name'), ['', 'street', 'style', 'hires', 'cooks',
+        'cook_1[name]', 'cook_1[rate]', 'cook_1[hours]', 'cook_2[name]', 'cook_2[rate]', 'cook_2[hours]']);
+    check('editor: types and groups', [array_column($fields, 'type'), array_column($fields, 'group')], [
+        ['note', 'number', 'number', 'number', 'number', 'text', 'number', 'number', 'text', 'number', 'number'],
+        ['Stand', 'Stand', 'Stand', 'Cooks', 'Cooks', 'Cook 1', 'Cook 1', 'Cook 1', 'Cook 2', 'Cook 2', 'Cook 2']]);
+    check('editor: current values', array_column(array_slice($fields, 1), 'value', 'name'), ['street' => '7', 'style' => '3', 'hires' => '2', 'cooks' => '2',
+        'cook_1[name]' => 'Ana', 'cook_1[rate]' => '300', 'cook_1[hours]' => '8', 'cook_2[name]' => 'Bo', 'cook_2[rate]' => '400', 'cook_2[hours]' => '10']);
+    check('editor: limits come from the corner section', [$byName['street']['min'], $byName['street']['max'], $byName['style']['min'], $byName['style']['max'],
+        $byName['hires']['min'], $byName['hires']['max'], $byName['cooks']['min'], $byName['cooks']['max'], $byName['cook_1[rate]']['min'],
+        $byName['cook_1[rate]']['max'], $byName['cook_1[hours]']['min'], $byName['cook_1[hours]']['max'], $byName['cook_1[name]']['max_length']],
+        ['0', '99', '1', '10', '0', '4', '0', '20', '250', '480', '8', '10', 24]);
+    check('editor: a vendor with no cooks lists the stand and the two counts', array_column($r->editorFields($r->newEmpire([]), $editor), 'name'),
+        ['', 'street', 'style', 'hires', 'cooks']);
+
+    // the stand: a street also moves where the vendor stands; no stand leaves the last street as it was
+    $moved = $set('street', 12, $sample);
+    check('editor: street', [$r->vendor($moved)['street'], $r->vendor($moved)['at']], [12, 12]);
+    $none = $set('street', 0, $moved);
+    check('editor: no stand keeps the last street', [$r->vendor($none)['street'], $r->vendor($none)['at'], $r->place($r->vendor($none)['at'])], [0, 12, '12th & Main']);
+    check('editor: style and hires', [$r->vendor($set('style', 10, $sample))['style'], $r->vendor($set('hires', 0, $sample))['hires']], [10, 0]);
+    check('editor: the rest of the state is left alone', [$set('street', 5, $sample)->resources, $r->vendor($set('style', 4, $sample))['cooks'], $r->vendor($set('hires', 4, $sample))['log']],
+        [['cash' => 5000, 'permits' => 2], [['name' => 'Ana', 'rate' => 300, 'hours' => 8], ['name' => 'Bo', 'rate' => 400, 'hours' => 10]], [['k' => 'theft', 'sum' => 5]]]);
+
+    // the cooks: new ones are plain (middle rate, lower middle hours, a name the vendor does not have), fewer lets the last go
+    $more = $set('cooks', 4, $sample);
+    check('editor: more cooks join as the config would have them, with no dice', $r->vendor($more)['cooks'],
+        [['name' => 'Ana', 'rate' => 300, 'hours' => 8], ['name' => 'Bo', 'rate' => 400, 'hours' => 10], ['name' => 'Rosa', 'rate' => 360, 'hours' => 8], ['name' => 'Ines', 'rate' => 360, 'hours' => 8]]);
+    check('editor: adding cooks is no hire', $r->vendor($more)['hires'], 2);
+    check('editor: fewer cooks lets the last ones go; none empties the list', [array_column($r->vendor($set('cooks', 1, $sample))['cooks'], 'name'), $r->vendor($set('cooks', 0, $sample))['cooks']], [['Ana'], []]);
+    $full = $set('cooks', 20, $sample);
+    check('editor: twenty cooks fill the stand, with twenty different names', [count($r->vendor($full)['cooks']), count(array_unique(cooks($r, $full)))], [20, 20]);
+    $one = $set('cook_2[name]', "O'Neil", $set('cook_2[rate]', 250, $set('cook_2[hours]', 9, $sample)));
+    check('editor: one cook\'s name, rate and hours', $r->vendor($one)['cooks'][1], ['name' => "O'Neil", 'rate' => 250, 'hours' => 9]);
+    check('editor: the first cook is untouched', $r->vendor($one)['cooks'][0], ['name' => 'Ana', 'rate' => 300, 'hours' => 8]);
+    // what the rest of the class expects of the state: the score, the ranking, letting a cook go, a night
+    check('editor: the score and the ranking follow', [$r->score($more), $r->rankingColumns($more)], [5000 + 2400 + 4000 + 2880 + 2880, ['cooks' => 4]]);
+    check('editor: a cook added here can be let go', cooks($r, act($r, 'release', $more, null, ['item' => 'cook_4'])->self), ['Ana', 'Bo', 'Rosa']);
+    $night = $r->nightly($more, new TickContext(random: new Dice([0.5, 800, 0.5, 800, 0.5, 800, 0.5, 800, 0, 0, 0, 0]), nightly: true));
+    check('editor: a night works with the new cooks', [count($r->vendor($night->state)['cooks']), $r->vendor($night->state)['hires']], [4, 0]);
+
+    // refusals: out of bounds, a bad name, a cook that is not there, a name the vendor does not have
+    check('editor: values out of bounds are refused', [$unset('street', 100, $sample), $unset('street', -1, $sample), $unset('style', 0, $sample), $unset('style', 11, $sample),
+        $unset('hires', 5, $sample), $unset('cooks', 21, $sample), $unset('cooks', -1, $sample), $unset('cook_1[rate]', 249, $sample), $unset('cook_1[rate]', 481, $sample),
+        $unset('cook_1[hours]', 7, $sample), $unset('cook_1[hours]', 11, $sample)], array_fill(0, 11, 'bad_value'));
+    check('editor: a bad name is refused', [$unset('cook_1[name]', 'R2D2', $sample), $unset('cook_1[name]', '', $sample), $unset('cook_1[name]', str_repeat('a', 25), $sample)], ['bad_value', 'bad_value', 'bad_value']);
+    check('editor: a cook that is not there is refused', [$unset('cook_3[rate]', 300, $sample), $unset('cook_0[name]', 'Zed', $sample)], ['no_such_cook', 'no_such_cook']);
+    check('editor: an unknown name is refused', [$unset('nonsense', 1, $sample), $unset('cook_1[colour]', 1, $sample), $unset('', 1, $sample)], ['unknown_field', 'unknown_field', 'unknown_field']);
+}
+
 // Its two themes and its pictures (RealmForge 0.4 and 0.5): every file there and within the engine's limits, and the
 // Vendor page shows the cash and permits pictures beside their names
 check('themes', themeProblems($r, "$dir/cornerkings/lang/en.php", 'lantern:humanist daylight:humanist / lantern'), []);

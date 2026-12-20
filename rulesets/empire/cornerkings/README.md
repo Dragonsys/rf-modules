@@ -97,6 +97,22 @@ browser tab's icon, and a small picture beside cash and health permits. They sit
 them. The engine has no place for pictures of the style items, the cooks or the actions yet, so those show their names
 alone.
 
+### In the admin's player editor
+
+A gamemaster or administrator who opens a vendor in the admin's player editor finds the vendor's own state beside the
+standard fields (cash, health permits, turns). It needs RealmForge 0.5.0 with the editor hooks; on an engine without them the
+editor shows only the standard fields. Every field keeps to the `corner` limits, and nothing here changes the cash.
+
+- **Stand** group: the stand's **street** (0 for no stand, up to the number of streets, 99) and the **style items owned**
+  (1 up to the last item, 10). Setting a street also moves where the vendor stands.
+- **Cooks** group: the **cooks hired today** (0 up to the day's limit, 4) and the **number of cooks** (0 up to 20). A higher
+  number adds cooks without dice at the middle rate and hours, each with a name from the list that the vendor does not
+  have yet; a lower number lets the last cooks go. Adding a cook is not a hire.
+- One group for each cook (**Cook 1**, **Cook 2** and so on): her **name** (letters and apostrophes, up to 24), her **rate**
+  an hour (within the rate bounds, 250 to 480) and her **hours** a day (within the hours the cooks may work, 8 to 10).
+
+The log of what rivals did since the last night is not editable; the night's run clears it.
+
 ## Based on PimpWars
 
 Corner Kings is based on **PimpWars**, the BBS door game written by Paul J. Martino and published by Ahpah Software in

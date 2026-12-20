@@ -74,6 +74,16 @@ return [
     'diplomacy' => ['alliances' => false, 'aid' => false],
     'messages' => ['players' => true],
 
+    // The game's own web paths (RealmForge 0.6, docs/RULESETS.md#paths): the vendor's pages live on the cart, street work
+    // out on the street, and notes between vendors under /notes. The old /empire and /messages paths redirect.
+    'paths' => [
+        'empire' => 'cart',
+        'empire/actions' => 'cart/street',
+        'empire/new' => 'cart/open',
+        'empire/abdicate' => 'cart/pack-up',
+        'messages' => 'notes',
+    ],
+
     // colours (RealmForge 0.4, docs/RULESETS.md#colours-and-themes): every theme uses the humanist font; players pick one
     // on the Preferences page. Lantern (dusk indigo and lamp amber) is the default; Daylight is cream and chili red.
     'theme' => ['font' => 'humanist'],

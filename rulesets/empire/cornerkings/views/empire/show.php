@@ -10,6 +10,7 @@
  * @var list<string> $night what the nightly runs did since the last visit
  * @var ?array{unit:string, left:int, per_day:int, resets_at:int, shows_at:?int} $clock the daily clock
  * @var array{totals:array<string,float>, sources:list<array<string,mixed>>} $bonuses @var int $now
+ * @var ?\RealmForge\Core\GamePaths $paths the game's web paths (RealmForge 0.6, docs/RULESETS.md "Paths")
  * @var \RealmForge\Core\Csrf $csrf @var \RealmForge\Core\Lang $lang @var \RealmForge\Core\Images $img
  */
 // the engine's own partials (the tabs, the bonuses), which a ruleset's template reaches from the engine's View class
@@ -24,6 +25,8 @@ $cooks = $v['cooks'];
 $config = $rules->corner();
 $hiresLeft = max(0, (int)$config['cooks']['hires_a_day'] - $v['hires']);
 $poor = ($s->effects['income'] ?? 1.0) < 1.0;
+// A game page's address as this ruleset names it (the paths section; RealmForge 0.5 has no helper and keeps /empire).
+$to = isset($paths) ? [$paths, 'url'] : static fn(string $path): string => $path;
 ?>
 <h1><?= e($empire->name) ?></h1>
 
@@ -71,7 +74,7 @@ $poor = ($s->effects['income'] ?? 1.0) < 1.0;
             <br><span class="muted"><?= e($money((int)$config['permits']['price'])) ?> each; they cover cook<?= $permits === 1 ? '' : 's' ?> 1<?= $permits > 1 ? ' to ' . e($permits) : '' ?> against the inspector.</span></dd>
         <dt>Hires today</dt><dd><?= e($v['hires']) ?> of <?= e($config['cooks']['hires_a_day']) ?> (<?= e($hiresLeft) ?> left)</dd>
     </dl>
-    <p><a href="/empire/actions"><?= e($lang->page('actions')) ?></a>: set up a stand, buy style items and health permits, hire cooks, and deal with your rivals.</p>
+    <p><a href="<?= e($to('/empire/actions')) ?>"><?= e($lang->page('actions')) ?></a>: set up a stand, buy style items and health permits, hire cooks, and deal with your rivals.</p>
 <?php $ui->close(); ?>
 
 <?php $ui->open('empire.workers'); ?>
@@ -91,9 +94,9 @@ $poor = ($s->effects['income'] ?? 1.0) < 1.0;
                 <td class="num"><?= e($money($rules::cookValue($cook))) ?></td>
                 <td><?= $rules::covered($permits, $i + 1) ? 'Covered by a permit' : '<span class="warn">Not covered</span>' ?></td>
                 <td>
-                    <form method="post" action="/empire/act/act" class="inline">
+                    <form method="post" action="<?= e($to('/empire/act/act')) ?>" class="inline">
                         <?= $csrf->field() ?>
-                        <input type="hidden" name="back" value="/empire/actions">
+                        <input type="hidden" name="back" value="<?= e($to('/empire/actions')) ?>">
                         <input type="hidden" name="action" value="release">
                         <input type="hidden" name="item" value="cook_<?= e($i + 1) ?>">
                         <button type="submit" class="small secondary" aria-label="Let <?= e($cook['name']) ?> go">Let go</button>

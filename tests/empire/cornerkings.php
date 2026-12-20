@@ -487,6 +487,23 @@ $freshPage = $view->render('empire/actions-actions', ['title' => 'Street work', 
     'counts' => [], 'outcome' => null], null);
 check('a new vendor\'s street list', [str_contains($freshPage, '<option value="4" selected>4th &amp; Main: $960</option>'),
     str_contains($freshPage, '<option value="5" disabled>5th &amp; Main: $1,500 (more than you have)</option>')], [true, true]);
+// The game's own web paths (RealmForge 0.6, docs/RULESETS.md "Paths"): the map, and both pages' links and forms written with it
+if (method_exists($r, 'paths') && class_exists(\RealmForge\Core\GamePaths::class)) {
+    $gamePaths = new \RealmForge\Core\GamePaths($r->paths());
+    check('paths: the vendor\'s pages live on the cart, street work on the street, notes under /notes',
+        array_map([$gamePaths, 'url'], ['/empire', '/empire/bank', '/empire/actions', '/empire/actions/rivals', '/empire/act/act', '/empire/new',
+            '/empire/abdicate', '/messages', '/messages/3', '/rankings']),
+        ['/cart', '/cart/bank', '/cart/street', '/cart/street/rivals', '/cart/act/act', '/cart/open', '/cart/pack-up', '/notes', '/notes/3', '/rankings']);
+    $pathed = [$view->render('empire/show', ['paths' => $gamePaths] + $shown, null),
+        $view->render('empire/actions-actions', ['title' => 'Street work', 'empire' => $empire, 'rules' => $r, 'page' => 'actions',
+            'back' => $gamePaths->url('/empire/actions'), 'actions' => $r->rulesetActions(), 'queued' => [], 'protected' => false, 'others' => $others,
+            'turnUnit' => 'minutes', 'flash' => null, 'tabs' => [], 'counts' => [], 'outcome' => null, 'paths' => $gamePaths], null)];
+    check('paths: both pages link and post to the cart, never to an /empire path',
+        array_map(static fn (string $p): array => [str_contains($p, 'action="/cart/act/act"'), str_contains($p, '"/empire')], $pathed),
+        [[true, false], [true, false]]);
+    check('paths: the vendor page links to Street work and comes back to it', [str_contains($pathed[0], 'href="/cart/street"'),
+        str_contains($pathed[0], 'name="back" value="/cart/street"')], [true, true]);
+}
 // The admin's player editor (RealmForge 0.5 with the editor hooks): the vendor's own state as fields, and each field set
 if (method_exists($r, 'editorFields') && class_exists(\RealmForge\Engine\EditorContext::class)) {
     // nothing here touches the database, so the lightest valid context is a Database that never connects

@@ -6,6 +6,7 @@
  * actions are in the API (`act`).
  *
  * @var \RealmForge\Engine\Empire $empire @var \RealmForge\Rulesets\Cornerkings\CornerKingsRuleset $rules @var string $page @var string $back
+ * @var ?\RealmForge\Core\GamePaths $paths the game's web paths (RealmForge 0.6, docs/RULESETS.md "Paths")
  * @var array<string,array<string,mixed>> $actions @var list<array<string,mixed>> $queued @var bool $protected
  * @var list<array{empire_id:int, name:string}> $others @var string $turnUnit what turns are counted in (turns or minutes)
  * @var ?array{action:string, result:array<string,mixed>} $outcome the last action's answer, shown once
@@ -45,6 +46,8 @@ $note = static function (string $key) use ($rules, $config, $v, $items, $money, 
     };
 };
 $fieldLabel = static fn(string $key, string $field, string $fallback): string => $lang->has("field.$key.$field") ? $lang->t("field.$key.$field") : $fallback;
+// A game page's address as this ruleset names it (the paths section; RealmForge 0.5 has no helper and keeps /empire).
+$to = isset($paths) ? [$paths, 'url'] : static fn(string $path): string => $path;
 ?>
 <h1><?= e($title) ?></h1>
 <?php include $partials . '/empire_tabs.php'; ?>
@@ -83,7 +86,7 @@ $fieldLabel = static fn(string $key, string $field, string $fallback): string =>
         <?php elseif ($key === 'release' && $v['cooks'] === []): ?>
             <p class="muted">You have no cooks to let go.</p>
         <?php else: ?>
-            <form method="post" action="/empire/act/act" class="row">
+            <form method="post" action="<?= e($to('/empire/act/act')) ?>" class="row">
                 <?= $csrf->field() ?>
                 <input type="hidden" name="back" value="<?= e($back) ?>">
                 <input type="hidden" name="action" value="<?= e($key) ?>">

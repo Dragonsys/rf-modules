@@ -67,13 +67,6 @@ return [
     // The round ends on the 28th of a month, at least 14 days after it starts, or when a vendor buys the diner.
     'round' => ['ends_on_day' => 28, 'min_days' => 14],
 
-    // The rankings show cooks and the daily profit; a street has no land or population to rank by.
-    'rankings' => ['hide' => ['land', 'population']],
-
-    // A street-food city has no alliances and no aid; vendors may write to each other.
-    'diplomacy' => ['alliances' => false, 'aid' => false],
-    'messages' => ['players' => true],
-
     // The game's own web paths (RealmForge 0.6, docs/RULESETS.md#paths): the vendor's pages live on the cart, street work
     // out on the street, and notes between vendors under /notes. The old /empire and /messages paths redirect.
     'paths' => [
@@ -83,6 +76,13 @@ return [
         'empire/abdicate' => 'cart/pack-up',
         'messages' => 'notes',
     ],
+
+    // The rankings show cooks and the daily profit; a street has no land or population to rank by.
+    'rankings' => ['hide' => ['land', 'population']],
+
+    // A street-food city has no alliances and no aid; vendors may write to each other.
+    'diplomacy' => ['alliances' => false, 'aid' => false],
+    'messages' => ['players' => true],
 
     // colours (RealmForge 0.4, docs/RULESETS.md#colours-and-themes): every theme uses the humanist font; players pick one
     // on the Preferences page. Lantern (dusk indigo and lamp amber) is the default; Daylight is cream and chili red.

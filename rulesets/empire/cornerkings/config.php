@@ -67,6 +67,16 @@ return [
     // The round ends on the 28th of a month, at least 14 days after it starts, or when a vendor buys the diner.
     'round' => ['ends_on_day' => 28, 'min_days' => 14],
 
+    // The game's own web paths (RealmForge 0.6, docs/RULESETS.md#paths): the vendor's pages live on the cart, street work
+    // out on the street, and notes between vendors under /notes. The old /empire and /messages paths redirect.
+    'paths' => [
+        'empire' => 'cart',
+        'empire/actions' => 'cart/street',
+        'empire/new' => 'cart/open',
+        'empire/abdicate' => 'cart/pack-up',
+        'messages' => 'notes',
+    ],
+
     // The rankings show cooks and the daily profit; a street has no land or population to rank by.
     'rankings' => ['hide' => ['land', 'population']],
 

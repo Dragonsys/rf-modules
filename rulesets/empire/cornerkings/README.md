@@ -60,6 +60,10 @@ jobs if you have a stand; her rate then drifts by up to 4% either way, between $
 **daily profit**: cash plus what every cook asks for her hours. The rankings show the number of cooks and the daily
 profit, and leave out the engine's Land and Population columns (`rankings.hide`, RealmForge 0.5.0).
 
+From RealmForge 0.6 the game's pages have street names (the `paths` section): your cart is at `/cart`, Street work at
+`/cart/street`, starting out at `/cart/open`, giving up at `/cart/pack-up`, and the notes between vendors at `/notes`.
+The other cart pages follow (`/cart/bank`, `/cart/offers`), and the old `/empire` and `/messages` addresses redirect.
+
 **Health permits** are never used up. They cover your cooks in the order you hired them: with 3 permits, cooks 1, 2 and
 3 are safe from the inspector.
 

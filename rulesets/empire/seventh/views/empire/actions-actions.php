@@ -5,6 +5,7 @@
  * last action. It replaces the engine's page for the `actions` page of actions; the same actions are in the API (`act`).
  *
  * @var \RealmForge\Engine\Empire $empire @var \RealmForge\Rulesets\Seventh\SeventhRuleset $rules @var string $page @var string $back
+ * @var ?\RealmForge\Core\GamePaths $paths the game's web paths (RealmForge 0.6, docs/RULESETS.md "Paths")
  * @var array<string,array<string,mixed>> $actions @var list<array<string,mixed>> $queued @var bool $protected
  * @var list<array{empire_id:int, name:string}> $others @var string $turnUnit what turns are counted in (turns or minutes)
  * @var ?array{action:string, result:array<string,mixed>} $outcome the last action's answer, shown once
@@ -41,6 +42,8 @@ $note = static function (string $key) use ($rules, $config, $g, $miracles, $lang
         default => '',
     };
 };
+// A game page's address as the running ruleset names it (the paths section; RealmForge 0.5 has no helper and keeps /empire).
+$to = isset($paths) ? [$paths, 'url'] : static fn(string $path): string => $path;
 ?>
 <h1><?= e($title) ?></h1>
 <?php include $partials . '/empire_tabs.php'; ?>
@@ -74,7 +77,7 @@ $note = static function (string $key) use ($rules, $config, $g, $miracles, $lang
         <?php elseif ($key === 'miracle' && $g['tier'] < 1): ?>
             <p class="muted"><?= e($lang->t('page.no_miracle', ['need' => $rules->devisePrice(1)])) ?></p>
         <?php else: ?>
-            <form method="post" action="/empire/act/act" class="row">
+            <form method="post" action="<?= e($to('/empire/act/act')) ?>" class="row">
                 <?= $csrf->field() ?>
                 <input type="hidden" name="back" value="<?= e($back) ?>">
                 <input type="hidden" name="action" value="<?= e($key) ?>">

@@ -585,6 +585,14 @@ check('the other gods are chosen by name', [str_contains($actionsPage, 'Noor'), 
 check('the miracle form offers the three known, the best chosen, each with its energy',
     [str_contains($actionsPage, '<option value="sunbeam" selected>Shaft of sunlight: tier 3, 11 energy</option>'), str_contains($actionsPage, '<option value="dew">Morning dew: tier 2, 9 energy</option>'),
         str_contains($actionsPage, '<option value="breeze">Cool breeze: tier 1, 7 energy</option>'), str_contains($actionsPage, 'value="fireflies"')], [true, true, true, false]);
+// The game's web paths (RealmForge 0.6, docs/RULESETS.md "Paths"): with a map, both pages link and post at the mapped path
+if (class_exists(\RealmForge\Core\GamePaths::class)) {
+    $moved = new \RealmForge\Core\GamePaths(['empire' => 'shrine', 'empire/actions' => 'shrine/heavens']);
+    $pathed = [$view->render('empire/show', ['paths' => $moved] + $shown, null), $heavens($empire, ['paths' => $moved, 'back' => $moved->url('/empire/actions')])];
+    check('paths: the God page links to the Heavens page, which posts to the mapped path, with no /empire left',
+        [str_contains($pathed[0], 'href="/shrine/heavens"'), str_contains($pathed[1], 'action="/shrine/act/act"'),
+            str_contains($pathed[0] . $pathed[1], '"/empire')], [true, true, false]);
+}
 check('the Heavens page says what happened and what it cost', [str_contains($actionsPage, 'Your Morning dew takes 40 followers'), str_contains($actionsPage, 'It cost 1 of your actions today; you have 7 left.')],
     [true, true]);
 check('and the costs and notes of the actions', [str_contains($actionsPage, 'Costs 1 action.'), str_contains($actionsPage, 'Next: Dancing fireflies, tier 4, which needs 1600 followers (you have 1,234).') || str_contains($actionsPage, 'Next: Dancing fireflies, tier 4, which needs 1,600 followers (you have 1,234).'),

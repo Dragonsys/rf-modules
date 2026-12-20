@@ -219,6 +219,8 @@ final class Staff extends Module
             'intro' => (string)$this->module->setting('intro'),
             'members' => $rows,
             'canMessage' => $canMessage,
+            // the game's messages page at the ruleset's own path for it (RealmForge 0.6's gameUrl; 0.5 keeps /messages)
+            'messagesUrl' => method_exists($this->module, 'gameUrl') ? $this->module->gameUrl('/messages') : '/messages',
         ]);
     }
 

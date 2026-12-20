@@ -10,6 +10,7 @@
  * @var list<string> $night what the nightly runs did since the last visit
  * @var ?array{unit:string, left:int, per_day:int, resets_at:int, shows_at:?int} $clock the daily clock
  * @var array{totals:array<string,float>, sources:list<array<string,mixed>>} $bonuses @var int $now
+ * @var ?\RealmForge\Core\GamePaths $paths the game's web paths (RealmForge 0.6, docs/RULESETS.md "Paths")
  * @var \RealmForge\Core\Csrf $csrf @var \RealmForge\Core\Lang $lang @var \RealmForge\Core\Images $img
  */
 // the engine's own partials (the tabs, the bonuses), which a ruleset's template reaches from the engine's View class
@@ -26,6 +27,8 @@ $fading = $g['tier'] > 0 && $followers < $g['peak'] * (float)$config['devise']['
 $safe = count(array_filter($g['shield'], static fn(int $until): bool => $until > $now));
 $days = (int)$config['final']['days'];
 $percent = static fn(float $share): int => (int)round($share * 100);
+// A game page's address as the running ruleset names it (the paths section; RealmForge 0.5 has no helper and keeps /empire).
+$to = isset($paths) ? [$paths, 'url'] : static fn(string $path): string => $path;
 ?>
 <h1><?= e($empire->name) ?></h1>
 
@@ -87,7 +90,7 @@ $percent = static fn(float $share): int => (int)round($share * 100);
             <dt><?= e($lang->t('show.safe')) ?></dt><dd><?= e($lang->t('show.safe_text', ['n' => $safe])) ?></dd>
         <?php endif; ?>
     </dl>
-    <p><a href="/empire/actions"><?= e($lang->page('actions')) ?></a>: <?= e($lang->t('show.heavens_text')) ?></p>
+    <p><a href="<?= e($to('/empire/actions')) ?>"><?= e($lang->page('actions')) ?></a>: <?= e($lang->t('show.heavens_text')) ?></p>
 <?php $ui->close(); ?>
 
 <?php $ui->open('empire.workers'); ?>

@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 $usage = 'tests/empire/sovereign.php';
 require dirname(__DIR__) . '/lib/check.php';
+require dirname(__DIR__) . '/lib/computer.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\EmpireState;
@@ -176,12 +177,6 @@ check('themes', themeProblems($r, "$dir/sovereign/lang/en.php", 'deepspace:syste
 
 // Computer rulers (RealmForge 0.6, docs/RULESETS.md#computer-players): the `computer` section is checked by the schema
 // where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names.
-$cfg = Rulesets::load('sovereign', $dir);
-$words = $cfg['computer']['names'] ?? [];
-check('computer names: player words are 2 to 12 letters or digits', array_values(array_filter($words['players'] ?? [],
-    static fn (string $w): bool => preg_match('/^[A-Za-z0-9]{2,12}$/', $w) !== 1)), []);
-check('computer names: empire words pass the empire name rule', array_values(array_filter($words['empires'] ?? [],
-    static fn (string $w): bool => preg_match('/^[A-Za-z0-9][A-Za-z0-9 \'.-]{1,30}[A-Za-z0-9.]$/', $w) !== 1 || str_contains($w, '  '))), []);
-check('computer names: there are words of both kinds', [count($words['players'] ?? []) >= 5, count($words['empires'] ?? []) >= 5], [true, true]);
+computerNameChecks(Rulesets::load('sovereign', $dir));
 
 finish();

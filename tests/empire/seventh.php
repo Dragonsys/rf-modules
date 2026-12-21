@@ -15,6 +15,7 @@ declare(strict_types=1);
 $usage = "tests/empire/seventh.php";
 require dirname(__DIR__) . "/lib/check.php";
 require dirname(__DIR__) . "/lib/dice.php";
+require dirname(__DIR__) . "/lib/computer.php";
 use RealmForge\Core\Csrf;
 use RealmForge\Core\GameError;
 use RealmForge\Core\Lang;
@@ -627,50 +628,17 @@ array_map('unlink', ["$tmp/engine/en.php", "$tmp/seventh/en.php"]);
 // the engine has the strategy, a god never banishes or ends another, an action on a god always carries one, and the same
 // hints with `never` taken away do play those actions.
 $cfg = Rulesets::load('seventh', $dir);
-$words = $cfg['computer']['names'] ?? [];
-check('computer names: player words are 2 to 12 letters or digits', array_values(array_filter($words['players'] ?? [],
-    static fn (string $w): bool => preg_match('/^[A-Za-z0-9]{2,12}$/', $w) !== 1)), []);
-check('computer names: empire words pass the empire name rule', array_values(array_filter($words['empires'] ?? [],
-    static fn (string $w): bool => preg_match('/^[A-Za-z0-9][A-Za-z0-9 \'.-]{1,30}[A-Za-z0-9.]$/', $w) !== 1 || str_contains($w, '  '))), []);
-check('computer names: there are words of both kinds', [count($words['players'] ?? []) >= 5, count($words['empires'] ?? []) >= 5], [true, true]);
+computerNameChecks($cfg);
 check('computer hints: banishing and ending are never played; the miracle and the enemy go to a rival',
     [$cfg['computer']['actions']['banish'], $cfg['computer']['actions']['end'], $cfg['computer']['actions']['miracle']['target'],
         $cfg['computer']['actions']['enemy']['target']],
     [['never' => true], ['never' => true], 'rival', 'rival']);
-if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exists(\RealmForge\Core\ComputerContext::class)
-    && method_exists($r, 'computer')) {
-    $dice = new class implements \RealmForge\Core\Random {
-        public function between(float $min, float $max): float
-        {
-            return $min + mt_rand() / mt_getrandmax() * ($max - $min);
-        }
-    };
-    $rivals = static fn (): array => array_map(static fn (int $id): array => ['empire_id' => $id, 'name' => "God$id", 'rank' => $id,
-        'score' => 100, 'land' => 0, 'protected' => false, 'range' => false, 'friend' => false, 'distance' => null, 'reach' => true], [2, 3, 4]);
-    // how often the strategy plays each of the game's own actions, over every personality and difficulty, 30 seeds each:
-    // action => [times played, times with a target]
-    $played = static function (\RealmForge\Rulesets\RulesetInterface $rules) use ($dice, $rivals): array {
-        $out = [];
-        $strategy = new \RealmForge\Engine\Computer\EmpireStrategy($rules);
-        foreach (['builder', 'raider', 'trader', 'turtle'] as $personality) {
-            foreach (['easy', 'normal', 'hard'] as $difficulty) {
-                for ($seed = 1; $seed <= 30; $seed++) {
-                    mt_srand($seed);
-                    $view = ['empire' => ['status' => Empire::ACTIVE, 'turns' => 10, 'resources' => ['followers' => 5000, 'energy' => 100, 'respect' => 1],
-                        'meters' => [], 'protected_turns' => 0, 'score' => 100, 'population' => 0, 'units' => []]];
-                    $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view,
-                        ['turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount']], 1_800_000_000, 10, 0, [], $dice, $rivals);
-                    foreach ($strategy->decide($context) as $move) {
-                        if ($move->action === 'act') {
-                            $a = (string)$move->params['action'];
-                            $out[$a] = [($out[$a][0] ?? 0) + 1, ($out[$a][1] ?? 0) + (isset($move->params['target']) ? 1 : 0)];
-                        }
-                    }
-                }
-            }
-        }
-        return $out;
-    };
+if (computerEngine($r)) {
+    $view = ['empire' => ['status' => Empire::ACTIVE, 'turns' => 10, 'resources' => ['followers' => 5000, 'energy' => 100, 'respect' => 1],
+        'meters' => [], 'protected_turns' => 0, 'score' => 100, 'population' => 0, 'units' => []]];
+    // how often the engine's strategy plays each of the game's own actions: action => [times played, times with a target]
+    $played = static fn (\RealmForge\Rulesets\RulesetInterface $rules): array => computerPlayed(
+        new \RealmForge\Engine\Computer\EmpireStrategy($rules), $view, computerRivals([100, 100, 100], 'God'));
     $p = $played($r);
     check('the engine\'s own strategy, the fallback, never banishes or ends a god', [isset($p['banish']), isset($p['end'])], [false, false]);
     $onGods = ['enemy', 'miracle', 'ally', 'work', 'respect'];
@@ -690,14 +658,7 @@ if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exi
 
 // The god's own strategy class (src/SeventhStrategy.php, RealmForge 0.6): it plays every action of the game with judgment,
 // in states built the way GET /api/v1/me shows them, and never one that could bring the round to its last two gods.
-if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exists(\RealmForge\Core\ComputerContext::class)
-    && method_exists($r, 'computer')) {
-    $dice = new class implements \RealmForge\Core\Random {
-        public function between(float $min, float $max): float
-        {
-            return $min + mt_rand() / mt_getrandmax() * ($max - $min);
-        }
-    };
+if (computerEngine($r)) {
     $strategy = new \RealmForge\Rulesets\Seventh\SeventhStrategy($r);
     check('computer strategy: the config names the class, and it is a strategy',
         [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['SeventhStrategy', true]);
@@ -706,30 +667,13 @@ if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exi
         'turns' => 10, 'resources' => ['followers' => $followers, 'energy' => $energy, 'respect' => 1],
         'ranking_columns' => ['respect' => 1, 'miracles' => $tier], 'score' => $followers, 'meters' => [], 'protected_turns' => 0, 'population' => 0,
         'units' => []], 'modifiers' => ['totals' => []]];
-    // the other gods: followers, with the numbers 2 and up (or the ones given)
-    $others = static fn (array $followers, ?array $ids = null): \Closure => static fn (): array => array_map(static fn (int $id, int $score): array => [
-        'empire_id' => $id, 'name' => "God$id", 'rank' => $id, 'score' => $score, 'land' => 0, 'protected' => false, 'range' => false, 'friend' => false,
-        'distance' => null, 'reach' => true], $ids ?? range(2, 1 + count($followers)), $followers);
-    // every move of the game's own actions over the personalities, difficulties and 15 seeds: a list of runs, each a list of [action, params]
-    $sweep = static function (array $view, array $followers, array $personalities = ['builder', 'raider', 'trader', 'turtle'], ?int $budget = null,
-        ?array $ids = null) use ($strategy, $dice, $others): array {
-        $runs = [];
-        foreach ($personalities as $personality) {
-            foreach (['easy', 'normal', 'hard'] as $difficulty) {
-                for ($seed = 1; $seed <= 15; $seed++) {
-                    mt_srand($seed);
-                    $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view, ['turns' => ['action', 'times'],
-                        'act' => ['action', 'target', 'item', 'amount']], 1_800_000_000, $budget ?? (int)$view['empire']['turns'], 0, [], $dice,
-                        $others($followers, $ids));
-                    $runs[] = array_map(static fn (\RealmForge\Core\ComputerMove $m): array => [(string)$m->params['action'], $m->params],
-                        array_values(array_filter($strategy->decide($context), static fn (\RealmForge\Core\ComputerMove $m): bool => $m->action === 'act')));
-                }
-            }
-        }
-        return $runs;
-    };
-    $count = static fn (array $runs, string $action): int => array_sum(array_map(static fn (array $run): int => count(array_filter($run, static fn (array $m): bool => $m[0] === $action)), $runs));
-    $moves = static fn (array $runs, string $action): array => array_merge([], ...array_map(static fn (array $run): array => array_values(array_filter($run, static fn (array $m): bool => $m[0] === $action)), $runs));
+    // every move of the game's own actions over the personalities, difficulties and 15 seeds: a list of runs, each a list of
+    // [action, params], with the other gods' followers given (numbered from 2, or by $ids)
+    $sweep = static fn (array $view, array $followers, array $personalities = ['builder', 'raider', 'trader', 'turtle'], ?int $budget = null,
+        ?array $ids = null): array => computerSweep($strategy, $view, computerRivals($followers, 'God', 0, $ids),
+        ['personalities' => $personalities, 'budget' => $budget, 'acts' => true]);
+    $count = 'computerCount';
+    $moves = 'computerMoves';
 
     // devising: as soon as the followers pay for the next miracle (n x n x 100)
     check('a god devises the next miracle when it has the followers: 900 for the third, not 899',

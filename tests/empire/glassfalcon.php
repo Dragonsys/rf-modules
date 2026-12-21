@@ -11,6 +11,7 @@ declare(strict_types=1);
  */
 $usage = "tests/empire/glassfalcon.php";
 require dirname(__DIR__) . "/lib/check.php";
+require dirname(__DIR__) . '/lib/computer.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;
@@ -151,87 +152,26 @@ check('themes', themeProblems($r, "$dir/glassfalcon/lang/en.php", 'heraldry:huma
 // where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names, and
 // where the engine has the strategy, a ruler spends its months on the hiring the hints value most.
 $cfg = Rulesets::load('glassfalcon', $dir);
-$words = $cfg['computer']['names'] ?? [];
-check('computer names: player words are 2 to 12 letters or digits', array_values(array_filter($words['players'] ?? [],
-    static fn (string $w): bool => preg_match('/^[A-Za-z0-9]{2,12}$/', $w) !== 1)), []);
-check('computer names: empire words pass the empire name rule', array_values(array_filter($words['empires'] ?? [],
-    static fn (string $w): bool => preg_match('/^[A-Za-z0-9][A-Za-z0-9 \'.-]{1,30}[A-Za-z0-9.]$/', $w) !== 1 || str_contains($w, '  '))), []);
-check('computer names: there are words of both kinds', [count($words['players'] ?? []) >= 5, count($words['empires'] ?? []) >= 5], [true, true]);
-if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exists(\RealmForge\Core\ComputerContext::class)
-    && method_exists($r, 'computer')) {
-    $dice = new class implements \RealmForge\Core\Random {
-        public function between(float $min, float $max): float
-        {
-            return $min + mt_rand() / mt_getrandmax() * ($max - $min);
-        }
-    };
-    $rivals = static fn (): array => array_map(static fn (int $id): array => ['empire_id' => $id, 'name' => "Rival$id", 'rank' => $id,
-        'score' => 100, 'land' => 0, 'protected' => false, 'range' => false, 'friend' => false, 'distance' => null, 'reach' => true], [2, 3, 4]);
-    // how often the strategy spends its turns on each focus action ('' is a plain turn), over every personality and
-    // difficulty, 30 seeds each
-    $strategy = new \RealmForge\Engine\Computer\EmpireStrategy($r);
-    $spent = [];
-    foreach (['builder', 'raider', 'trader', 'turtle'] as $personality) {
-        foreach (['easy', 'normal', 'hard'] as $difficulty) {
-            for ($seed = 1; $seed <= 30; $seed++) {
-                mt_srand($seed);
-                $view = ['empire' => ['status' => \RealmForge\Engine\Empire::ACTIVE, 'turns' => 8, 'resources' => ['silver' => 75000, 'food' => 12000, 'stone' => 1000, 'weapons' => 2000, 'runes' => 125, 'lore' => 0],
-                    'meters' => [], 'protected_turns' => 0, 'score' => 100, 'population' => 100, 'units' => []]];
-                $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view,
-                    ['turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount']], 1_800_000_000, 8, 0, [], $dice, $rivals);
-                foreach ($strategy->decide($context) as $move) {
-                    if ($move->action === 'turns') {
-                        $a = (string)$move->params['action'];
-                        $spent[$a] = ($spent[$a] ?? 0) + 1;
-                    }
-                }
-            }
-        }
-    }
-    arsort($spent);
-    check('computer rulers spend most of their months hiring alchemists', array_key_first($spent), 'hirealchemists');
+computerNameChecks($cfg);
+if (computerEngine($r)) {
+    check('computer rulers spend most of their months hiring alchemists', computerFavourite($r, 8,
+        ['silver' => 75000, 'food' => 12000, 'stone' => 1000, 'weapons' => 2000, 'runes' => 125, 'lore' => 0]), 'hirealchemists');
 }
 
 
 // The ruler's own strategy class (src/FalconStrategy.php, RealmForge 0.6): the war before an attack, in states built the way
 // GET /api/v1/me shows them.
-if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exists(\RealmForge\Core\ComputerContext::class)
-    && method_exists($r, 'computer')) {
-    $dice = new class implements \RealmForge\Core\Random {
-        public function between(float $min, float $max): float
-        {
-            return $min + mt_rand() / mt_getrandmax() * ($max - $min);
-        }
-    };
+if (computerEngine($r)) {
     $strategy = new \RealmForge\Rulesets\Glassfalcon\FalconStrategy($r);
     check('computer strategy: the config names the class, and it is a strategy',
         [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['FalconStrategy', true]);
-    $rivals = static fn (): array => array_map(static fn (int $id): array => ['empire_id' => $id, 'name' => "Rival$id", 'rank' => $id, 'score' => 3000 + $id,
-        'land' => 100, 'protected' => false, 'range' => false, 'friend' => false, 'distance' => null, 'reach' => true], [2, 3, 4]);
     $view = ['empire' => ['status' => \RealmForge\Engine\Empire::ACTIVE, 'empire_id' => 1, 'turns' => 8,
         'resources' => ['silver' => 500000, 'food' => 100000, 'stone' => 1000, 'weapons' => 20000, 'runes' => 5000, 'lore' => 0],
         'meters' => [], 'units' => ['levy' => 500, 'sentinel' => 200, 'mage' => 5], 'population' => 10000, 'score' => 5000, 'protected_turns' => 0],
         'modifiers' => ['totals' => []]];
-    $attacks = 0;
-    $declared = true;
-    foreach (['builder', 'raider', 'trader', 'turtle'] as $personality) {
-        foreach (['easy', 'normal', 'hard'] as $difficulty) {
-            for ($seed = 1; $seed <= 15; $seed++) {
-                mt_srand($seed);
-                $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view, ['turns' => ['action', 'times'],
-                    'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []], 1_800_000_000, 8, 0, [], $dice, $rivals);
-                $run = array_values($strategy->decide($context));
-                foreach ($run as $i => $m) {
-                    if ($m->action === 'attack') {
-                        $attacks++;
-                        $before = $run[$i - 1] ?? null;
-                        $declared = $declared && $before !== null && $before->action === 'declare_war' && $before->params === ['target' => $m->params['target']];
-                    }
-                }
-            }
-        }
-    }
-    check('a ruler attacks, and every attack is preceded by a war declared on the same ruler', [$attacks > 0, $declared], [true, true]);
+    $runs = computerSweep($strategy, $view, computerRivals([3002, 3003, 3004], land: 100),
+        ['wire' => ['turns' => ['action', 'times'], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []]]);
+    check('a ruler attacks, and every attack is preceded by a war declared on the same ruler', computerPreceded($runs, 'attack', 'computerWar'), [true, true]);
 }
 
 finish();

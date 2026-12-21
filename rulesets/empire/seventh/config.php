@@ -80,6 +80,10 @@ return [
     // Banishing and ending stay out, since the engine's strategy cannot count the gods that are left.
     'computer' => [
         'strategy' => 'SeventhStrategy',
+        'names' => [
+            'players' => ['Sunwake', 'Lumen', 'Nyx', 'Aurel', 'Vesper', 'Halcyon', 'Orrin', 'Selene', 'Thessaly', 'Iolo'],
+            'empires' => ['Aurelion', 'Nyssa', 'Thalos', 'Veyra', 'Orumel', 'Selenith', 'Caldris', 'Ioleth', 'Mirabel the Bright'],
+        ],
         // a god that never named an enemy would never work a miracle: every personality fights a little
         'personalities' => [
             'builder' => ['priorities' => ['attack' => 1]],
@@ -95,10 +99,6 @@ return [
             'ally' => ['target' => 'any', 'weight' => 2],
             'work' => ['target' => 'any', 'weight' => 2],
             'respect' => ['target' => 'any', 'weight' => 2],
-        ],
-        'names' => [
-            'players' => ['Sunwake', 'Lumen', 'Nyx', 'Aurel', 'Vesper', 'Halcyon', 'Orrin', 'Selene', 'Thessaly', 'Iolo'],
-            'empires' => ['Aurelion', 'Nyssa', 'Thalos', 'Veyra', 'Orumel', 'Selenith', 'Caldris', 'Ioleth', 'Mirabel the Bright'],
         ],
     ],
 

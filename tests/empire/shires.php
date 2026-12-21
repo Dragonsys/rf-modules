@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 $usage = 'tests/empire/shires.php';
 require dirname(__DIR__) . '/lib/check.php';
+require dirname(__DIR__) . '/lib/computer.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;
@@ -160,102 +161,29 @@ check('themes', themeProblems($r, "$dir/shires/lang/en.php", 'meadow:humanist he
 // where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names, and
 // where the engine has the strategy, a lord spends its days on the harvest the hints value most.
 $cfg = Rulesets::load('shires', $dir);
-$words = $cfg['computer']['names'] ?? [];
-check('computer names: player words are 2 to 12 letters or digits', array_values(array_filter($words['players'] ?? [],
-    static fn (string $w): bool => preg_match('/^[A-Za-z0-9]{2,12}$/', $w) !== 1)), []);
-check('computer names: empire words pass the empire name rule', array_values(array_filter($words['empires'] ?? [],
-    static fn (string $w): bool => preg_match('/^[A-Za-z0-9][A-Za-z0-9 \'.-]{1,30}[A-Za-z0-9.]$/', $w) !== 1 || str_contains($w, '  '))), []);
-check('computer names: there are words of both kinds', [count($words['players'] ?? []) >= 5, count($words['empires'] ?? []) >= 5], [true, true]);
-if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exists(\RealmForge\Core\ComputerContext::class)
-    && method_exists($r, 'computer')) {
-    $dice = new class implements \RealmForge\Core\Random {
-        public function between(float $min, float $max): float
-        {
-            return $min + mt_rand() / mt_getrandmax() * ($max - $min);
-        }
-    };
-    $rivals = static fn (): array => array_map(static fn (int $id): array => ['empire_id' => $id, 'name' => "Rival$id", 'rank' => $id,
-        'score' => 100, 'land' => 0, 'protected' => false, 'range' => false, 'friend' => false, 'distance' => null, 'reach' => true], [2, 3, 4]);
-    // how often the strategy spends its turns on each focus action ('' is a plain turn), over every personality and
-    // difficulty, 30 seeds each
-    $strategy = new \RealmForge\Engine\Computer\EmpireStrategy($r);
-    $spent = [];
-    foreach (['builder', 'raider', 'trader', 'turtle'] as $personality) {
-        foreach (['easy', 'normal', 'hard'] as $difficulty) {
-            for ($seed = 1; $seed <= 30; $seed++) {
-                mt_srand($seed);
-                $view = ['empire' => ['status' => \RealmForge\Engine\Empire::ACTIVE, 'turns' => 20, 'resources' => ['silver' => 6000, 'grain' => 250],
-                    'meters' => [], 'protected_turns' => 0, 'score' => 100, 'population' => 100, 'units' => []]];
-                $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view,
-                    ['turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount']], 1_800_000_000, 20, 0, [], $dice, $rivals);
-                foreach ($strategy->decide($context) as $move) {
-                    if ($move->action === 'turns') {
-                        $a = (string)$move->params['action'];
-                        $spent[$a] = ($spent[$a] ?? 0) + 1;
-                    }
-                }
-            }
-        }
-    }
-    arsort($spent);
-    check('computer lords spend most of their days on the harvest', array_key_first($spent), 'harvest');
+computerNameChecks($cfg);
+if (computerEngine($r)) {
+    check('computer lords spend most of their days on the harvest', computerFavourite($r, 20, ['silver' => 6000, 'grain' => 250]), 'harvest');
 }
 
 
 // The lord's own strategy class (src/ShiresStrategy.php, RealmForge 0.6): the war before an attack and the ops of the
 // informers, in states built the way GET /api/v1/me shows them.
-if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exists(\RealmForge\Core\ComputerContext::class)
-    && method_exists($r, 'computer')) {
-    $dice = new class implements \RealmForge\Core\Random {
-        public function between(float $min, float $max): float
-        {
-            return $min + mt_rand() / mt_getrandmax() * ($max - $min);
-        }
-    };
+if (computerEngine($r)) {
     $strategy = new \RealmForge\Rulesets\Shires\ShiresStrategy($r);
-    $cfg = Rulesets::load('shires', $dir);
     check('computer strategy: the config names the class, and it is a strategy',
         [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['ShiresStrategy', true]);
-    $rivals = static fn (): array => array_map(static fn (int $id): array => ['empire_id' => $id, 'name' => "Rival$id", 'rank' => $id, 'score' => 3000 + $id,
-        'land' => 100, 'protected' => false, 'range' => false, 'friend' => false, 'distance' => null, 'reach' => true], [2, 3, 4]);
     $lord = static fn (array $units): array => ['empire' => ['status' => \RealmForge\Engine\Empire::ACTIVE, 'empire_id' => 1, 'turns' => 20,
         'resources' => ['silver' => 5000000, 'grain' => 100000], 'meters' => [], 'units' => $units, 'population' => 10000, 'score' => 5000,
         'protected_turns' => 0], 'modifiers' => ['totals' => []]];
-    $sweep = static function (array $view) use ($strategy, $dice, $rivals): array {
-        $runs = [];
-        foreach (['builder', 'raider', 'trader', 'turtle'] as $personality) {
-            foreach (['easy', 'normal', 'hard'] as $difficulty) {
-                for ($seed = 1; $seed <= 15; $seed++) {
-                    mt_srand($seed);
-                    $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view, ['turns' => ['action', 'times'],
-                        'act' => ['action', 'target', 'item', 'amount'], 'cast' => [], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []],
-                        1_800_000_000, 20, 0, [], $dice, $rivals);
-                    $runs[] = array_map(static fn (\RealmForge\Core\ComputerMove $m): array => [$m->action, $m->params], $strategy->decide($context));
-                }
-            }
-        }
-        return $runs;
-    };
-    $runs = $sweep($lord(['militia' => 500, 'bowman' => 200, 'lancer' => 50, 'informer' => 5]));
-    $attacks = 0;
-    $declared = true;
-    $casts = [];
-    foreach ($runs as $run) {
-        foreach ($run as $i => $m) {
-            if ($m[0] === 'attack') {
-                $attacks++;
-                $declared = $declared && $i > 0 && $run[$i - 1] === ['declare_war', ['target' => $m[1]['target']]];
-            }
-            if ($m[0] === 'cast') {
-                $casts[] = $m;
-            }
-        }
-    }
-    check('a lord attacks, and every attack is preceded by a war declared on the same lord', [$attacks > 0, $declared], [true, true]);
+    $sweep = static fn (array $units): array => computerSweep($strategy, $lord($units), computerRivals([3002, 3003, 3004], land: 100), ['wire' => [
+        'turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount'], 'cast' => [], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []]]);
+    $runs = $sweep(['militia' => 500, 'bowman' => 200, 'lancer' => 50, 'informer' => 5]);
+    $casts = computerMoves($runs, 'cast');
+    check('a lord attacks, and every attack is preceded by a war declared on the same lord', computerPreceded($runs, 'attack', 'computerWar'), [true, true]);
     check('a lord with informers casts ops, only ones the game has, with a rival for each (all are against an enemy)', [count($casts) > 0,
         array_values(array_filter($casts, static fn (array $m): bool => !isset($r->ops()[$m[1]['op']]) || !isset($m[1]['target'])))], [true, []]);
-    $none = $sweep($lord(['militia' => 500]));
-    check('...and one with none casts none', count(array_filter(array_merge([], ...$none), static fn (array $m): bool => $m[0] === 'cast')), 0);
+    check('...and one with none casts none', computerCount($sweep(['militia' => 500]), 'cast'), 0);
 }
 
 finish();

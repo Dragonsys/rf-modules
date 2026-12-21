@@ -219,15 +219,19 @@ final class SeventhStrategy implements ComputerStrategy
         return $ids[$i % 2 === 0 && isset($ids[$i + 1]) ? $i + 1 : $i - 1];
     }
 
+    /** What the personality gives an activity: the ruleset's own priority for it, else the engine's weight. */
     private function weight(string $personality, string $activity): float
     {
-        $tuning = $this->ruleset->computer()['personalities'][$personality]['priorities'] ?? [];
-        return (float)($tuning[$activity] ?? EmpireStrategy::WEIGHTS[$personality][$activity] ?? EmpireStrategy::WEIGHTS['builder'][$activity]);
+        $own = $this->ruleset->computer()['personalities'][$personality]['priorities'][$activity] ?? null;
+        $engine = EmpireStrategy::WEIGHTS[$personality] ?? EmpireStrategy::WEIGHTS['builder'];
+        return (float)($own ?? $engine[$activity] ?? EmpireStrategy::WEIGHTS['builder'][$activity]);
     }
 
+    /** How ready the personality is to fight: the ruleset's own figure for it, else the one for all of them. */
     private function aggression(string $personality): float
     {
-        $computer = $this->ruleset->computer();
-        return max(0.0, (float)($computer['personalities'][$personality]['aggression'] ?? $computer['aggression']));
+        $hints = $this->ruleset->computer();
+        $own = $hints['personalities'][$personality]['aggression'] ?? null;
+        return max(0.0, (float)($own ?? $hints['aggression']));
     }
 }

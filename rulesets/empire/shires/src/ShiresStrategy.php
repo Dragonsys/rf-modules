@@ -58,65 +58,97 @@ final class ShiresStrategy implements ComputerStrategy
     }
 
     /**
-     * An op now and then, with the lord's informers.
+     * An op now and then, with the lord's informers: the chance of one is the personality's weight for ops; the op is the best
+     * one the informers can cast as often as the difficulty plays well, and any of them otherwise.
      * @param array<string,mixed> $e
      * @return list<ComputerMove>
      */
     private function ops(ComputerContext $c, array $e, float $skill): array
     {
-        $ops = $this->ruleset->ops();
-        $weights = array_merge(EmpireStrategy::WEIGHTS[$c->personality] ?? EmpireStrategy::WEIGHTS['builder'],
-            $this->ruleset->computer()['personalities'][$c->personality]['priorities'] ?? []);
-        if (!$c->has('cast') || $ops === [] || $weights['ops'] <= 0 || (int)($e['protected_turns'] ?? 0) > 0
+        $weights = $this->weights($c->personality);
+        if (!$c->has('cast') || $this->ruleset->ops() === [] || $weights['ops'] <= 0 || (int)($e['protected_turns'] ?? 0) > 0
             || $c->random->between(0, 1) >= min(0.9, 0.12 * $weights['ops'] + 0.1)) {
             return [];
         }
-        $scores = [];
-        foreach ($ops as $key => $def) {
+        $worth = $this->worth($c, $e, $weights);
+        if ($worth === []) {
+            return [];
+        }
+        arsort($worth);
+        $order = array_keys($worth);
+        $op = (string)$order[$c->random->between(0, 1) < $skill ? 0 : (int)floor($c->random->between(0, count($order) - 0.001))];
+        if (($this->ruleset->ops()[$op]['target'] ?? 'enemy') === 'self') {
+            return [new ComputerMove('cast', ['op' => $op], "casts $op")];
+        }
+        $rival = $this->rival($c, $e);
+        return $rival === null ? [] : [new ComputerMove('cast', ['op' => $op, 'target' => (int)$rival['empire_id']], "$op on " . ($rival['name'] ?? ''))];
+    }
+
+    /**
+     * The engine's weights for the personality, with the ruleset's own priorities over them.
+     * @return array<string,float>
+     */
+    private function weights(string $personality): array
+    {
+        $own = $this->ruleset->computer()['personalities'][$personality]['priorities'] ?? [];
+        return array_merge(EmpireStrategy::WEIGHTS[$personality] ?? EmpireStrategy::WEIGHTS['builder'], $own);
+    }
+
+    /**
+     * What each op the informers can cast is worth to the lord: a scouting less than a harm to a lord who likes to fight, a
+     * blessing on itself by how much it likes to build. Ops it has no informer for, cannot finish in the session or that are for
+     * raiders are left out.
+     * @param array<string,mixed> $e
+     * @param array<string,float> $weights
+     * @return array<string,float>
+     */
+    private function worth(ComputerContext $c, array $e, array $weights): array
+    {
+        $worth = [];
+        foreach ($this->ruleset->ops() as $op => $def) {
             $turns = $def['turns'] ?? 1;
-            $agents = (int)($e['units'][(string)($def['agent'] ?? '')] ?? 0);   // the op names the unit that casts it
-            if ($agents < 1 || (is_array($turns) ? (int)max($turns) : (int)$turns) > $c->turnBudget || ($def['target'] ?? 'enemy') === 'raiders') {
+            $informers = (int)($e['units'][(string)($def['agent'] ?? '')] ?? 0);   // the op names the unit that casts it
+            $against = $def['target'] ?? 'enemy';
+            if ($informers < 1 || $against === 'raiders' || (is_array($turns) ? (int)max($turns) : (int)$turns) > $c->turnBudget) {
                 continue;
             }
             $effect = (string)($def['effect'] ?? '');
-            $scores[(string)$key] = match (true) {
-                ($def['target'] ?? 'enemy') === 'self' => in_array($effect, ['modifier', 'grant'], true) ? 2.0 + 0.3 * $weights['build'] : 0.5,
+            $worth[(string)$op] = match (true) {
+                $against === 'self' => in_array($effect, ['modifier', 'grant'], true) ? 2.0 + 0.3 * $weights['build'] : 0.5,
                 $effect === 'reveal' => 1.0 + 0.2 * $weights['attack'],
                 $effect === 'steal' => 0.5 + 0.5 * $weights['attack'],
                 default => 0.3 + 0.7 * $weights['attack'],
             };
         }
-        if ($scores === []) {
-            return [];
-        }
-        arsort($scores);
-        $keys = array_keys($scores);
-        $key = (string)$keys[$c->random->between(0, 1) < $skill ? 0 : (int)floor($c->random->between(0, count($keys) - 0.001))];
-        if (($ops[$key]['target'] ?? 'enemy') === 'self') {
-            return [new ComputerMove('cast', ['op' => $key], "casts $key")];
-        }
-        $target = $this->rival($c, $e);
-        return $target === null ? [] : [new ComputerMove('cast', ['op' => $key, 'target' => (int)$target['empire_id']], "$key on " . ($target['name'] ?? ''))];
+        return $worth;
     }
 
     /**
-     * A rival to act on: not in protection, out of range, a friend or out of reach, and not far above the lord's own score; a
-     * hard lord picks the strongest, an easy one anyone.
+     * A rival to act on: one the lord can reach (not in protection, out of range, a friend or out of reach) and whose score is
+     * at most double its own; a hard lord picks the strongest of them, an easy one anyone.
      * @param array<string,mixed> $e
      * @return ?array<string,mixed>
      */
     private function rival(ComputerContext $c, array $e): ?array
     {
-        $mine = max(1, (int)($e['score'] ?? 1));
-        $pool = array_values(array_filter($c->targets(), static fn (array $t): bool => !($t['protected'] ?? false) && !($t['range'] ?? false)
-            && !($t['friend'] ?? false) && ($t['reach'] ?? true) !== false && (int)$t['score'] <= $mine * 2));
-        if ($pool === []) {
+        $ceiling = 2 * max(1, (int)($e['score'] ?? 1));
+        $within = [];
+        foreach ($c->targets() as $t) {
+            $open = !($t['protected'] ?? false) && !($t['range'] ?? false) && !($t['friend'] ?? false) && ($t['reach'] ?? true) !== false;
+            if ($open && (int)$t['score'] <= $ceiling) {
+                $within[] = $t;
+            }
+        }
+        if ($within === []) {
             return null;
         }
-        if ($c->difficulty === 'hard') {
-            usort($pool, static fn (array $a, array $b): int => (int)$b['score'] <=> (int)$a['score']);
-            return $pool[0];
+        if ($c->difficulty !== 'hard') {
+            return $within[(int)floor($c->random->between(0, count($within) - 0.001))];
         }
-        return $pool[(int)floor($c->random->between(0, count($pool) - 0.001))];
+        $strongest = $within[0];
+        foreach ($within as $t) {
+            $strongest = (int)$t['score'] > (int)$strongest['score'] ? $t : $strongest;
+        }
+        return $strongest;
     }
 }

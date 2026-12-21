@@ -378,12 +378,12 @@ return [
     // They train infantry and turrets before the dearer troops.
     'computer' => [
         'strategy' => 'BaronyStrategy',
-        'unit_order' => ['infantry', 'turret', 'tank'],
         'names' => [
             'players' => ['Cinder', 'Soot', 'Brack', 'Kiln', 'Tarn', 'Ashby', 'Slag', 'Dross', 'Harrow', 'Pitch'],
             'empires' => ['Ashfall Barony', 'Cinder Reach', 'Emberholt', 'Slagmoor', 'Kilnwick', 'Saltcoast Barony',
                 'Ridgemark', 'Dross End', 'Greyfurnace'],
         ],
+        'unit_order' => ['infantry', 'turret', 'tank'],
     ],
 
     'honours' => ['widest' => 'land', 'mightiest' => 'military', 'most_people' => 'population'],

@@ -200,6 +200,11 @@ return [
     'computer' => [
         'strategy' => 'ShiresStrategy',
         'build_order' => ['field', 'cottage', 'market', 'mine', 'keep'],
+        'names' => [
+            'players' => ['Edda', 'Hobb', 'Maud', 'Tuck', 'Wynne', 'Alder', 'Bramble', 'Perrin', 'Rowan', 'Tansy'],
+            'empires' => ['Applewick', 'Millbrook Shire', 'Thistledown', 'Barley Cross', 'Hollyhock Green', 'Larkspur Dale',
+                'Dunmere', 'Willowby', 'Cloverfield'],
+        ],
         'unit_order' => ['militia', 'bowman', 'lancer'],
         'actions' => [
             'harvest' => ['weight' => 9],
@@ -210,11 +215,6 @@ return [
             'study_mines' => ['weight' => 5],
             'study_housing' => ['weight' => 5],
             'study_arms' => ['weight' => 5],
-        ],
-        'names' => [
-            'players' => ['Edda', 'Hobb', 'Maud', 'Tuck', 'Wynne', 'Alder', 'Bramble', 'Perrin', 'Rowan', 'Tansy'],
-            'empires' => ['Applewick', 'Millbrook Shire', 'Thistledown', 'Barley Cross', 'Hollyhock Green', 'Larkspur Dale',
-                'Dunmere', 'Willowby', 'Cloverfield'],
         ],
     ],
 

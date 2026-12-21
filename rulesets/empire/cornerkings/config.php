@@ -76,6 +76,11 @@ return [
     // The bribe has no hint: it needs the number of a rival's cook, which the engine's strategy cannot choose.
     'computer' => [
         'strategy' => 'CornerKingsStrategy',
+        'names' => [
+            'players' => ['Tamale', 'Paprika', 'Noodle', 'Skewer', 'Griddle', 'Cumin', 'Dumpling', 'Sizzle', 'Fennel', 'Chili'],
+            'empires' => ['Rosa Taco Cart', 'The Hungry Mile', 'Salt and Smoke', 'Corner Dumplings', 'Lantern Noodles',
+                'Fennel Street Grill', 'Midnight Skewers', 'Pepper and Pearl', 'The Sizzling Curb'],
+        ],
         'actions' => [
             'dine' => ['never' => true],
             'release' => ['never' => true],
@@ -88,11 +93,6 @@ return [
             'poach' => ['target' => 'rival', 'weight' => 2],
             'police' => ['target' => 'rival', 'weight' => 2],
             'sabotage' => ['target' => 'rival', 'weight' => 1.5],
-        ],
-        'names' => [
-            'players' => ['Tamale', 'Paprika', 'Noodle', 'Skewer', 'Griddle', 'Cumin', 'Dumpling', 'Sizzle', 'Fennel', 'Chili'],
-            'empires' => ['Rosa Taco Cart', 'The Hungry Mile', 'Salt and Smoke', 'Corner Dumplings', 'Lantern Noodles',
-                'Fennel Street Grill', 'Midnight Skewers', 'Pepper and Pearl', 'The Sizzling Curb'],
         ],
     ],
 

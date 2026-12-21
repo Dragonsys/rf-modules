@@ -413,6 +413,11 @@ return [
     // engine's strategy never declares.
     'computer' => [
         'strategy' => 'FalconStrategy',
+        'names' => [
+            'players' => ['Aldric', 'Maelis', 'Brannoch', 'Isolde', 'Corwin', 'Tamsin', 'Hadrian', 'Elowen', 'Garrick', 'Linnet'],
+            'empires' => ['Highvale', 'Marrowmere', 'Glasswater', 'Falconreach', 'Thornwick County', 'Ravensmoor',
+                'Silverfen', 'Eagle Crag', 'Dunhallow'],
+        ],
         'build_order' => ['farmstead', 'granary', 'forge', 'square', 'library'],
         'unit_order' => ['levy'],
         'actions' => [
@@ -423,11 +428,6 @@ return [
             'hiremerchants' => ['weight' => 3],
             'hirescientists' => ['weight' => 3],
             'hiredruids' => ['weight' => 3],
-        ],
-        'names' => [
-            'players' => ['Aldric', 'Maelis', 'Brannoch', 'Isolde', 'Corwin', 'Tamsin', 'Hadrian', 'Elowen', 'Garrick', 'Linnet'],
-            'empires' => ['Highvale', 'Marrowmere', 'Glasswater', 'Falconreach', 'Thornwick County', 'Ravensmoor',
-                'Silverfen', 'Eagle Crag', 'Dunhallow'],
         ],
     ],
 

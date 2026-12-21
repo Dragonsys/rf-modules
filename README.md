@@ -129,6 +129,10 @@ request:
 - a [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Dragonsys_rf-modules) scan, whose quality gate a pull
   request must pass.
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) lists what a ruleset, a module or any other add-on must meet before I accept it.
+
 ## License
 
 Everything here is licensed under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)

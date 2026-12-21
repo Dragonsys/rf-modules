@@ -11,6 +11,7 @@ declare(strict_types=1);
  */
 $usage = "tests/empire/glassfalcon.php";
 require dirname(__DIR__) . "/lib/check.php";
+require dirname(__DIR__) . '/lib/computer.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;
@@ -146,5 +147,31 @@ $names = namesWork($engine, 'glassfalcon', "$dir/glassfalcon/lang/en.php", [
 ]);
 check('names', $names ?? [], []);
 check('themes', themeProblems($r, "$dir/glassfalcon/lang/en.php", 'heraldry:humanist glass:humanist / heraldry'), []);
+
+// Computer rulers (RealmForge 0.6, docs/RULESETS.md#computer-players): the `computer` section is checked by the schema
+// where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names, and
+// where the engine has the strategy, a ruler spends its months on the hiring the hints value most.
+$cfg = Rulesets::load('glassfalcon', $dir);
+computerNameChecks($cfg);
+if (computerEngine($r)) {
+    check('computer rulers spend most of their months hiring alchemists', computerFavourite($r, 8,
+        ['silver' => 75000, 'food' => 12000, 'stone' => 1000, 'weapons' => 2000, 'runes' => 125, 'lore' => 0]), 'hirealchemists');
+}
+
+
+// The ruler's own strategy class (src/FalconStrategy.php, RealmForge 0.6): the war before an attack, in states built the way
+// GET /api/v1/me shows them.
+if (computerEngine($r)) {
+    $strategy = new \RealmForge\Rulesets\Glassfalcon\FalconStrategy($r);
+    check('computer strategy: the config names the class, and it is a strategy',
+        [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['FalconStrategy', true]);
+    $view = ['empire' => ['status' => \RealmForge\Engine\Empire::ACTIVE, 'empire_id' => 1, 'turns' => 8,
+        'resources' => ['silver' => 500000, 'food' => 100000, 'stone' => 1000, 'weapons' => 20000, 'runes' => 5000, 'lore' => 0],
+        'meters' => [], 'units' => ['levy' => 500, 'sentinel' => 200, 'mage' => 5], 'population' => 10000, 'score' => 5000, 'protected_turns' => 0],
+        'modifiers' => ['totals' => []]];
+    $runs = computerSweep($strategy, $view, computerRivals([3002, 3003, 3004], land: 100),
+        ['wire' => ['turns' => ['action', 'times'], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []]]);
+    check('a ruler attacks, and every attack is preceded by a war declared on the same ruler', computerPreceded($runs, 'attack', 'computerWar'), [true, true]);
+}
 
 finish();

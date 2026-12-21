@@ -169,6 +169,14 @@ These need features the engine does not have yet (RealmForge's changes for them 
 - goods spoiling in transit, troops arriving weaker, and offers of sellswords (items 18 and 27);
 - group attacks, and play between servers (item 30).
 
+## Computer players
+
+From RealmForge 0.6 the server can run computer rulers here (older engines ignore the `computer` section of
+`config.php`). They play through the game's own actions: they build the farmstead, forge and town square first, train
+levies, cast spells, trade and attack, and they spend months hiring workers, the alchemists and merchants most.
+`src/FalconStrategy.php` adds the war a ruler must declare before an attack, which this game requires. No play in this
+game ends a round. Their names are in the county's own voice.
+
 ## Based on Falcon's Eye
 
 The Glass Falcon is based on **Falcon's Eye**, the BBS door game created by Mehul Patel and published by John Dailey
@@ -207,6 +215,7 @@ format and every config section.
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number, the county's own rules included (`labour`, `peoples`, `approval`, `research`, `storage`, `training`, `bank_interest`, `mine`, `walls`, `skyhold`, `books`) |
 | `src/FalconRuleset.php` | The rules of its own: the trades and their skill, the peoples' traits, approval, research, storage, training, the counting house, the mine, the walls and the sky hold |
+| `src/FalconStrategy.php` | How a computer ruler plays (RealmForge 0.6 and later): the engine's own play, with the war before an attack |
 | `lang/en.php` | The county's wording |
 | `README.md` | This page |
 

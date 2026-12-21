@@ -15,6 +15,7 @@ declare(strict_types=1);
 $usage = "tests/empire/cornerkings.php";
 require dirname(__DIR__) . "/lib/check.php";
 require dirname(__DIR__) . "/lib/dice.php";
+require dirname(__DIR__) . "/lib/computer.php";
 use RealmForge\Core\Csrf;
 use RealmForge\Core\GameError;
 use RealmForge\Core\Lang;
@@ -372,7 +373,7 @@ check('sabotage that works and fizzles over 1', str_contains($bad(static functio
 check('poor business for no hours', str_contains($bad(static function (array &$c): void { $c['corner']['sabotage']['hours'] = 0; }), 'corner.sabotage.hours'), true);
 check('a diner at no price', str_contains($bad(static function (array &$c): void { $c['corner']['diner']['price'] = 0; }), 'corner.diner.price'), true);
 check('a broke line that is not a number', str_contains($bad(static function (array &$c): void { $c['corner']['broke']['cash'] = '60'; }), 'corner.broke.cash'), true);
-check('a missing action', str_contains($bad(static function (array &$c): void { unset($c['ruleset_actions']['lookup']); }), 'ruleset_actions.lookup is missing'), true);
+check('a missing action', str_contains($bad(static function (array &$c): void { unset($c['ruleset_actions']['lookup'], $c['computer']['actions']['lookup']); }), 'ruleset_actions.lookup is missing'), true);
 check('the engine\'s own sections are still checked', str_contains($bad(static function (array &$c): void { $c['pace']['turns_per_day'] = 0; }), 'pace'), true);
 
 // ---------------------------------------------------------------- its wording and its pages
@@ -587,5 +588,120 @@ array_map('unlink', ["$tmp/engine/en.php", "$tmp/cornerkings/en.php"]);
 @rmdir("$tmp/engine");
 @rmdir("$tmp/cornerkings");
 @rmdir($tmp);
+
+// Computer vendors (RealmForge 0.6, docs/RULESETS.md#computer-players): the `computer` section is checked by the schema
+// where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names, and where
+// the engine has the strategy, a vendor never plays what `never` rules out, rival actions always carry a target, and the
+// same hints with `never` taken away do play those actions.
+$cfg = Rulesets::load('cornerkings', $dir);
+computerNameChecks($cfg);
+check('computer hints: the diner and letting a cook go are never played; rival actions name a rival',
+    [$cfg['computer']['actions']['dine'], $cfg['computer']['actions']['release'],
+        array_map(static fn (string $a): ?string => $cfg['computer']['actions'][$a]['target'] ?? null, ['lookup', 'theft', 'poach', 'police', 'sabotage'])],
+    [['never' => true], ['never' => true], array_fill(0, 5, 'rival')]);
+if (computerEngine($r)) {
+    $view = ['empire' => ['status' => Empire::ACTIVE, 'turns' => 540, 'resources' => ['cash' => 900000, 'permits' => 0],
+        'meters' => [], 'protected_turns' => 0, 'score' => 100, 'population' => 0, 'units' => []]];
+    // how often the engine's strategy plays each of the game's own actions: action => [times played, times with a target]
+    $played = static fn (\RealmForge\Rulesets\RulesetInterface $rules): array => computerPlayed(
+        new \RealmForge\Engine\Computer\EmpireStrategy($rules), $view, computerRivals([100, 100, 100]));
+    $p = $played($r);
+    check('the engine\'s own strategy, the fallback, never buys the diner or lets a cook go', [isset($p['dine']), isset($p['release'])], [false, false]);
+    check('they buy style and play rival actions only with a rival to play them on',
+        [isset($p['style']), array_sum(array_map(static fn (string $a): int => ($p[$a][0] ?? 0) - ($p[$a][1] ?? 0), ['lookup', 'theft', 'poach', 'police', 'sabotage'])),
+            array_sum(array_map(static fn (string $a): int => $p[$a][1] ?? 0, ['lookup', 'theft', 'poach', 'police', 'sabotage'])) > 0],
+        [true, 0, true]);
+    // each of the two, given a worth instead of `never`, is played
+    $without = static function (string $action) use ($cfg, $played): bool {
+        $loose = $cfg;
+        $loose['computer']['actions'][$action] = ['weight' => 10];
+        return isset($played(new CornerKingsRuleset($loose))[$action]);
+    };
+    check('without the hints that rule them out they would be played', [$without('dine'), $without('release')], [true, true]);
+}
+
+
+// The vendor's own strategy class (src/CornerKingsStrategy.php, RealmForge 0.6): it plays every action of the game with
+// judgment, in states built the way GET /api/v1/me shows them, and never the two that end or waste a game.
+if (computerEngine($r)) {
+    $strategy = new \RealmForge\Rulesets\Cornerkings\CornerKingsStrategy($r);
+    check('computer strategy: the config names the class, and it is a strategy',
+        [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['CornerKingsStrategy', true]);
+    $vendor = static fn (array $empire, array $view = []): array => ['empire' => $empire + ['status' => Empire::ACTIVE, 'empire_id' => 1, 'turns' => 540,
+        'resources' => ['cash' => 1000, 'permits' => 0], 'ranking_columns' => ['cooks' => 0], 'score' => 1000, 'meters' => [], 'protected_turns' => 0,
+        'population' => 0, 'units' => []]] + $view + ['modifiers' => ['totals' => []]];
+    // every move of the game's own actions over the personalities, difficulties and 15 seeds, at the steps given: a list of
+    // runs, each a list of [action, params], with the rivals' scores given
+    $sweep = static fn (array $view, array $scores, array $steps = [0, 1, 2], array $personalities = ['builder', 'raider', 'trader', 'turtle'],
+        array $refused = [], ?int $budget = null): array => computerSweep($strategy, $view, computerRivals($scores), ['steps' => $steps,
+        'personalities' => $personalities, 'refused' => $refused, 'budget' => $budget, 'acts' => true]);
+    $count = 'computerCount';
+    $values = static fn (array $runs, string $action, string $param): array => array_values(array_unique(array_map(static fn (array $m) => $m[1][$param] ?? null,
+        computerMoves($runs, $action))));
+    $each = static fn (array $runs, callable $test): bool => array_filter($runs, static fn (array $run): bool => !$test($run)) === [];
+    $minutes = static fn (array $run): int => array_sum(array_map(static fn (array $m): int => (int)max($r->rulesetActions()[$m[0]]['turns']), $run));
+
+    // a new vendor: a stand at 3rd & Main (the dearest that leaves a little of the thousand), then it hires; no permits without cooks
+    $runs = $sweep($vendor([]), [500, 400]);
+    $first = array_filter($runs, static fn (array $run): bool => ($run[0][0] ?? '') === 'stand');
+    check('a new vendor sets up a stand at 3rd & Main first, and hires after it', [count($first) > 0, $values($first, 'stand', 'amount'),
+        $each($first, static function (array $run): bool {
+            $names = array_column($run, 0);
+            return array_search('stand', $names, true) < array_search('hire', $names, true);
+        })], [true, [3], true]);
+    check('...and buys no permits and poaches from nobody before it has a cook', [$count($runs, 'permits'), $count($runs, 'poach')], [0, 0]);
+    // a vendor with cooks and a little money: permits for every cook and four to spare, the next style item, hires, poaching
+    $mid = $vendor(['resources' => ['cash' => 30000, 'permits' => 2], 'ranking_columns' => ['cooks' => 6], 'score' => 25000]);
+    $runs = $sweep($mid, [30000, 20000]);
+    check('a vendor with 6 cooks and 2 permits buys 8 more, so each cook and four to spare are covered',
+        [$values($runs, 'permits', 'amount')], [[8]]);
+    check('...moves its stand to 7th & Main when it is worth twelve times what that costs', [$values($runs, 'stand', 'amount')], [[7]]);
+    check('...buys style, hires and poaches', [$count($runs, 'style') > 0, $count($runs, 'hire') > 0, $count($runs, 'poach') > 0], [true, true, true]);
+    $near = $vendor(['resources' => ['cash' => 30000, 'permits' => 2], 'ranking_columns' => ['cooks' => 6], 'score' => 40000]);
+    check('it does not try a stand when it is worth nearly the next step: it may stand there and cannot see it',
+        $count($sweep($near, [30000]), 'stand'), 0);
+    $sabotaged = $vendor(['resources' => ['cash' => 30000, 'permits' => 2], 'ranking_columns' => ['cooks' => 6], 'score' => 40000],
+        ['modifiers' => ['totals' => ['income' => 0.5]]]);
+    check('after a rival wrecks its stand (its income halved) it sets one up again', $count($sweep($sabotaged, [30000]), 'stand') > 0, true);
+    $covered = $vendor(['resources' => ['cash' => 30000, 'permits' => 7], 'ranking_columns' => ['cooks' => 3], 'score' => 20000]);
+    check('permits that cover the cooks are not bought again', $count($sweep($covered, [30000]), 'permits'), 0);
+    $full = $vendor(['resources' => ['cash' => 30000, 'permits' => 24], 'ranking_columns' => ['cooks' => 20], 'score' => 90000]);
+    $runs = $sweep($full, [30000]);
+    check('with twenty cooks it neither hires nor poaches', [$count($runs, 'hire'), $count($runs, 'poach')], [0, 0]);
+    // the round: the diner is never bought, whatever the vendor holds, and no cook is let go
+    $runs = [];
+    foreach ([[0, 0], [20, 24], [8, 12]] as [$cooks, $permits]) {
+        $rich = $vendor(['resources' => ['cash' => 60000000, 'permits' => $permits], 'ranking_columns' => ['cooks' => $cooks], 'score' => 60000000 + $cooks * 3500]);
+        array_push($runs, ...$sweep($rich, [30000, 5000000], [0, 1, 2, 3]));
+    }
+    check('a rich vendor never buys the diner, which would end the round, and never lets a cook go',
+        [$count($runs, 'dine'), $count($runs, 'release'), $count($runs, 'style') > 0, $count($runs, 'stand') > 0], [0, 0, true, true]);
+    // rivals
+    $poor = $vendor(['resources' => ['cash' => 300, 'permits' => 6], 'ranking_columns' => ['cooks' => 4], 'score' => 14000]);
+    $runs = $sweep($poor, [400000, 50000], [0, 1], ['raider']);
+    check('a raider with little to lose and a rich rival tries a pickpocket, a police tip and sabotage',
+        [$count($runs, 'theft') > 0, $count($runs, 'police') > 0, $count($runs, 'sabotage') > 0], [true, true, true]);
+    $loaded = $vendor(['resources' => ['cash' => 3000000, 'permits' => 6], 'ranking_columns' => ['cooks' => 4], 'score' => 3014000]);
+    check('a vendor with much to lose never picks a pocket (a thief caught loses all its cash)',
+        $count($sweep($loaded, [400000, 50000], [0, 1], ['raider']), 'theft'), 0);
+    $bold = $vendor(['resources' => ['cash' => 60000, 'permits' => 6], 'ranking_columns' => ['cooks' => 4], 'score' => 74000]);
+    $runs = $sweep($bold, [400000, 50000], [1], ['raider']);
+    $bribes = array_filter($runs, static fn (array $run): bool => in_array('bribe', array_column($run, 0), true));
+    check('a vendor with cash to spare looks a rival up, then bribes the inspector against one of its cooks',
+        [count($bribes) > 0, $each($bribes, static function (array $run): bool {
+            $names = array_column($run, 0);
+            $i = array_search('bribe', $names, true);
+            return $names[$i - 1] === 'lookup' && $run[$i - 1][1]['target'] === $run[$i][1]['target']
+                && preg_match('/^cook_(\d+)$/', (string)$run[$i][1]['item'], $m) === 1 && $m[1] >= 1 && $m[1] <= 20;
+        })], [true, true]);
+    $runs = $sweep($mid, [400000, 50000], [0, 1, 2], ['builder']);
+    check('a builder poaches but never steals, tips the police, sabotages or bribes',
+        [$count($runs, 'poach') > 0, $count($runs, 'theft') + $count($runs, 'police') + $count($runs, 'sabotage') + $count($runs, 'bribe')], [true, 0]);
+    // the evening has 540 minutes, and a session its share of them
+    $runs = $sweep($mid, [400000, 50000], [0, 1, 2], ['builder', 'raider'], [], 100);
+    check('a session plays no more minutes than its budget', max(array_map($minutes, $runs)) <= 100, true);
+    check('a move the game refused in the session is not tried again',
+        $count($sweep($mid, [30000], [0, 1], ['builder'], [(new \RealmForge\Core\ComputerMove('act', ['action' => 'style']))->signature()]), 'style'), 0);
+}
 
 finish();

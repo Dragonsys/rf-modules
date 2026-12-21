@@ -117,6 +117,24 @@ editor shows only the standard fields. Every field keeps to the `corner` limits,
 
 The log of what rivals did since the last night is not editable; the night's run clears it.
 
+## Computer players
+
+From RealmForge 0.6 the server can run computer vendors here (older engines ignore the `computer` section of
+`config.php`). `src/CornerKingsStrategy.php` plays them the way a vendor plays a street:
+
+- A new vendor sets up a stand first, then hires. It moves to a better street when its worth is some twelve times what
+  the stand costs, and never when it would only be guessing (the game does not show a vendor its street or its style, so
+  it works from its cash, its worth and its cooks, and tries again the next night after a rival wrecks its stand).
+- It buys health permits for every cook and a few to spare, the next style item when the cash is there, and hires and
+  poaches cooks (poaching from a rival that is worth about as much as it is, never before it has a cook of its own).
+- A raider most, and a trader a little, looks a rival up and robs, tips the police about, sabotages or bribes the
+  inspector against one of its cooks, by what each is worth (a builder or a turtle only poaches): it picks a pocket only
+  when it has little to lose, since a thief who is caught loses all its cash, and sabotages only when it can afford it.
+- It never dines at The Golden Griddle, so a computer vendor cannot end the round, and it never lets a cook go, since a
+  cook costs nothing and only the diner would need her gone.
+
+Their names are street-food names.
+
 ## Based on PimpWars
 
 Corner Kings is based on **PimpWars**, the BBS door game written by Paul J. Martino and published by Ahpah Software in
@@ -157,6 +175,7 @@ format and every config section.
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number: the clock, the actions' minutes, the two themes, the pictures, and the `corner` section with the prices, the odds and the cooks' names |
 | `src/CornerKingsRuleset.php` | The rules of its own: stands, style, permits, hiring and letting go, the night's takings, theft, poaching, the inspector, the police, sabotage, looking up and buying the diner, the daily-profit score, going broke, and a check of the `corner` section |
+| `src/CornerKingsStrategy.php` | How a computer vendor plays (RealmForge 0.6 and later): the stand, permits, style, hiring and the rival actions |
 | `lang/en.php` | The game's wording |
 | `views/empire/show.php` | The Vendor page |
 | `views/empire/actions-actions.php` | The Street work page |

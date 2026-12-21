@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 $usage = 'tests/empire/sovereign.php';
 require dirname(__DIR__) . '/lib/check.php';
+require dirname(__DIR__) . '/lib/computer.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\EmpireState;
@@ -173,5 +174,9 @@ $names = namesWork($engine, 'sovereign', "$dir/sovereign/lang/en.php", [
 ]);
 check('names', $names ?? [], []);
 check('themes', themeProblems($r, "$dir/sovereign/lang/en.php", 'deepspace:system bridge:mono / deepspace'), []);
+
+// Computer rulers (RealmForge 0.6, docs/RULESETS.md#computer-players): the `computer` section is checked by the schema
+// where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names.
+computerNameChecks(Rulesets::load('sovereign', $dir));
 
 finish();

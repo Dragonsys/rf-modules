@@ -14,6 +14,7 @@ declare(strict_types=1);
  */
 $usage = "tests/empire/baronies.php";
 require dirname(__DIR__) . "/lib/check.php";
+require dirname(__DIR__) . "/lib/computer.php";
 use RealmForge\Core\Rulesets;
 use RealmForge\Core\Random;
 use RealmForge\Core\GameError;
@@ -409,5 +410,65 @@ $names = namesWork($engine, 'baronies', "$dir/baronies/lang/en.php", [
 ]);
 check('names', $names ?? [], []);
 check('themes', themeProblems($r, "$dir/baronies/lang/en.php", 'ember:serif charter:serif / ember'), []);
+
+// Computer barons (RealmForge 0.6, docs/RULESETS.md#computer-players): the `computer` section is checked by the schema
+// where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names.
+$cfg = Rulesets::load('baronies', $dir);
+computerNameChecks($cfg);
+
+// The baron's own strategy class (src/BaronyStrategy.php, RealmForge 0.6): the feast, the bounty and clearing waste, the war
+// before an attack, and the ops of the spies, in states built the way GET /api/v1/me shows them.
+if (computerEngine($r)) {
+    $strategy = new \RealmForge\Rulesets\Baronies\BaronyStrategy($r);
+    check('computer strategy: the config names the class, and it is a strategy',
+        [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['BaronyStrategy', true]);
+    $baron = static fn (array $empire): array => ['empire' => $empire + ['status' => \RealmForge\Engine\Empire::ACTIVE, 'empire_id' => 1, 'turns' => 8,
+        'resources' => ['gold' => 200000, 'food' => 100000, 'tech' => 0, 'deposits' => 0], 'meters' => ['support' => 100, 'morale' => 100],
+        'unrest' => 'loyal', 'land' => ['coast' => 0, 'waste' => 0], 'units' => [], 'population' => 10000, 'score' => 5000, 'protected_turns' => 0],
+        'raiders' => ['camps' => ['camp1']], 'modifiers' => ['totals' => []]];
+    // every move over the personalities, difficulties and 15 seeds, at the options given (see computerSweep)
+    $sweep = static fn (array $view, array $opts = []): array => computerSweep($strategy, $view, computerRivals([3002, 3003, 3004], land: 100), $opts + [
+        'wire' => ['turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount'], 'cast' => [], 'attack' => [], 'raid' => [],
+            'scout' => [], 'declare_war' => [], 'train' => [], 'build' => [], 'buy_land' => []]]);
+    $acts = static fn (array $runs, string $action): array => array_values(array_filter(computerMoves($runs, 'act'),
+        static fn (array $m): bool => $m[1]['action'] === $action));
+    $amounts = static fn (array $moves): array => array_values(array_unique(array_map(static fn (array $m): int => (int)$m[1]['amount'], $moves)));
+    $items = $r->rulesetActions()['clear_waste']['items'];
+
+    // waste: cleared into a kind of region the game offers, as many acres as the baron has and a share of its gold pays for
+    $waste = $acts($sweep($baron(['land' => ['coast' => 0, 'waste' => 20]])), 'clear_waste');
+    check('a baron with 20 regions of waste and gold clears them into a kind of region the game offers',
+        [$amounts($waste), array_values(array_diff(array_unique(array_map(static fn (array $m): string => $m[1]['item'], $waste)), $items))], [[20], []]);
+    check('...and with no waste, or 400 gold, clears none',
+        [count($acts($sweep($baron([])), 'clear_waste')), count($acts($sweep($baron(['land' => ['waste' => 20], 'resources' => ['gold' => 400, 'food' => 100000]])), 'clear_waste'))],
+        [0, 0]);
+    // the feast: to loyal (90), when the people are not
+    $riot = $sweep($baron(['meters' => ['support' => 40, 'morale' => 100], 'unrest' => 'rioting']));
+    check('a baron whose people are rioting (support 40) holds a feast for 5 lots of 10 points', $amounts($acts($riot, 'feast')), [5]);
+    $coastal = $sweep($baron(['meters' => ['support' => 70, 'morale' => 100], 'unrest' => 'uneasy', 'land' => ['coast' => 10, 'waste' => 0]]));
+    check('...a baron with salt coasts and uneasy people holds one for 2 lots, and one with no coast does not',
+        [$amounts($acts($coastal, 'feast')), count($acts($sweep($baron(['meters' => ['support' => 70, 'morale' => 100], 'unrest' => 'uneasy'])), 'feast'))], [[2], 0]);
+    check('...and loyal people get no feast', count($acts($sweep($baron([])), 'feast')), 0);
+    // the bounty: when the troops have lost heart and there are troops
+    $low = $sweep($baron(['meters' => ['support' => 100, 'morale' => 30], 'units' => ['infantry' => 100]]));
+    check('a baron with 100 infantry and morale 30 pays a bounty of 6 lots of 10 points', $amounts($acts($low, 'bounty')), [6]);
+    check('...none with no troops, and none when the morale is high', [count($acts($sweep($baron(['meters' => ['support' => 100, 'morale' => 30]])), 'bounty')),
+        count($acts($sweep($baron(['units' => ['infantry' => 100]])), 'bounty'))], [0, 0]);
+    check('...and none with too little gold: a session spends a share of it',
+        count($acts($sweep($baron(['meters' => ['support' => 20, 'morale' => 20], 'units' => ['infantry' => 100], 'resources' => ['gold' => 8000, 'food' => 100000]])), 'bounty')), 0);
+    // wars: every attack comes after a war declared on the same empire
+    $army = $baron(['units' => ['infantry' => 500, 'jet' => 200, 'tank' => 50, 'spy' => 5], 'resources' => ['gold' => 5000000, 'food' => 100000, 'tech' => 0, 'deposits' => 0]]);
+    check('a raider attacks, and every attack is preceded by a war declared on the same baron',
+        computerPreceded($sweep($army, ['personalities' => ['raider'], 'difficulties' => ['normal', 'hard']]), 'attack', 'computerWar'), [true, true]);
+    // the spies: ops are cast with them, never without
+    $casts = computerMoves($sweep($army, ['personalities' => ['builder', 'raider']]), 'cast');
+    check('a baron with spies casts ops, only ones the game has, with a rival for the ones that need one', [count($casts) > 0,
+        array_values(array_filter($casts, static fn (array $m): bool => !isset($r->ops()[$m[1]['op']]) || (($r->ops()[$m[1]['op']]['target'] ?? 'enemy') === 'enemy') !== isset($m[1]['target'])))],
+        [true, []]);
+    $unarmed = $baron(['units' => ['infantry' => 500], 'resources' => ['gold' => 5000000, 'food' => 100000, 'tech' => 0, 'deposits' => 0]]);
+    check('...and one with none casts none', computerCount($sweep($unarmed), 'cast'), 0);
+    check('a baron with spies scouts the camp before it raids it', computerPreceded($sweep($army, ['personalities' => ['raider'],
+        'difficulties' => ['normal', 'hard']]), 'raid', static fn (array $m): array => ['scout', ['op' => 'scout_camp', 'camp' => $m[1]['camp']]]), [true, true]);
+}
 
 finish();

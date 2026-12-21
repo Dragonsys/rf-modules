@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 $usage = 'tests/empire/shires.php';
 require dirname(__DIR__) . '/lib/check.php';
+require dirname(__DIR__) . '/lib/computer.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;
@@ -155,5 +156,34 @@ $names = namesWork($engine, 'shires', "$dir/shires/lang/en.php", [
 ]);
 check('names', $names ?? [], []);
 check('themes', themeProblems($r, "$dir/shires/lang/en.php", 'meadow:humanist hearthside:humanist / meadow'), []);
+
+// Computer lords (RealmForge 0.6, docs/RULESETS.md#computer-players): the `computer` section is checked by the schema
+// where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names, and
+// where the engine has the strategy, a lord spends its days on the harvest the hints value most.
+$cfg = Rulesets::load('shires', $dir);
+computerNameChecks($cfg);
+if (computerEngine($r)) {
+    check('computer lords spend most of their days on the harvest', computerFavourite($r, 20, ['silver' => 6000, 'grain' => 250]), 'harvest');
+}
+
+
+// The lord's own strategy class (src/ShiresStrategy.php, RealmForge 0.6): the war before an attack and the ops of the
+// informers, in states built the way GET /api/v1/me shows them.
+if (computerEngine($r)) {
+    $strategy = new \RealmForge\Rulesets\Shires\ShiresStrategy($r);
+    check('computer strategy: the config names the class, and it is a strategy',
+        [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['ShiresStrategy', true]);
+    $lord = static fn (array $units): array => ['empire' => ['status' => \RealmForge\Engine\Empire::ACTIVE, 'empire_id' => 1, 'turns' => 20,
+        'resources' => ['silver' => 5000000, 'grain' => 100000], 'meters' => [], 'units' => $units, 'population' => 10000, 'score' => 5000,
+        'protected_turns' => 0], 'modifiers' => ['totals' => []]];
+    $sweep = static fn (array $units): array => computerSweep($strategy, $lord($units), computerRivals([3002, 3003, 3004], land: 100), ['wire' => [
+        'turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount'], 'cast' => [], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []]]);
+    $runs = $sweep(['militia' => 500, 'bowman' => 200, 'lancer' => 50, 'informer' => 5]);
+    $casts = computerMoves($runs, 'cast');
+    check('a lord attacks, and every attack is preceded by a war declared on the same lord', computerPreceded($runs, 'attack', 'computerWar'), [true, true]);
+    check('a lord with informers casts ops, only ones the game has, with a rival for each (all are against an enemy)', [count($casts) > 0,
+        array_values(array_filter($casts, static fn (array $m): bool => !isset($r->ops()[$m[1]['op']]) || !isset($m[1]['target'])))], [true, []]);
+    check('...and one with none casts none', computerCount($sweep(['militia' => 500]), 'cast'), 0);
+}
 
 finish();

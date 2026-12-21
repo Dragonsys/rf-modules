@@ -192,6 +192,32 @@ return [
         'idle_action' => 'delete',
     ],
 
+    // Computer lords (RealmForge 0.6, docs/RULESETS.md#computer-players). The strategy cannot read what the shire's class
+    // does with a harvest, a dig, a rally or a day of study, so each hint says what that day is worth in plain turns. Harvest
+    // and study must be high: below about 4 exploring outscores them. They build fields and cottages first and train
+    // militia and bowmen before the dearer troops. src/ShiresStrategy.php adds the war a lord must declare before an attack
+    // (diplomacy.require_war) and the ops of its informers, which the engine's strategy never plays.
+    'computer' => [
+        'strategy' => 'ShiresStrategy',
+        'build_order' => ['field', 'cottage', 'market', 'mine', 'keep'],
+        'names' => [
+            'players' => ['Edda', 'Hobb', 'Maud', 'Tuck', 'Wynne', 'Alder', 'Bramble', 'Perrin', 'Rowan', 'Tansy'],
+            'empires' => ['Applewick', 'Millbrook Shire', 'Thistledown', 'Barley Cross', 'Hollyhock Green', 'Larkspur Dale',
+                'Dunmere', 'Willowby', 'Cloverfield'],
+        ],
+        'unit_order' => ['militia', 'bowman', 'lancer'],
+        'actions' => [
+            'harvest' => ['weight' => 9],
+            'dig' => ['weight' => 6],
+            'rally' => ['weight' => 4],
+            'study_fields' => ['weight' => 6],
+            'study_trade' => ['weight' => 6],
+            'study_mines' => ['weight' => 5],
+            'study_housing' => ['weight' => 5],
+            'study_arms' => ['weight' => 5],
+        ],
+    ],
+
     'honours' => ['acres' => 'land', 'armies' => 'military', 'folk' => 'population'],
 
     // Worth: 10 an acre, 1 a person, the buildings by a hundredth of their price, troops by a hundredth of theirs and

@@ -167,20 +167,19 @@ if (computerEngine($r)) {
 }
 
 
-// The lord's own strategy class (src/ShiresStrategy.php, RealmForge 0.6): the war before an attack and the ops of the
-// informers, in states built the way GET /api/v1/me shows them.
+// The war before an attack and the ops of the informers, which the engine's own strategy plays (the game has no strategy class
+// of its own), in states built the way GET /api/v1/me shows them.
 if (computerEngine($r)) {
-    $strategy = new \RealmForge\Rulesets\Shires\ShiresStrategy($r);
-    check('computer strategy: the config names the class, and it is a strategy',
-        [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['ShiresStrategy', true]);
+    $strategy = new \RealmForge\Engine\Computer\EmpireStrategy($r);
+    check('computer strategy: the config names no class, so the engine\'s own strategy plays', isset($cfg['computer']['strategy']), false);
     $lord = static fn (array $units): array => ['empire' => ['status' => \RealmForge\Engine\Empire::ACTIVE, 'empire_id' => 1, 'turns' => 20,
         'resources' => ['silver' => 5000000, 'grain' => 100000], 'meters' => [], 'units' => $units, 'population' => 10000, 'score' => 5000,
         'protected_turns' => 0], 'modifiers' => ['totals' => []]];
-    $sweep = static fn (array $units): array => computerSweep($strategy, $lord($units), computerRivals([3002, 3003, 3004], land: 100), ['wire' => [
-        'turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount'], 'cast' => [], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []]]);
-    $runs = $sweep(['militia' => 500, 'bowman' => 200, 'lancer' => 50, 'informer' => 5]);
-    $casts = computerMoves($runs, 'cast');
-    check('a lord attacks, and every attack is preceded by a war declared on the same lord', computerPreceded($runs, 'attack', 'computerWar'), [true, true]);
+    $wire = ['turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount'], 'cast' => [], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []];
+    $sweep = static fn (array $units): array => computerSweep($strategy, $lord($units), computerRivals([3002, 3003, 3004], land: 100), ['wire' => $wire]);
+    $army = ['militia' => 500, 'bowman' => 200, 'lancer' => 50, 'informer' => 5];
+    $casts = computerMoves($sweep($army), 'cast');
+    computerWarChecks($strategy, $lord($army), $wire, 'a lord');
     check('a lord with informers casts ops, only ones the game has, with a rival for each (all are against an enemy)', [count($casts) > 0,
         array_values(array_filter($casts, static fn (array $m): bool => !isset($r->ops()[$m[1]['op']]) || !isset($m[1]['target'])))], [true, []]);
     check('...and one with none casts none', computerCount($sweep(['militia' => 500]), 'cast'), 0);

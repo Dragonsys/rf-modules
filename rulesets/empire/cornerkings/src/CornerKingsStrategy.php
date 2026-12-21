@@ -19,7 +19,8 @@ use RealmForge\Rulesets\RulesetInterface;
  * The engine shows a computer player what a person sees in GET /api/v1/me, which does not carry the vendor's own state (the
  * street of its stand, its style items, its cooks). The vendor therefore reads what it can see (cash, health permits, the
  * number of cooks, the daily profit, the minutes left and whether a rival's sabotage has cut its income) and, for the rest,
- * tries a move the game refuses for nothing when it does not fit: a refused move costs no minutes and nothing else.
+ * tries a move the game refuses for nothing when it does not fit: a refused move costs no minutes and nothing else. (The
+ * context also carries the empire's own ruleset state in `extra`, which this class does not read yet.)
  *
  * What it plays, in this order (the minutes of the evening are what it has):
  * - A stand: the first on its first evening, a new one after sabotage, and a better street whenever the stand costs a

@@ -373,9 +373,9 @@ return [
 
     // Computer barons (RealmForge 0.6, docs/RULESETS.md#computer-players). The engine's strategy weighs 10,000 gold for a
     // feast or 500 for a region cleared as more than they give, so no hint could make it play them; src/BaronyStrategy.php
-    // plays the feast, the bounty and clearing waste from the meters and the waste a baron has. It also adds the war a baron
-    // must declare before an attack (diplomacy.require_war) and the ops of its spies, which the engine's strategy never plays.
-    // They train infantry and turrets before the dearer troops.
+    // plays the feast, the bounty and clearing waste from the meters and the waste a baron has, and scouts a raider camp
+    // before a raid. The engine's strategy does the rest, the war this game requires before an attack (diplomacy.require_war)
+    // and the spies' ops included. They train infantry and turrets before the dearer troops.
     'computer' => [
         'strategy' => 'BaronyStrategy',
         'names' => [

@@ -50,15 +50,27 @@ function computerNameChecks(array $cfg): void
 
 /**
  * The rivals a context lists, as GET /api/v1/me shows them: a closure that gives one rival for each score, numbered from 2 (or
- * by $ids), named "<label><number>".
+ * by $ids), named "<label><number>", with the `war` flag the engine sets (true for the ids in $war, the empires already at war
+ * with the player).
  * @param list<int> $scores
  * @param ?list<int> $ids
+ * @param list<int> $war
  */
-function computerRivals(array $scores, string $label = 'Rival', int $land = 0, ?array $ids = null): \Closure
+function computerRivals(array $scores, string $label = 'Rival', int $land = 0, ?array $ids = null, array $war = []): \Closure
 {
     return static fn (): array => array_map(static fn (int $id, int $score): array => ['empire_id' => $id, 'name' => "$label$id", 'rank' => $id,
-        'score' => $score, 'land' => $land, 'protected' => false, 'range' => false, 'friend' => false, 'distance' => null, 'reach' => true],
-        $ids ?? range(2, 1 + count($scores)), $scores);
+        'score' => $score, 'land' => $land, 'protected' => false, 'range' => false, 'friend' => false, 'distance' => null, 'reach' => true,
+        'war' => in_array($id, $war, true)], $ids ?? range(2, 1 + count($scores)), $scores);
+}
+
+/**
+ * The `wars` of a view, as the engine shows them: one war for each id, declared by the player.
+ * @param list<int> $ids
+ * @return list<array{other_id:int,declared_by_me:bool}>
+ */
+function computerWars(array $ids): array
+{
+    return array_map(static fn (int $id): array => ['other_id' => $id, 'declared_by_me' => true], $ids);
 }
 
 /**
@@ -167,8 +179,44 @@ function computerPreceded(array $runs, string $action, callable $before): array
     return [$played > 0, $preceded];
 }
 
-/** The war an attack must come after: declared on the same empire. */
-function computerWar(array $attack): array
+/**
+ * Whether the runs attack, and whether every attack's target is at war with the player: a war declared on it earlier in the
+ * run, or one in $war already (the ids the view and the rivals list as at war).
+ * @param list<int> $war
+ * @return array{0:bool,1:bool} [an attack was played at all, every one had its war]
+ */
+function computerWarred(array $runs, array $war = []): array
 {
-    return ['declare_war', ['target' => $attack[1]['target']]];
+    $played = 0;
+    $warred = true;
+    foreach ($runs as $run) {
+        $declared = $war;
+        foreach ($run as [$action, $params]) {
+            if ($action === 'declare_war') {
+                $declared[] = $params['target'];
+            } elseif ($action === 'attack') {
+                $played++;
+                $warred = $warred && in_array($params['target'], $declared, true);
+            }
+        }
+    }
+    return [$played > 0, $warred];
+}
+
+/**
+ * The war checks a game that requires war before an attack shares, for a strategy and a view of an empire that can attack: it
+ * attacks, every attack comes after a war on its target, and a rival already at war (3002, in the view's `wars` and the rivals'
+ * flag) is attacked and never declared on again, since the game refuses a second war on one it fights already.
+ * @param array<string,mixed> $view
+ * @param array<string,list<string>> $wire the actions the context says the game has (it needs attack and declare_war)
+ */
+function computerWarChecks(\RealmForge\Core\ComputerStrategy $strategy, array $view, array $wire, string $who): void
+{
+    $opts = ['wire' => $wire, 'personalities' => ['raider'], 'difficulties' => ['normal', 'hard']];
+    check("$who attacks, and every attack comes after a war declared on its target",
+        computerWarred(computerSweep($strategy, $view, computerRivals([3002, 3003, 3004], land: 100), $opts)), [true, true]);
+    $runs = computerSweep($strategy, ['wars' => computerWars([3002])] + $view, computerRivals([3002, 3003, 3004], land: 100, war: [3002]), $opts);
+    check("...and never declares a war on one it is at war with already",
+        array_values(array_filter(computerMoves($runs, 'declare_war'), static fn (array $m): bool => $m[1]['target'] === 3002)), []);
+    check('...and still attacks, only ones it is at war with or has declared on', computerWarred($runs, [3002]), [true, true]);
 }

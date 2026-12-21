@@ -183,9 +183,9 @@ adds what the engine's own strategy cannot do for this game:
 - a baron holds a feast when its people are uneasy or rioting (or when its coasts are fading with their support), pays
   a bounty when its troops have lost heart, and clears waste into the kind of region it needs most, each only when the
   gold allows and never for more than a session's share of it;
-- it declares war on a baron before it attacks it, since this game requires one;
-- its spies cast the ops (it scouts a camp before it raids it, and weighs the rest by its temper), where the engine's
-  strategy would never find the unit that casts them.
+- a baron with spies scouts a camp before it raids it.
+
+The engine's own strategy declares the war this game requires before an attack, and casts the ops with its spies.
 
 A computer baron never makes a play that ends a round, and none in this game does. Their names come from the Ashen
 Baronies' own word lists.
@@ -227,7 +227,7 @@ format and every config section.
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number |
 | `src/BaronyRuleset.php` | The rules of its own: ore ridges speeding the foundries (`region_bonuses`), the tech level (`tech`), coasts that fade with support (`support_output`), the tax drag on growth (`tax_drag`), sun flats that swing with the weather (`weather_output`), the army's morale (`army_morale`), guerrilla strength (`army_scaling`), the missiles' damage and the turrets that shoot them down (`missiles`, `interception`), and an army-less barony overrun in battle |
-| `src/BaronyStrategy.php` | How a computer baron plays (RealmForge 0.6 and later): the feast, the bounty, clearing waste, the war before an attack and the spies' ops |
+| `src/BaronyStrategy.php` | How a computer baron plays (RealmForge 0.6 and later): the feast, the bounty, clearing waste and scouting a camp before a raid |
 | `lang/en.php` | The barony's wording |
 | `README.md` | This page |
 | `assets/` | The pictures, WebP: `logo.webp`, `banner.webp` and one icon for each region, unit, op, attack and resource |

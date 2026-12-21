@@ -70,8 +70,9 @@ return [
     ],
 
     // Computer gods (RealmForge 0.6, docs/RULESETS.md#computer-players). src/SeventhStrategy.php plays every action of the
-    // game with a god's judgment: devising, an ally and a day's work with it, an enemy, respect, miracles and rests, and
-    // banishing and ending a god when the odds are good. It never plays what could end the round: banishing, ending and a
+    // game with a god's judgment, from the god's own state (its miracles and peak, its enemies, its ally and the day it
+    // worked with it, the respect it has shown) and the rankings' respect and miracles: devising, an ally and a day's work
+    // with it, an enemy, respect, miracles and rests, and banishing and ending a god when the odds are good. It never plays what could end the round: banishing, ending and a
     // miracle that could strike a god down are played only while enough gods are left that losing one does not bring the
     // round to its last two gods, which go to the final battle.
     // The hints below are for the engine's own strategy, which plays the actions blind and takes over if the class cannot be

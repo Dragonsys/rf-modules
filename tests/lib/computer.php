@@ -51,16 +51,29 @@ function computerNameChecks(array $cfg): void
 /**
  * The rivals a context lists, as GET /api/v1/me shows them: a closure that gives one rival for each score, numbered from 2 (or
  * by $ids), named "<label><number>", with the `war` flag the engine sets (true for the ids in $war, the empires already at war
- * with the player).
+ * with the player) and the `columns` of the rankings (the nth of $columns, a rival's ranking columns, for the nth rival).
  * @param list<int> $scores
  * @param ?list<int> $ids
  * @param list<int> $war
+ * @param list<array<string,int>> $columns
  */
-function computerRivals(array $scores, string $label = 'Rival', int $land = 0, ?array $ids = null, array $war = []): \Closure
+function computerRivals(array $scores, string $label = 'Rival', int $land = 0, ?array $ids = null, array $war = [], array $columns = []): \Closure
 {
-    return static fn (): array => array_map(static fn (int $id, int $score): array => ['empire_id' => $id, 'name' => "$label$id", 'rank' => $id,
+    return static fn (): array => array_map(static fn (int $id, int $score, int $i): array => ['empire_id' => $id, 'name' => "$label$id", 'rank' => $id,
         'score' => $score, 'land' => $land, 'protected' => false, 'range' => false, 'friend' => false, 'distance' => null, 'reach' => true,
-        'war' => in_array($id, $war, true)], $ids ?? range(2, 1 + count($scores)), $scores);
+        'war' => in_array($id, $war, true), 'columns' => $columns[$i] ?? []], $ids ?? range(2, 1 + count($scores)), $scores, array_keys($scores));
+}
+
+/**
+ * A view that carries the empire's own ruleset state, the `extra` the engine's context gives a strategy: computerSweep() takes it
+ * out of the view again and gives it to the context.
+ * @param array<string,mixed> $view
+ * @param array<string,mixed> $extra
+ * @return array<string,mixed>
+ */
+function computerExtra(array $view, array $extra): array
+{
+    return ['_extra' => $extra] + $view;
 }
 
 /**
@@ -76,7 +89,8 @@ function computerWars(array $ids): array
 /**
  * Every move a strategy makes over the personalities, difficulties and seeds, at the steps given: a list of runs, each a list of
  * moves. Options: personalities, difficulties, seeds (how many, 15), steps ([0]), budget (the view's turns), refused (moves the
- * game refused), wire (the actions the context says the game has), and acts: only the moves of the game's own actions
+ * game refused), wire (the actions the context says the game has), extra (the empire's own state, or the `_extra` of the view, see
+ * computerExtra()), now (the context's clock) and acts: only the moves of the game's own actions
  * ('act'), as [the action's name, its params] instead of [the move's action, its params].
  * @param array<string,mixed> $view
  * @return list<list<array{0:string,1:array<string,mixed>}>>
@@ -84,6 +98,8 @@ function computerWars(array $ids): array
 function computerSweep(\RealmForge\Core\ComputerStrategy $strategy, array $view, \Closure $rivals, array $opts = []): array
 {
     $dice = new SeededRandom();
+    $extra = $opts['extra'] ?? $view['_extra'] ?? [];
+    unset($view['_extra']);
     $wire = $opts['wire'] ?? ['turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount']];
     $runs = [];
     foreach ($opts['personalities'] ?? ['builder', 'raider', 'trader', 'turtle'] as $personality) {
@@ -91,8 +107,8 @@ function computerSweep(\RealmForge\Core\ComputerStrategy $strategy, array $view,
             for ($seed = 1; $seed <= ($opts['seeds'] ?? 15); $seed++) {
                 foreach ($opts['steps'] ?? [0] as $step) {
                     $dice->seed($seed);
-                    $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view, $wire, 1_800_000_000,
-                        $opts['budget'] ?? (int)$view['empire']['turns'], $step, $opts['refused'] ?? [], $dice, $rivals);
+                    $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view, $wire, $opts['now'] ?? 1_800_000_000,
+                        $opts['budget'] ?? (int)$view['empire']['turns'], $step, $opts['refused'] ?? [], $dice, $rivals, $extra);
                     $moves = $strategy->decide($context);
                     if ($opts['acts'] ?? false) {
                         $runs[] = array_map(static fn (\RealmForge\Core\ComputerMove $m): array => [(string)$m->params['action'], $m->params],

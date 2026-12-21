@@ -662,18 +662,21 @@ if (computerEngine($r)) {
     $strategy = new \RealmForge\Rulesets\Seventh\SeventhStrategy($r);
     check('computer strategy: the config names the class, and it is a strategy',
         [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['SeventhStrategy', true]);
-    // a god's view: followers, energy and respect are resources, the miracles it has devised are a ranking column
-    $god = static fn (int $followers, int $tier, int $energy = 100, int $id = 1): array => ['empire' => ['status' => Empire::ACTIVE, 'empire_id' => $id,
-        'turns' => 10, 'resources' => ['followers' => $followers, 'energy' => $energy, 'respect' => 1],
+    // a god's view: followers, energy and respect are resources, the miracles it has devised are a ranking column; and the god's
+    // own state, `extra` (what it has devised, its peak, and what $extra changes: enemies, ally, worked, shield)
+    $god = static fn (int $followers, int $tier, int $energy = 100, int $id = 1, array $extra = []): array => computerExtra(['empire' => ['status' => Empire::ACTIVE,
+        'empire_id' => $id, 'turns' => 10, 'resources' => ['followers' => $followers, 'energy' => $energy, 'respect' => 1],
         'ranking_columns' => ['respect' => 1, 'miracles' => $tier], 'score' => $followers, 'meters' => [], 'protected_turns' => 0, 'population' => 0,
-        'units' => []], 'modifiers' => ['totals' => []]];
+        'units' => []], 'modifiers' => ['totals' => []]], $extra + ['uid' => 41, 'tier' => $tier, 'peak' => $followers, 'enemies' => [], 'ally' => 0,
+        'worked' => [], 'shield' => [], 'fall' => '', 'final' => 0]);
     // every move of the game's own actions over the personalities, difficulties and 15 seeds: a list of runs, each a list of
-    // [action, params], with the other gods' followers given (numbered from 2, or by $ids)
+    // [action, params], with the other gods' followers given (numbered from 2, or by $ids) and their ranking columns
     $sweep = static fn (array $view, array $followers, array $personalities = ['builder', 'raider', 'trader', 'turtle'], ?int $budget = null,
-        ?array $ids = null): array => computerSweep($strategy, $view, computerRivals($followers, 'God', 0, $ids),
+        ?array $ids = null, array $columns = []): array => computerSweep($strategy, $view, computerRivals($followers, 'God', 0, $ids, [], $columns),
         ['personalities' => $personalities, 'budget' => $budget, 'acts' => true]);
     $count = 'computerCount';
     $moves = 'computerMoves';
+    $today = intdiv(1_800_000_000, 86400);
 
     // devising: as soon as the followers pay for the next miracle (n x n x 100)
     check('a god devises the next miracle when it has the followers: 900 for the third, not 899',
@@ -689,8 +692,19 @@ if (computerEngine($r)) {
     }
     check('gods pair off by number and name each other: 1 and 2, 3 and 4, and the odd one out the one before', $pairs, [1 => [2], 2 => [1], 3 => [4], 4 => [3], 5 => [4]]);
     $runs = $sweep($god(500, 2), [800, 600, 400, 200], ['trader']);
-    check('a god works with its ally and shows respect to a stronger god',
-        [$count($runs, 'work') > 0, $count($runs, 'respect') > 0, array_unique(array_column(array_column($moves($runs, 'respect'), 1), 'target')) !== []], [true, true, true]);
+    check('a god with no ally names one, and works with it the next step, once it has it (not in the same step)',
+        [$count($runs, 'ally') > 0, $count($runs, 'work')], [true, 0]);
+    $allied = $god(500, 2, 100, 1, ['ally' => 77, 'worked' => [77 => $today - 1]]);
+    $runs = $sweep($allied, [800, 600, 400, 200], ['trader']);
+    check('a god with an ally works with it, shows respect to a stronger god, and names no other ally',
+        [$count($runs, 'work') > 0, $count($runs, 'respect') > 0, array_unique(array_column(array_column($moves($runs, 'respect'), 1), 'target')) !== [],
+            $count($runs, 'ally')], [true, true, true, 0]);
+    check('...and does not work with it again on a day it has worked with it already',
+        $count($sweep($god(500, 2, 100, 1, ['ally' => 77, 'worked' => [77 => $today]]), [800, 600, 400, 200], ['trader']), 'work'), 0);
+    $now = 1_800_000_000;
+    check('a god shows respect to a stronger god unless every stronger god has been shown it already (its shield lasts a day)',
+        [$count($sweep($god(500, 2, 100, 1, ['shield' => [91 => $now + 3600, 92 => $now + 7200]]), [800, 600, 400, 200], ['trader']), 'respect'),
+            $count($sweep($god(500, 2, 100, 1, ['shield' => [91 => $now + 3600, 92 => $now - 5]]), [800, 600, 400, 200], ['trader']), 'respect') > 0], [0, true]);
     // enemies and miracles: the enemy is never the ally; the miracle is the best the god has, on a god it may name an enemy
     $runs = $sweep($god(500, 3), [800, 600, 400, 200], ['raider']);
     check('a raider names enemies and works its best miracle (the third: sunbeam) on a god',
@@ -700,7 +714,16 @@ if (computerEngine($r)) {
     $runs = $sweep($god(500, 3), [800, 600, 400, 200], ['trader']);
     $enemies = array_unique(array_column(array_column($moves($runs, 'enemy'), 1), 'target'));
     check('a god never names its ally (god 2) an enemy', [$enemies !== [], in_array(2, $enemies, true)], [true, false]);
-    $runs = $sweep($god(500, 3, 4), [800, 600, 400, 200], ['raider'], 1);
+    $named = $sweep($god(500, 3), [800, 600, 400, 200], ['raider']);
+    $full = $sweep($god(500, 3, 100, 1, ['enemies' => range(51, 60)]), [800, 600, 400, 200], ['raider']);
+    check('a god that may name no more enemies (ten) names none, and tries a miracle on a god it has not named once in a step, not on and on',
+        [$count($full, 'enemy'), $count($full, 'miracle') > 0, max(array_map(static fn (array $run): int => count(array_filter($run, static fn (array $m): bool => $m[0] === 'miracle')), $full)),
+            max(array_map(static fn (array $run): int => count(array_filter($run, static fn (array $m): bool => $m[0] === 'miracle')), $named)) > 1],
+        [0, true, 1, true]);
+    check('a god far under its peak (a hundred thousand, now 5,000) would forget its best miracle by devising, so it does not; one not far under does',
+        [$count($sweep($god(5000, 2, 100, 1, ['peak' => 100000]), [800, 600]), 'devise'), $count($sweep($god(5000, 2, 100, 1, ['peak' => 6000]), [800, 600]), 'devise') > 0],
+        [0, true]);
+    $runs = $sweep($god(500, 3, 4), [800, 600, 400, 200], ['raider'], 2);
     check('with too little energy for the miracle it rests', [$count($runs, 'miracle'), $count($runs, 'rest') > 0], [0, true]);
     check('a god with no miracle works none', $count($sweep($god(50, 0), [800, 600, 400, 200], ['raider']), 'miracle'), 0);
     // the round: never a play that could bring it to its last two gods
@@ -715,14 +738,23 @@ if (computerEngine($r)) {
     check('...banishing only a god with under 100 followers, and ending only one with none',
         [array_unique(array_column(array_column($moves($four, 'banish'), 1), 'target')), array_unique(array_column(array_column($moves($four, 'end'), 1), 'target'))],
         [[3], [4]]);
+    $weak = $sweep($god(900, 3), [500, 40, 0], ['raider', 'trader'], null, null, [[], ['respect' => 0, 'miracles' => 0], []]);
+    $strong = $sweep($god(900, 3), [500, 40, 0], ['raider', 'trader'], null, null, [[], ['respect' => 5000, 'miracles' => 25], []]);
+    check('banishing weighs the other god\'s respect and miracles from the rankings: a god with 40 followers and 5,000 respect is not banished',
+        [$count($weak, 'banish') > 0, $count($strong, 'banish')], [true, 0]);
     $rich = $sweep($god(3000, 3), [500, 40, 0], ['raider', 'trader']);
     check('a god far over a thousand followers does not risk Hell for a banishing or an ending (a failure leaves it a thousand)',
         [$count($rich, 'banish'), $count($rich, 'end')], [0, 0]);
     $behind = $sweep($god(300, 3), [900, 800, 700, 0], ['raider']);
     check('a god that is not among the two strongest does not end a god', $count($behind, 'end'), 0);
-    // what a session spends: its share of the day's actions (one more at most, so that a refused probe leaves it something to do)
+    // a miracle on a god the miracles are expected to have brought to nothing is refused (target_empty): it is left alone
+    $weak = $sweep($god(100, 3), [30, 25, 20], ['raider']);
+    check('a god that works a miracle strong enough to bring its enemy to nothing does not work a second on it (the game refuses it)',
+        [$count($weak, 'miracle') > 0, max(array_map(static fn (array $run): int => count(array_filter($run, static fn (array $m): bool => $m[0] === 'miracle')), $weak))],
+        [true, 1]);
+    // what a session spends: its share of the day's actions
     $runs = $sweep($god(500, 3), [800, 600, 400, 200], ['builder', 'raider', 'trader', 'turtle'], 3);
-    check('a session plays no more than its share of actions, and one over at most', max(array_map('count', $runs)) <= 4, true);
+    check('a session plays no more than its share of actions', max(array_map('count', $runs)) <= 3, true);
 }
 
 finish();

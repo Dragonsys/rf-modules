@@ -122,14 +122,23 @@ The log of what rivals did since the last night is not editable; the night's run
 From RealmForge 0.6 the server can run computer vendors here (older engines ignore the `computer` section of
 `config.php`). `src/CornerKingsStrategy.php` plays them the way a vendor plays a street:
 
-- A new vendor sets up a stand first, then hires. It moves to a better street when its worth is some twelve times what
-  the stand costs, and never when it would only be guessing (the game does not show a vendor its street or its style, so
-  it works from its cash, its worth and its cooks, and tries again the next night after a rival wrecks its stand).
-- It buys health permits for every cook and a few to spare, the next style item when the cash is there, and hires and
-  poaches cooks (poaching from a rival that is worth about as much as it is, never before it has a cook of its own).
+- A computer vendor reads its own cart (its street, its style items, its cooks and the hires it has made today) and asks
+  the game only for what it can pay and what the game allows, so it does not try a stand it cannot afford, a style item it
+  owns, or a hire without a stand or past the day's four.
+- A new vendor sets up the dearest stand that leaves the price of a few permits, then hires. After a rival wrecks its
+  stand it sets one up again where it stood, or at the best street it can pay. With a stand it moves only to a better
+  street, when that costs under a twelfth of what it is worth (less what its old stand sells back for) and the cooks it
+  then wins in fewer tries save the minutes of moving within a few evenings; a vendor with all twenty cooks stays put.
+- It buys health permits for every cook and as many to spare as it may still hire today, the next style item when the
+  cash is there (never once it owns them all), and hires with the tries a cook's chance asks for. It poaches from a rival
+  that has cooks, once it has a stand and room for another, in the same evening step as its hires (before them when a
+  poach is as likely to win a cook as a hire, after them otherwise), as the hires of the day do not limit it.
 - A raider most, and a trader a little, looks a rival up and robs, tips the police about, sabotages or bribes the
-  inspector against one of its cooks, by what each is worth (a builder or a turtle only poaches): it picks a pocket only
-  when it has little to lose, since a thief who is caught loses all its cash, and sabotages only when it can afford it.
+  inspector against one of its cooks, by what each is worth (a builder or a turtle only poaches). It reads a rival from
+  the rankings: its worth and its cooks, so a rival's cash is its worth less what its cooks ask. It picks a pocket only
+  when it has little to lose, since a thief who is caught loses all its cash, sabotages only a rival that has cooks and
+  only when it can afford it, and bribes the inspector against the last of the cooks of the rival that has most (a rival
+  that kept few permits has left her uncovered; the rankings do not show a rival's permits).
 - It never dines at The Golden Griddle, so a computer vendor cannot end the round, and it never lets a cook go, since a
   cook costs nothing and only the diner would need her gone.
 

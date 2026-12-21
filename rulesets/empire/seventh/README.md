@@ -114,12 +114,20 @@ them. The engine has no place for pictures of the miracles yet, so those show th
 From RealmForge 0.6 the server can run computer gods here (older engines ignore the `computer` section of
 `config.php`). `src/SeventhStrategy.php` plays every action a god has:
 
-- It devises the next miracle as soon as its followers pay for it, and rests when its energy is low.
-- Gods pair off by their numbers, so two computer gods name each other ally and work together once a day; a god bows to
-  a stronger god it has no quarrel with, and names the strongest other god an enemy, since a miracle needs one.
-- It works its best miracle on an enemy when the strike is worth more than a rest, and not when it is a waste of energy.
-- It banishes a god with few followers when the odds are good, and ends a god with none, only when a failure (which
-  sends it to Hell, with a thousand followers) would cost it little.
+- A computer god reads its own state (its miracles and its peak, how many enemies it has named, its ally and the day it
+  last worked with it, and which gods it has shown respect) and asks the game only for what it allows.
+- It devises the next miracle as soon as its followers pay for it, except while it is so far under its peak that devising
+  would make it forget its best one, and rests when its energy is low.
+- Gods pair off by their numbers, so two computer gods name each other ally once and work together once a day (a god with
+  an ally names no other, and does not work with it twice in a day); a god bows to a stronger god it has no quarrel with
+  until it has shown respect to every stronger god, and names the strongest other god an enemy while it may name more,
+  since a miracle needs one.
+- It works its best miracle on an enemy when the strike is worth more than a rest, and not when it is a waste of energy
+  or the enemy is already brought to nothing. The rankings do not show a god's number, so a god it has not just named is
+  only a guess, and it tries a miracle on one of those once in a step.
+- It banishes a god with few followers when the odds are good (it reads the other god's respect and miracles from the
+  rankings), and ends a god with none, only when a failure (which sends it to Hell, with a thousand followers) would cost
+  it little.
 
 A computer god never makes a play that could end the round. The round ends when two gods are left, so a banishing, an
 ending or a miracle that could strike a god down is played only while at least two more gods than that remain; a miracle

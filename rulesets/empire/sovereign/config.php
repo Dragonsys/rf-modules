@@ -248,6 +248,16 @@ return [
     // The day's top empire receives a purse (balance)
     'daily_prize' => ['top' => 1, 'resources' => ['credits' => 25000]],
 
+    // Computer rulers (RealmForge 0.6, docs/RULESETS.md#computer-players). The strategy reads the supply orders from their
+    // boosts, so only the names are set.
+    'computer' => [
+        'names' => [
+            'players' => ['Vega', 'Orion', 'Kepler', 'Nova', 'Lyra', 'Altair', 'Sirius', 'Talos', 'Pulsar', 'Rigel'],
+            'empires' => ['Vega Reach', 'Kepler Union', 'The Orion Concord', 'Altair Dominion', 'Tau Ceti League',
+                'Lyran Combine', 'Sol Meridian', 'Rigel Compact', 'Nova Syndicate'],
+        ],
+    ],
+
     'honours' => ['planets' => 'land', 'weapons' => 'military', 'people' => 'population'],
 
     // Net worth: 10 for each planet, a fortieth for each million people, and craft by strength

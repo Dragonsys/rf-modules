@@ -406,6 +406,31 @@ return [
         'idle_action' => 'delete',
     ],
 
+    // Computer rulers (RealmForge 0.6, docs/RULESETS.md#computer-players). The strategy cannot read what the county's class
+    // does with a month of hiring, so each hint gives it the worth of 3 plain turns (4 for alchemists, whose silver pays
+    // for the rest). They build the farmstead, forge and town square first, and train levies, whom every people may.
+    // src/FalconStrategy.php adds the war a ruler must declare before an attack (diplomacy.require_war), which the
+    // engine's strategy never declares.
+    'computer' => [
+        'strategy' => 'FalconStrategy',
+        'build_order' => ['farmstead', 'granary', 'forge', 'square', 'library'],
+        'unit_order' => ['levy'],
+        'actions' => [
+            'hirefarmers' => ['weight' => 3],
+            'hirearmourers' => ['weight' => 3],
+            'hirebuilders' => ['weight' => 3],
+            'hirealchemists' => ['weight' => 4],
+            'hiremerchants' => ['weight' => 3],
+            'hirescientists' => ['weight' => 3],
+            'hiredruids' => ['weight' => 3],
+        ],
+        'names' => [
+            'players' => ['Aldric', 'Maelis', 'Brannoch', 'Isolde', 'Corwin', 'Tamsin', 'Hadrian', 'Elowen', 'Garrick', 'Linnet'],
+            'empires' => ['Highvale', 'Marrowmere', 'Glasswater', 'Falconreach', 'Thornwick County', 'Ravensmoor',
+                'Silverfen', 'Eagle Crag', 'Dunhallow'],
+        ],
+    ],
+
     'honours' => ['widest' => 'land', 'mightiest' => 'military', 'most_people' => 'population'],
 
     'score' => [

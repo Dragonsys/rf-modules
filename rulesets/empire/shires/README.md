@@ -130,6 +130,16 @@ These need features the engine does not have yet (RealmForge's changes for them 
 - worth, land and worth per acre ranked beside the score (item 24);
 - joint attacks and nations with an elected leader (item 30).
 
+## Computer players
+
+From RealmForge 0.6 the server can run computer lords here (older engines ignore the `computer` section of
+`config.php`). They build fields and cottages first, train militia and bowmen, trade and attack, and spend days on a
+harvest (the most), digging, rallying and study, which the game's own rules keep to themselves, so `config.php` tells
+the computer what such a day is worth. `src/ShiresStrategy.php` adds the war a lord must declare before an attack, which
+this game requires, and the ops of its informers (a scouting of a rival now and then, and what hurts a rival for a lord
+who likes to fight), which the engine's own strategy would never find the unit to cast. No play in this game ends a
+round. Their names are shire names.
+
 ## Based on The Arcadian Legends
 
 Shires of Arcady is based on **The Arcadian Legends**, the BBS door game published by John Dailey Software in the
@@ -171,6 +181,7 @@ format and every config section.
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number, the shire's own rules included (`workdays`, `income`, `people`, `morale`, `research`, `forts`, `damage`, `idle`) |
 | `src/ShiresRuleset.php` | The rules of its own: work days, income per head, the tax's drag on growth, morale, learning, building on free acres, keeps, the attacks' damage and the unplayed day |
+| `src/ShiresStrategy.php` | How a computer lord plays (RealmForge 0.6 and later): the war before an attack and the informers' ops |
 | `lang/en.php` | The shire's wording |
 | `assets/` | The pictures, WebP: `logo.webp`, `banner.webp` and one icon for each land type, building, unit, op, attack and resource |
 | `README.md` | This page |

@@ -136,6 +136,14 @@ These need features the engine does not have yet (RealmForge's changes for them 
 - net worth beside the score and the three daily titles (items 23 and 24);
 - laboratories' chance discoveries and the rare carrier mothership (items 8 and 28).
 
+## Computer players
+
+From RealmForge 0.6 the server can run computer rulers here (older engines ignore the `computer` section of
+`config.php`). They play through the game's own actions: they buy planets, train craft, order supplies, trade, send
+agents and attack. Only their names, which are star names, come from this game: nothing here needs more than the
+engine's own strategy (attacks need no declared war in this game, and its agents are the unit the ops name). No play in
+this game ends a round.
+
 ## Based on Solar Realms Elite
 
 Sovereign Stars is based on **Solar Realms Elite**, the BBS door game written and published by Amit Patel in the

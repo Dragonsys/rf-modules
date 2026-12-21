@@ -69,6 +69,39 @@ return [
         'join' => ['close_below' => 5, 'late' => ['after_day' => 3]],
     ],
 
+    // Computer gods (RealmForge 0.6, docs/RULESETS.md#computer-players). src/SeventhStrategy.php plays every action of the
+    // game with a god's judgment: devising, an ally and a day's work with it, an enemy, respect, miracles and rests, and
+    // banishing and ending a god when the odds are good. It never plays what could end the round: banishing, ending and a
+    // miracle that could strike a god down are played only while enough gods are left that losing one does not bring the
+    // round to its last two gods, which go to the final battle.
+    // The hints below are for the engine's own strategy, which plays the actions blind and takes over if the class cannot be
+    // loaded: each says what an action is worth, enemies and miracles go to a rival, allies, working together and respect go
+    // to any god, and the game refuses what does not fit (a god that is not stronger, a pair that has not named each other).
+    // Banishing and ending stay out, since the engine's strategy cannot count the gods that are left.
+    'computer' => [
+        'strategy' => 'SeventhStrategy',
+        // a god that never named an enemy would never work a miracle: every personality fights a little
+        'personalities' => [
+            'builder' => ['priorities' => ['attack' => 1]],
+            'turtle' => ['priorities' => ['attack' => 1]],
+        ],
+        'actions' => [
+            'banish' => ['never' => true],
+            'end' => ['never' => true],
+            'rest' => ['weight' => 3],
+            'devise' => ['weight' => 4],
+            'enemy' => ['target' => 'rival', 'weight' => 5],
+            'miracle' => ['target' => 'rival', 'weight' => 4],
+            'ally' => ['target' => 'any', 'weight' => 2],
+            'work' => ['target' => 'any', 'weight' => 2],
+            'respect' => ['target' => 'any', 'weight' => 2],
+        ],
+        'names' => [
+            'players' => ['Sunwake', 'Lumen', 'Nyx', 'Aurel', 'Vesper', 'Halcyon', 'Orrin', 'Selene', 'Thessaly', 'Iolo'],
+            'empires' => ['Aurelion', 'Nyssa', 'Thalos', 'Veyra', 'Orumel', 'Selenith', 'Caldris', 'Ioleth', 'Mirabel the Bright'],
+        ],
+    ],
+
     // Gods have no alliances of the engine's kind, no aid and no market; they may write to each other. (Allies and
     // enemies are the gods' own: see `seventh`.)
     'diplomacy' => ['alliances' => false, 'aid' => false],

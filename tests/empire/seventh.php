@@ -458,7 +458,7 @@ $has('no late joiners', static function (array &$c): void { unset($c['round']['j
 $has('a final battle of 0 days', static function (array &$c): void { $c['seventh']['final']['days'] = 0; }, 'seventh.final.days');
 $has('a final loss of 0', static function (array &$c): void { $c['seventh']['final']['loss'] = 0; }, 'seventh.final.loss');
 $has('a round that does not end at two gods', static function (array &$c): void { $c['round']['end']['remaining'] = 1; }, 'round.end.remaining');
-$has('a missing action', static function (array &$c): void { unset($c['ruleset_actions']['banish']); }, 'ruleset_actions.banish is missing');
+$has('a missing action', static function (array &$c): void { unset($c['ruleset_actions']['banish'], $c['computer']['actions']['banish']); }, 'ruleset_actions.banish is missing');
 $has('a missing store', static function (array &$c): void { unset($c['resources']['respect'], $c['images']['resources']['respect']); }, 'resources.respect is missing');
 $has('the engine\'s own sections are still checked', static function (array &$c): void { $c['pace']['turns_per_day'] = 0; }, 'pace');
 
@@ -621,5 +621,164 @@ array_map('unlink', ["$tmp/engine/en.php", "$tmp/seventh/en.php"]);
 @rmdir("$tmp/engine");
 @rmdir("$tmp/seventh");
 @rmdir($tmp);
+
+// Computer gods (RealmForge 0.6, docs/RULESETS.md#computer-players): the `computer` section is checked by the schema
+// where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names, and where
+// the engine has the strategy, a god never banishes or ends another, an action on a god always carries one, and the same
+// hints with `never` taken away do play those actions.
+$cfg = Rulesets::load('seventh', $dir);
+$words = $cfg['computer']['names'] ?? [];
+check('computer names: player words are 2 to 12 letters or digits', array_values(array_filter($words['players'] ?? [],
+    static fn (string $w): bool => preg_match('/^[A-Za-z0-9]{2,12}$/', $w) !== 1)), []);
+check('computer names: empire words pass the empire name rule', array_values(array_filter($words['empires'] ?? [],
+    static fn (string $w): bool => preg_match('/^[A-Za-z0-9][A-Za-z0-9 \'.-]{1,30}[A-Za-z0-9.]$/', $w) !== 1 || str_contains($w, '  '))), []);
+check('computer names: there are words of both kinds', [count($words['players'] ?? []) >= 5, count($words['empires'] ?? []) >= 5], [true, true]);
+check('computer hints: banishing and ending are never played; the miracle and the enemy go to a rival',
+    [$cfg['computer']['actions']['banish'], $cfg['computer']['actions']['end'], $cfg['computer']['actions']['miracle']['target'],
+        $cfg['computer']['actions']['enemy']['target']],
+    [['never' => true], ['never' => true], 'rival', 'rival']);
+if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exists(\RealmForge\Core\ComputerContext::class)
+    && method_exists($r, 'computer')) {
+    $dice = new class implements \RealmForge\Core\Random {
+        public function between(float $min, float $max): float
+        {
+            return $min + mt_rand() / mt_getrandmax() * ($max - $min);
+        }
+    };
+    $rivals = static fn (): array => array_map(static fn (int $id): array => ['empire_id' => $id, 'name' => "God$id", 'rank' => $id,
+        'score' => 100, 'land' => 0, 'protected' => false, 'range' => false, 'friend' => false, 'distance' => null, 'reach' => true], [2, 3, 4]);
+    // how often the strategy plays each of the game's own actions, over every personality and difficulty, 30 seeds each:
+    // action => [times played, times with a target]
+    $played = static function (\RealmForge\Rulesets\RulesetInterface $rules) use ($dice, $rivals): array {
+        $out = [];
+        $strategy = new \RealmForge\Engine\Computer\EmpireStrategy($rules);
+        foreach (['builder', 'raider', 'trader', 'turtle'] as $personality) {
+            foreach (['easy', 'normal', 'hard'] as $difficulty) {
+                for ($seed = 1; $seed <= 30; $seed++) {
+                    mt_srand($seed);
+                    $view = ['empire' => ['status' => Empire::ACTIVE, 'turns' => 10, 'resources' => ['followers' => 5000, 'energy' => 100, 'respect' => 1],
+                        'meters' => [], 'protected_turns' => 0, 'score' => 100, 'population' => 0, 'units' => []]];
+                    $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view,
+                        ['turns' => ['action', 'times'], 'act' => ['action', 'target', 'item', 'amount']], 1_800_000_000, 10, 0, [], $dice, $rivals);
+                    foreach ($strategy->decide($context) as $move) {
+                        if ($move->action === 'act') {
+                            $a = (string)$move->params['action'];
+                            $out[$a] = [($out[$a][0] ?? 0) + 1, ($out[$a][1] ?? 0) + (isset($move->params['target']) ? 1 : 0)];
+                        }
+                    }
+                }
+            }
+        }
+        return $out;
+    };
+    $p = $played($r);
+    check('the engine\'s own strategy, the fallback, never banishes or ends a god', [isset($p['banish']), isset($p['end'])], [false, false]);
+    $onGods = ['enemy', 'miracle', 'ally', 'work', 'respect'];
+    check('they name enemies and work miracles, always on a god',
+        [isset($p['enemy']), isset($p['miracle']),
+            array_sum(array_map(static fn (string $a): int => ($p[$a][0] ?? 0) - ($p[$a][1] ?? 0), $onGods))],
+        [true, true, 0]);
+    // each of the two, given a worth instead of `never`, is played
+    $without = static function (string $action) use ($cfg, $played): bool {
+        $loose = $cfg;
+        $loose['computer']['actions'][$action] = ['target' => 'rival', 'weight' => 10];
+        return isset($played(new SeventhRuleset($loose))[$action]);
+    };
+    check('without the hints that rule them out they would be played', [$without('banish'), $without('end')], [true, true]);
+}
+
+
+// The god's own strategy class (src/SeventhStrategy.php, RealmForge 0.6): it plays every action of the game with judgment,
+// in states built the way GET /api/v1/me shows them, and never one that could bring the round to its last two gods.
+if (class_exists(\RealmForge\Engine\Computer\EmpireStrategy::class) && class_exists(\RealmForge\Core\ComputerContext::class)
+    && method_exists($r, 'computer')) {
+    $dice = new class implements \RealmForge\Core\Random {
+        public function between(float $min, float $max): float
+        {
+            return $min + mt_rand() / mt_getrandmax() * ($max - $min);
+        }
+    };
+    $strategy = new \RealmForge\Rulesets\Seventh\SeventhStrategy($r);
+    check('computer strategy: the config names the class, and it is a strategy',
+        [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['SeventhStrategy', true]);
+    // a god's view: followers, energy and respect are resources, the miracles it has devised are a ranking column
+    $god = static fn (int $followers, int $tier, int $energy = 100, int $id = 1): array => ['empire' => ['status' => Empire::ACTIVE, 'empire_id' => $id,
+        'turns' => 10, 'resources' => ['followers' => $followers, 'energy' => $energy, 'respect' => 1],
+        'ranking_columns' => ['respect' => 1, 'miracles' => $tier], 'score' => $followers, 'meters' => [], 'protected_turns' => 0, 'population' => 0,
+        'units' => []], 'modifiers' => ['totals' => []]];
+    // the other gods: followers, with the numbers 2 and up (or the ones given)
+    $others = static fn (array $followers, ?array $ids = null): \Closure => static fn (): array => array_map(static fn (int $id, int $score): array => [
+        'empire_id' => $id, 'name' => "God$id", 'rank' => $id, 'score' => $score, 'land' => 0, 'protected' => false, 'range' => false, 'friend' => false,
+        'distance' => null, 'reach' => true], $ids ?? range(2, 1 + count($followers)), $followers);
+    // every move of the game's own actions over the personalities, difficulties and 15 seeds: a list of runs, each a list of [action, params]
+    $sweep = static function (array $view, array $followers, array $personalities = ['builder', 'raider', 'trader', 'turtle'], ?int $budget = null,
+        ?array $ids = null) use ($strategy, $dice, $others): array {
+        $runs = [];
+        foreach ($personalities as $personality) {
+            foreach (['easy', 'normal', 'hard'] as $difficulty) {
+                for ($seed = 1; $seed <= 15; $seed++) {
+                    mt_srand($seed);
+                    $context = new \RealmForge\Core\ComputerContext(1, $personality, $difficulty, $view, ['turns' => ['action', 'times'],
+                        'act' => ['action', 'target', 'item', 'amount']], 1_800_000_000, $budget ?? (int)$view['empire']['turns'], 0, [], $dice,
+                        $others($followers, $ids));
+                    $runs[] = array_map(static fn (\RealmForge\Core\ComputerMove $m): array => [(string)$m->params['action'], $m->params],
+                        array_values(array_filter($strategy->decide($context), static fn (\RealmForge\Core\ComputerMove $m): bool => $m->action === 'act')));
+                }
+            }
+        }
+        return $runs;
+    };
+    $count = static fn (array $runs, string $action): int => array_sum(array_map(static fn (array $run): int => count(array_filter($run, static fn (array $m): bool => $m[0] === $action)), $runs));
+    $moves = static fn (array $runs, string $action): array => array_merge([], ...array_map(static fn (array $run): array => array_values(array_filter($run, static fn (array $m): bool => $m[0] === $action)), $runs));
+
+    // devising: as soon as the followers pay for the next miracle (n x n x 100)
+    check('a god devises the next miracle when it has the followers: 900 for the third, not 899',
+        [$count($sweep($god(900, 2), [500, 300, 200]), 'devise') > 0, $count($sweep($god(899, 2), [500, 300, 200]), 'devise')], [true, 0]);
+    check('...and its first when it has a hundred, and none when it has them all',
+        [$count($sweep($god(250, 0), [500, 300, 200]), 'devise') > 0, $count($sweep($god(9000000, 25), [500, 300, 200]), 'devise')], [true, 0]);
+    // allies: the gods pair off by their numbers, so two computer gods name each other
+    $pairs = [];
+    foreach ([1, 2, 3, 4, 5] as $me) {
+        $ids = array_values(array_diff([1, 2, 3, 4, 5], [$me]));
+        $named = array_values(array_unique(array_column(array_column($moves($sweep($god(500, 2, 100, $me), [500, 400, 300, 200], ['trader'], null, $ids), 'ally'), 1), 'target')));
+        $pairs[$me] = $named;
+    }
+    check('gods pair off by number and name each other: 1 and 2, 3 and 4, and the odd one out the one before', $pairs, [1 => [2], 2 => [1], 3 => [4], 4 => [3], 5 => [4]]);
+    $runs = $sweep($god(500, 2), [800, 600, 400, 200], ['trader']);
+    check('a god works with its ally and shows respect to a stronger god',
+        [$count($runs, 'work') > 0, $count($runs, 'respect') > 0, array_unique(array_column(array_column($moves($runs, 'respect'), 1), 'target')) !== []], [true, true, true]);
+    // enemies and miracles: the enemy is never the ally; the miracle is the best the god has, on a god it may name an enemy
+    $runs = $sweep($god(500, 3), [800, 600, 400, 200], ['raider']);
+    check('a raider names enemies and works its best miracle (the third: sunbeam) on a god',
+        [array_unique(array_column(array_column($moves($runs, 'enemy'), 1), 'target')) !== [], array_values(array_unique(array_column(array_column($moves($runs, 'miracle'), 1), 'item'))),
+            array_filter(array_column(array_column($moves($runs, 'miracle'), 1), 'target'), static fn ($t): bool => $t < 2 || $t > 5) === []],
+        [true, ['sunbeam'], true]);
+    $runs = $sweep($god(500, 3), [800, 600, 400, 200], ['trader']);
+    $enemies = array_unique(array_column(array_column($moves($runs, 'enemy'), 1), 'target'));
+    check('a god never names its ally (god 2) an enemy', [$enemies !== [], in_array(2, $enemies, true)], [true, false]);
+    $runs = $sweep($god(500, 3, 4), [800, 600, 400, 200], ['raider'], 1);
+    check('with too little energy for the miracle it rests', [$count($runs, 'miracle'), $count($runs, 'rest') > 0], [0, true]);
+    check('a god with no miracle works none', $count($sweep($god(50, 0), [800, 600, 400, 200], ['raider']), 'miracle'), 0);
+    // the round: never a play that could bring it to its last two gods
+    $three = $sweep($god(900, 3), [400, 30], ['builder', 'raider', 'trader', 'turtle']);
+    check('with three gods left no god banishes or ends another, or works a miracle that could strike one down (god 3 has 30)',
+        [$count($three, 'banish'), $count($three, 'end'), array_values(array_filter($moves($three, 'miracle'), static fn (array $m): bool => $m[1]['target'] === 3))],
+        [0, 0, []]);
+    check('...and it still works a miracle on the strong god, and rests', [$count($three, 'miracle') > 0, $count($three, 'rest') > 0], [true, true]);
+    $four = $sweep($god(900, 3), [500, 40, 0], ['raider', 'trader']);
+    check('with four gods it banishes one with 40 followers (the Hell of a failure costs it nothing at 900) and ends the one with none',
+        [$count($four, 'banish') > 0, $count($four, 'end') > 0], [true, true]);
+    check('...banishing only a god with under 100 followers, and ending only one with none',
+        [array_unique(array_column(array_column($moves($four, 'banish'), 1), 'target')), array_unique(array_column(array_column($moves($four, 'end'), 1), 'target'))],
+        [[3], [4]]);
+    $rich = $sweep($god(3000, 3), [500, 40, 0], ['raider', 'trader']);
+    check('a god far over a thousand followers does not risk Hell for a banishing or an ending (a failure leaves it a thousand)',
+        [$count($rich, 'banish'), $count($rich, 'end')], [0, 0]);
+    $behind = $sweep($god(300, 3), [900, 800, 700, 0], ['raider']);
+    check('a god that is not among the two strongest does not end a god', $count($behind, 'end'), 0);
+    // what a session spends: its share of the day's actions (one more at most, so that a refused probe leaves it something to do)
+    $runs = $sweep($god(500, 3), [800, 600, 400, 200], ['builder', 'raider', 'trader', 'turtle'], 3);
+    check('a session plays no more than its share of actions, and one over at most', max(array_map('count', $runs)) <= 4, true);
+}
 
 finish();

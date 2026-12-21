@@ -371,6 +371,21 @@ return [
         'restart' => ['allowed' => true, 'cooldown_hours' => 24],
     ],
 
+    // Computer barons (RealmForge 0.6, docs/RULESETS.md#computer-players). The engine's strategy weighs 10,000 gold for a
+    // feast or 500 for a region cleared as more than they give, so no hint could make it play them; src/BaronyStrategy.php
+    // plays the feast, the bounty and clearing waste from the meters and the waste a baron has. It also adds the war a baron
+    // must declare before an attack (diplomacy.require_war) and the ops of its spies, which the engine's strategy never plays.
+    // They train infantry and turrets before the dearer troops.
+    'computer' => [
+        'strategy' => 'BaronyStrategy',
+        'unit_order' => ['infantry', 'turret', 'tank'],
+        'names' => [
+            'players' => ['Cinder', 'Soot', 'Brack', 'Kiln', 'Tarn', 'Ashby', 'Slag', 'Dross', 'Harrow', 'Pitch'],
+            'empires' => ['Ashfall Barony', 'Cinder Reach', 'Emberholt', 'Slagmoor', 'Kilnwick', 'Saltcoast Barony',
+                'Ridgemark', 'Dross End', 'Greyfurnace'],
+        ],
+    ],
+
     'honours' => ['widest' => 'land', 'mightiest' => 'military', 'most_people' => 'population'],
 
     // Net worth: regions count most, then people and troops.

@@ -67,6 +67,35 @@ return [
     // The round ends on the 28th of a month, at least 14 days after it starts, or when a vendor buys the diner.
     'round' => ['ends_on_day' => 28, 'min_days' => 14],
 
+    // Computer vendors (RealmForge 0.6, docs/RULESETS.md#computer-players). src/CornerKingsStrategy.php plays every action of
+    // the game with a vendor's judgment: stands, permits for every cook, style items, hiring and poaching, and, as the
+    // personality likes, the pickpocket, the police tip, sabotage and the inspector's bribe. It never buys the diner, since
+    // that ends the round, and never lets a cook go, since a cook costs nothing and only the diner needs her gone.
+    // The hints below are for the engine's own strategy, which plays the actions blind and takes over if the class cannot be
+    // loaded: each says what an action is worth, rival actions go only to a rival, and the two it must never play stay out.
+    // The bribe has no hint: it needs the number of a rival's cook, which the engine's strategy cannot choose.
+    'computer' => [
+        'strategy' => 'CornerKingsStrategy',
+        'actions' => [
+            'dine' => ['never' => true],
+            'release' => ['never' => true],
+            'stand' => ['weight' => 4],
+            'style' => ['weight' => 3],
+            'permits' => ['weight' => 2],
+            'hire' => ['weight' => 4],
+            'lookup' => ['target' => 'rival', 'weight' => 0.2],
+            'theft' => ['target' => 'rival', 'weight' => 2],
+            'poach' => ['target' => 'rival', 'weight' => 2],
+            'police' => ['target' => 'rival', 'weight' => 2],
+            'sabotage' => ['target' => 'rival', 'weight' => 1.5],
+        ],
+        'names' => [
+            'players' => ['Tamale', 'Paprika', 'Noodle', 'Skewer', 'Griddle', 'Cumin', 'Dumpling', 'Sizzle', 'Fennel', 'Chili'],
+            'empires' => ['Rosa Taco Cart', 'The Hungry Mile', 'Salt and Smoke', 'Corner Dumplings', 'Lantern Noodles',
+                'Fennel Street Grill', 'Midnight Skewers', 'Pepper and Pearl', 'The Sizzling Curb'],
+        ],
+    ],
+
     // The game's own web paths (RealmForge 0.6, docs/RULESETS.md#paths): the vendor's pages live on the cart, street work
     // out on the street, and notes between vendors under /notes. The old /empire and /messages paths redirect.
     'paths' => [

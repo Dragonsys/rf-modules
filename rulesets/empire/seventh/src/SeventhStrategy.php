@@ -19,7 +19,8 @@ use RealmForge\Rulesets\RulesetInterface;
  * The engine shows a computer player what a person sees in GET /api/v1/me, which does not carry the god's own state (its
  * enemies, its ally, the gods whose miracles it is safe from). The god reads what it can see (followers, energy, respect,
  * the miracles it has devised, which the ranking columns carry, the actions left, and every rival's followers) and, for the
- * rest, tries a move the game refuses for nothing when it does not fit: a refused move costs no action.
+ * rest, tries a move the game refuses for nothing when it does not fit: a refused move costs no action. (The context also
+ * carries the empire's own ruleset state in `extra`, which this class does not read yet.)
  *
  * What it plays, in this order of worth:
  * - Devising the next miracle as soon as the followers pay for it.

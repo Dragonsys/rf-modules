@@ -416,8 +416,9 @@ check('themes', themeProblems($r, "$dir/baronies/lang/en.php", 'ember:serif char
 $cfg = Rulesets::load('baronies', $dir);
 computerNameChecks($cfg);
 
-// The baron's own strategy class (src/BaronyStrategy.php, RealmForge 0.6): the feast, the bounty and clearing waste, the war
-// before an attack, and the ops of the spies, in states built the way GET /api/v1/me shows them.
+// The baron's own strategy class (src/BaronyStrategy.php, RealmForge 0.6): the feast, the bounty, clearing waste and the
+// scouting of a camp, in states built the way GET /api/v1/me shows them; the war before an attack and the spies' ops are the
+// engine's own play on this game's config.
 if (computerEngine($r)) {
     $strategy = new \RealmForge\Rulesets\Baronies\BaronyStrategy($r);
     check('computer strategy: the config names the class, and it is a strategy',
@@ -456,10 +457,9 @@ if (computerEngine($r)) {
         count($acts($sweep($baron(['units' => ['infantry' => 100]])), 'bounty'))], [0, 0]);
     check('...and none with too little gold: a session spends a share of it',
         count($acts($sweep($baron(['meters' => ['support' => 20, 'morale' => 20], 'units' => ['infantry' => 100], 'resources' => ['gold' => 8000, 'food' => 100000]])), 'bounty')), 0);
-    // wars: every attack comes after a war declared on the same empire
+    // wars: every attack comes after a war on its target (the engine's strategy declares it, and the baron adds no declaration)
     $army = $baron(['units' => ['infantry' => 500, 'jet' => 200, 'tank' => 50, 'spy' => 5], 'resources' => ['gold' => 5000000, 'food' => 100000, 'tech' => 0, 'deposits' => 0]]);
-    check('a raider attacks, and every attack is preceded by a war declared on the same baron',
-        computerPreceded($sweep($army, ['personalities' => ['raider'], 'difficulties' => ['normal', 'hard']]), 'attack', 'computerWar'), [true, true]);
+    computerWarChecks($strategy, $army, ['turns' => ['action', 'times'], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []], 'a raider');
     // the spies: ops are cast with them, never without
     $casts = computerMoves($sweep($army, ['personalities' => ['builder', 'raider']]), 'cast');
     check('a baron with spies casts ops, only ones the game has, with a rival for the ones that need one', [count($casts) > 0,

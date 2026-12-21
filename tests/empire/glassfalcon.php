@@ -159,19 +159,16 @@ if (computerEngine($r)) {
 }
 
 
-// The ruler's own strategy class (src/FalconStrategy.php, RealmForge 0.6): the war before an attack, in states built the way
-// GET /api/v1/me shows them.
+// The war before an attack, which this game requires: the engine's own strategy declares it (the game has no strategy class of
+// its own), in states built the way GET /api/v1/me shows them.
 if (computerEngine($r)) {
-    $strategy = new \RealmForge\Rulesets\Glassfalcon\FalconStrategy($r);
-    check('computer strategy: the config names the class, and it is a strategy',
-        [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['FalconStrategy', true]);
+    check('computer strategy: the config names no class, so the engine\'s own strategy plays', isset($cfg['computer']['strategy']), false);
     $view = ['empire' => ['status' => \RealmForge\Engine\Empire::ACTIVE, 'empire_id' => 1, 'turns' => 8,
         'resources' => ['silver' => 500000, 'food' => 100000, 'stone' => 1000, 'weapons' => 20000, 'runes' => 5000, 'lore' => 0],
         'meters' => [], 'units' => ['levy' => 500, 'sentinel' => 200, 'mage' => 5], 'population' => 10000, 'score' => 5000, 'protected_turns' => 0],
         'modifiers' => ['totals' => []]];
-    $runs = computerSweep($strategy, $view, computerRivals([3002, 3003, 3004], land: 100),
-        ['wire' => ['turns' => ['action', 'times'], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []]]);
-    check('a ruler attacks, and every attack is preceded by a war declared on the same ruler', computerPreceded($runs, 'attack', 'computerWar'), [true, true]);
+    computerWarChecks(new \RealmForge\Engine\Computer\EmpireStrategy($r), $view,
+        ['turns' => ['action', 'times'], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []], 'a ruler');
 }
 
 finish();

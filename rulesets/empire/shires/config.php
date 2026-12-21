@@ -195,10 +195,9 @@ return [
     // Computer lords (RealmForge 0.6, docs/RULESETS.md#computer-players). The strategy cannot read what the shire's class
     // does with a harvest, a dig, a rally or a day of study, so each hint says what that day is worth in plain turns. Harvest
     // and study must be high: below about 4 exploring outscores them. They build fields and cottages first and train
-    // militia and bowmen before the dearer troops. src/ShiresStrategy.php adds the war a lord must declare before an attack
-    // (diplomacy.require_war) and the ops of its informers, which the engine's strategy never plays.
+    // militia and bowmen before the dearer troops. The engine's strategy declares the war this game requires
+    // (diplomacy.require_war) before an attack, and trains and casts with the informers the ops name.
     'computer' => [
-        'strategy' => 'ShiresStrategy',
         'build_order' => ['field', 'cottage', 'market', 'mine', 'keep'],
         'names' => [
             'players' => ['Edda', 'Hobb', 'Maud', 'Tuck', 'Wynne', 'Alder', 'Bramble', 'Perrin', 'Rowan', 'Tansy'],

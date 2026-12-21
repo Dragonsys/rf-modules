@@ -68,9 +68,10 @@ return [
     'round' => ['ends_on_day' => 28, 'min_days' => 14],
 
     // Computer vendors (RealmForge 0.6, docs/RULESETS.md#computer-players). src/CornerKingsStrategy.php plays every action of
-    // the game with a vendor's judgment: stands, permits for every cook, style items, hiring and poaching, and, as the
-    // personality likes, the pickpocket, the police tip, sabotage and the inspector's bribe. It never buys the diner, since
-    // that ends the round, and never lets a cook go, since a cook costs nothing and only the diner needs her gone.
+    // the game with a vendor's judgment, from the vendor's own state (its street, style, cooks and the day's hires) and the
+    // rankings' cooks: stands, permits for every cook, style items, hiring and poaching, and, as the personality likes, the
+    // pickpocket, the police tip, sabotage and the inspector's bribe. It never buys the diner, since that ends the round,
+    // and never lets a cook go, since a cook costs nothing and only the diner needs her gone.
     // The hints below are for the engine's own strategy, which plays the actions blind and takes over if the class cannot be
     // loaded: each says what an action is worth, rival actions go only to a rival, and the two it must never play stay out.
     // The bribe has no hint: it needs the number of a rival's cook, which the engine's strategy cannot choose.

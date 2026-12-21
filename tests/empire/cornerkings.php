@@ -627,78 +627,132 @@ if (computerEngine($r)) {
     $strategy = new \RealmForge\Rulesets\Cornerkings\CornerKingsStrategy($r);
     check('computer strategy: the config names the class, and it is a strategy',
         [$cfg['computer']['strategy'], $strategy instanceof \RealmForge\Core\ComputerStrategy], ['CornerKingsStrategy', true]);
-    $vendor = static fn (array $empire, array $view = []): array => ['empire' => $empire + ['status' => Empire::ACTIVE, 'empire_id' => 1, 'turns' => 540,
-        'resources' => ['cash' => 1000, 'permits' => 0], 'ranking_columns' => ['cooks' => 0], 'score' => 1000, 'meters' => [], 'protected_turns' => 0,
-        'population' => 0, 'units' => []]] + $view + ['modifiers' => ['totals' => []]];
+    // a cart as the game shows it: the view (cash, permits, the cooks column, the worth) and the empire's own state, `extra` (the
+    // street of its stand and where it last stood, its style items, the day's hires and a cook for each of the cooks)
+    $cart = static fn (int $cash = 1000, int $permits = 0, int $cooks = 0, int $street = 0, int $style = 1, int $hires = 0, ?int $worth = null,
+        int $at = 1, array $view = []): array => computerExtra(['empire' => ['status' => Empire::ACTIVE, 'empire_id' => 1, 'turns' => 540,
+        'resources' => ['cash' => $cash, 'permits' => $permits], 'ranking_columns' => ['cooks' => $cooks], 'score' => $worth ?? $cash + 3150 * $cooks,
+        'meters' => [], 'protected_turns' => 0, 'population' => 0, 'units' => []]] + $view + ['modifiers' => ['totals' => []]],
+        ['street' => $street, 'at' => max($at, $street), 'style' => $style, 'hires' => $hires, 'log' => [],
+            'cooks' => array_fill(0, $cooks, ['name' => 'Rosa', 'rate' => 350, 'hours' => 9])]);
     // every move of the game's own actions over the personalities, difficulties and 15 seeds, at the steps given: a list of
-    // runs, each a list of [action, params], with the rivals' scores given
+    // runs, each a list of [action, params], with the rivals' scores given and their cooks (the rankings' column)
     $sweep = static fn (array $view, array $scores, array $steps = [0, 1, 2], array $personalities = ['builder', 'raider', 'trader', 'turtle'],
-        array $refused = [], ?int $budget = null): array => computerSweep($strategy, $view, computerRivals($scores), ['steps' => $steps,
+        array $refused = [], ?int $budget = null, array $cooks = []): array => computerSweep($strategy, $view,
+        computerRivals($scores, columns: array_map(static fn (int $n): array => ['cooks' => $n], $cooks)), ['steps' => $steps,
         'personalities' => $personalities, 'refused' => $refused, 'budget' => $budget, 'acts' => true]);
     $count = 'computerCount';
     $values = static fn (array $runs, string $action, string $param): array => array_values(array_unique(array_map(static fn (array $m) => $m[1][$param] ?? null,
         computerMoves($runs, $action))));
     $each = static fn (array $runs, callable $test): bool => array_filter($runs, static fn (array $run): bool => !$test($run)) === [];
     $minutes = static fn (array $run): int => array_sum(array_map(static fn (array $m): int => (int)max($r->rulesetActions()[$m[0]]['turns']), $run));
+    $busiest = static fn (array $runs, string $action): int => max(array_map(static fn (array $run): int => count(array_filter($run,
+        static fn (array $m): bool => $m[0] === $action)), $runs));
 
-    // a new vendor: a stand at 3rd & Main (the dearest that leaves a little of the thousand), then it hires; no permits without cooks
-    $runs = $sweep($vendor([]), [500, 400]);
+    // a new vendor: the dearest stand that leaves the price of a few permits (3rd & Main of the thousand), then it hires; no permits without cooks
+    $runs = $sweep($cart(), [500, 400]);
     $first = array_filter($runs, static fn (array $run): bool => ($run[0][0] ?? '') === 'stand');
     check('a new vendor sets up a stand at 3rd & Main first, and hires after it', [count($first) > 0, $values($first, 'stand', 'amount'),
         $each($first, static function (array $run): bool {
             $names = array_column($run, 0);
             return array_search('stand', $names, true) < array_search('hire', $names, true);
         })], [true, [3], true]);
-    check('...and buys no permits and poaches from nobody before it has a cook', [$count($runs, 'permits'), $count($runs, 'poach')], [0, 0]);
-    // a vendor with cooks and a little money: permits for every cook and four to spare, the next style item, hires, poaching
-    $mid = $vendor(['resources' => ['cash' => 30000, 'permits' => 2], 'ranking_columns' => ['cooks' => 6], 'score' => 25000]);
-    $runs = $sweep($mid, [30000, 20000]);
-    check('a vendor with 6 cooks and 2 permits buys 8 more, so each cook and four to spare are covered',
-        [$values($runs, 'permits', 'amount')], [[8]]);
-    check('...moves its stand to 7th & Main when it is worth twelve times what that costs', [$values($runs, 'stand', 'amount')], [[7]]);
+    check('...and buys no permits before it has a cook', $count($runs, 'permits'), 0);
+    check('a new vendor with 400 sets up the best street that leaves the price of the permits (2nd), one with 5,000 the 9th, and one with 20 none',
+        [$values($sweep($cart(400), [500], [0]), 'stand', 'amount'), $values($sweep($cart(5000), [500], [0]), 'stand', 'amount'),
+            $count($sweep($cart(20), [500]), 'stand')], [[2], [9], 0]);
+    $broke = $sweep($cart(20), [500, 400]);
+    check('a vendor that cannot pay for a stand neither hires, buys style, nor poaches: it has no stand',
+        [$count($broke, 'hire'), $count($broke, 'style'), $count($broke, 'poach')], [0, 0, 0]);
+    $blind = $cart(30000, 0, 4);
+    unset($blind['_extra']);
+    check('with no extra at all (a state it cannot read) a vendor with cooks and no street sets up a stand rather than failing',
+        $count(computerSweep($strategy, $blind, computerRivals([500]), ['acts' => true]), 'stand') > 0, true);
+    // a stand it has: it moves only up, only to a street it can pay and that pays, and never when it has all the cooks it may
+    $up = $sweep($cart(4500, 7, 3, 5, worth: 60000), [30000], [0, 1, 2]);
+    check('a vendor at 5th & Main with the cash for the 9th (4,860 less the 750 its stand sells back for) moves up to it',
+        $values($up, 'stand', 'amount'), [9]);
+    check('...but not for a street that is not worth the minutes (the 9th, one more street, for the 8th) or when the stand would cost over a twelfth of its worth',
+        [$count($sweep($cart(3000, 7, 3, 8, worth: 60000), [30000]), 'stand'), $count($sweep($cart(900000, 7, 3, 5, worth: 3000), [30000]), 'stand')], [0, 0]);
+    check('...nor down: at 60th & Main with little cash it keeps its stand, and with all twenty cooks it moves nowhere',
+        [$count($sweep($cart(30000, 24, 3, 60, worth: 90000), [30000]), 'stand'), $count($sweep($cart(900000, 24, 20, 5, worth: 900000), [30000]), 'stand')], [0, 0]);
+    check('...and a rich vendor moves to the dearest street (99th)', $values($sweep($cart(60000000, 7, 3, 5, worth: 60000000), [30000], [0]), 'stand', 'amount'), [99]);
+    // after sabotage: the stand is gone (street 0), the cooks are not: it sets one up where it stood, or the best it can pay
+    check('after a rival wrecks its stand it sets one up again where it stood (10th & Main), or the best it can pay',
+        [$values($sweep($cart(30000, 10, 6, 0, worth: 40000, at: 10), [30000], [0]), 'stand', 'amount'),
+            $values($sweep($cart(1000, 8, 4, 0, worth: 40000, at: 10), [30000], [0]), 'stand', 'amount')], [[10], [4]]);
+    // permits: one for every cook and as many to spare as it may hire today
+    $mid = $cart(30000, 2, 6, 7, worth: 25000);
+    $runs = $sweep($mid, [30000, 20000], [0, 1, 2], ['builder', 'raider', 'trader', 'turtle'], [], null, [3, 5]);
+    check('a vendor with 6 cooks and 2 permits buys 8 more, so each cook and four to spare are covered', $values($runs, 'permits', 'amount'), [8]);
     check('...buys style, hires and poaches', [$count($runs, 'style') > 0, $count($runs, 'hire') > 0, $count($runs, 'poach') > 0], [true, true, true]);
-    $near = $vendor(['resources' => ['cash' => 30000, 'permits' => 2], 'ranking_columns' => ['cooks' => 6], 'score' => 40000]);
-    check('it does not try a stand when it is worth nearly the next step: it may stand there and cannot see it',
-        $count($sweep($near, [30000]), 'stand'), 0);
-    $sabotaged = $vendor(['resources' => ['cash' => 30000, 'permits' => 2], 'ranking_columns' => ['cooks' => 6], 'score' => 40000],
-        ['modifiers' => ['totals' => ['income' => 0.5]]]);
-    check('after a rival wrecks its stand (its income halved) it sets one up again', $count($sweep($sabotaged, [30000]), 'stand') > 0, true);
-    $covered = $vendor(['resources' => ['cash' => 30000, 'permits' => 7], 'ranking_columns' => ['cooks' => 3], 'score' => 20000]);
-    check('permits that cover the cooks are not bought again', $count($sweep($covered, [30000]), 'permits'), 0);
-    $full = $vendor(['resources' => ['cash' => 30000, 'permits' => 24], 'ranking_columns' => ['cooks' => 20], 'score' => 90000]);
-    $runs = $sweep($full, [30000]);
+    check('a vendor with 3 cooks and 1 permit buys 6, and one that hired 3 today (one more may come) buys 4 for 3 cooks and 1 permit',
+        [$values($sweep($cart(30000, 1, 3, 7), [30000]), 'permits', 'amount'), $values($sweep($cart(30000, 1, 3, 7, hires: 3), [30000]), 'permits', 'amount')], [[6], [3]]);
+    check('permits that cover the cooks and a spare are not bought again', $count($sweep($cart(30000, 7, 3, 7), [30000]), 'permits'), 0);
+    $full = $cart(30000, 24, 20, 7, worth: 90000);
+    $runs = $sweep($full, [30000], [0, 1, 2], ['builder', 'raider', 'trader', 'turtle'], [], null, [4]);
     check('with twenty cooks it neither hires nor poaches', [$count($runs, 'hire'), $count($runs, 'poach')], [0, 0]);
+    // poaching is hiring from a rival: played in the step with the hires, at the first step too, and not held back by the hires of the day
+    $poaching = $cart(4611, 5, 3, 5, 1, 1, 18059);
+    $runs = $sweep($poaching, [67280], [0], ['trader'], [], 540, [6]);
+    check('a vendor with a stand, room and 540 minutes poaches in its first step, and still hires, within its minutes',
+        [$each($runs, static fn (array $run): bool => ($run[0][0] ?? '') === 'poach'), $each($runs, static fn (array $run): bool => count(array_filter($run,
+            static fn (array $m): bool => $m[0] === 'hire')) >= 4), $each($runs, static fn (array $run): bool => $minutes($run) <= 540), $busiest($runs, 'poach')], [true, true, true, 1]);
+    check('...also when it has hired all four today, and not with a rival that has no cooks or with too few minutes for one',
+        [$count($sweep($cart(4611, 5, 3, 5, 1, 4, 18059), [67280], [0], ['trader'], [], 540, [6]), 'poach') > 0,
+            $count($sweep($poaching, [67280], [0], ['trader'], [], 540, [0]), 'poach'), $count($sweep($poaching, [67280], [0], ['trader'], [], 30, [6]), 'poach')], [true, 0, 0]);
+    check('twenty cooks and ten permits: it buys the ten that are short', $values($sweep($cart(30000, 10, 20, 7), [30000]), 'permits', 'amount'), [10]);
+    // hiring: only with hires left of the day, and as many tries as the cook's chance asks to fill them
+    check('a vendor that has hired its four today hires no more, and one with three left tries less than one with four',
+        [$count($sweep($cart(30000, 8, 4, 7, hires: 4), [30000]), 'hire'),
+            $busiest($sweep($cart(30000, 8, 4, 7, hires: 3), [30000], [0], ['builder']), 'hire') < $busiest($sweep($cart(30000, 8, 4, 7), [30000], [0], ['builder']), 'hire')],
+        [0, true]);
+    check('a vendor with a stand hires in the evening', $count($sweep($cart(30000, 8, 4, 7), [30000], [0], ['builder']), 'hire') > 0, true);
+    // style: the next item only when it can be paid, never once it has them all
+    check('style: not with 15,999 (the second item is 16,000), yes with 16,000, none once it owns the last, none with no stand',
+        [$count($sweep($cart(15999, 8, 4, 7), [30000], [0]), 'style'), $count($sweep($cart(16000, 8, 4, 7), [30000], [0]), 'style') > 0,
+            $count($sweep($cart(900000, 8, 4, 7, style: 10), [30000], [0]), 'style'), $count($sweep($cart(30, 8, 4, 0), [30000], [0]), 'style')], [0, true, 0, 0]);
+    check('...at most two items in a step, and the next one comes from what it owns (the third, not the second, with two owned and 36,000)',
+        [$busiest($sweep($cart(900000, 8, 4, 7, worth: 1000), [30000], [0]), 'style'), $count($sweep($cart(35999, 8, 4, 7, style: 2, worth: 1000), [30000], [0]), 'style'),
+            $count($sweep($cart(36000, 8, 4, 7, style: 2, worth: 1000), [30000], [0]), 'style') > 0], [2, 0, true]);
     // the round: the diner is never bought, whatever the vendor holds, and no cook is let go
     $runs = [];
     foreach ([[0, 0], [20, 24], [8, 12]] as [$cooks, $permits]) {
-        $rich = $vendor(['resources' => ['cash' => 60000000, 'permits' => $permits], 'ranking_columns' => ['cooks' => $cooks], 'score' => 60000000 + $cooks * 3500]);
-        array_push($runs, ...$sweep($rich, [30000, 5000000], [0, 1, 2, 3]));
+        array_push($runs, ...$sweep($cart(60000000, $permits, $cooks), [30000, 5000000], [0, 1, 2, 3], ['builder', 'raider', 'trader', 'turtle'], [], null, [3, 5]));
     }
     check('a rich vendor never buys the diner, which would end the round, and never lets a cook go',
         [$count($runs, 'dine'), $count($runs, 'release'), $count($runs, 'style') > 0, $count($runs, 'stand') > 0], [0, 0, true, true]);
-    // rivals
-    $poor = $vendor(['resources' => ['cash' => 300, 'permits' => 6], 'ranking_columns' => ['cooks' => 4], 'score' => 14000]);
-    $runs = $sweep($poor, [400000, 50000], [0, 1], ['raider']);
+    // rivals: read from the rankings (worth and cooks)
+    $poor = $cart(300, 6, 4, 7, worth: 14000);
+    $runs = $sweep($poor, [400000, 50000], [0, 1], ['raider'], [], null, [20, 3]);
     check('a raider with little to lose and a rich rival tries a pickpocket, a police tip and sabotage',
         [$count($runs, 'theft') > 0, $count($runs, 'police') > 0, $count($runs, 'sabotage') > 0], [true, true, true]);
-    $loaded = $vendor(['resources' => ['cash' => 3000000, 'permits' => 6], 'ranking_columns' => ['cooks' => 4], 'score' => 3014000]);
+    $runs = $sweep($poor, [70000, 40000], [1], ['raider'], [], null, [20, 0]);
+    check('...picking the pocket of the rival with the most cash (worth less what its cooks ask: god 3 with 40,000, not 2 with 20 cooks)',
+        $values($runs, 'theft', 'target'), [3]);
+    check('...and sabotage and a bribe only of a rival that has cooks (a stand to wreck and a cook to close)',
+        [array_values(array_unique(array_merge($values($runs, 'sabotage', 'target'), $values($runs, 'bribe', 'target'))))], [[2]]);
+    $loaded = $cart(3000000, 6, 4, 7, worth: 3014000);
     check('a vendor with much to lose never picks a pocket (a thief caught loses all its cash)',
-        $count($sweep($loaded, [400000, 50000], [0, 1], ['raider']), 'theft'), 0);
-    $bold = $vendor(['resources' => ['cash' => 60000, 'permits' => 6], 'ranking_columns' => ['cooks' => 4], 'score' => 74000]);
-    $runs = $sweep($bold, [400000, 50000], [1], ['raider']);
+        $count($sweep($loaded, [400000, 50000], [0, 1], ['raider'], [], null, [20, 3]), 'theft'), 0);
+    $bold = $cart(60000, 6, 4, 7, worth: 74000);
+    $runs = $sweep($bold, [400000, 50000], [1], ['raider'], [], null, [12, 3]);
     $bribes = array_filter($runs, static fn (array $run): bool => in_array('bribe', array_column($run, 0), true));
-    check('a vendor with cash to spare looks a rival up, then bribes the inspector against one of its cooks',
+    check('a vendor with cash to spare looks the rival with the most cooks up, then bribes the inspector against its last cook (the 12th)',
         [count($bribes) > 0, $each($bribes, static function (array $run): bool {
             $names = array_column($run, 0);
             $i = array_search('bribe', $names, true);
-            return $names[$i - 1] === 'lookup' && $run[$i - 1][1]['target'] === $run[$i][1]['target']
-                && preg_match('/^cook_(\d+)$/', (string)$run[$i][1]['item'], $m) === 1 && $m[1] >= 1 && $m[1] <= 20;
+            return $names[$i - 1] === 'lookup' && $run[$i - 1][1]['target'] === $run[$i][1]['target'] && $run[$i][1]['target'] === 2
+                && $run[$i][1]['item'] === 'cook_12';
         })], [true, true]);
-    $runs = $sweep($mid, [400000, 50000], [0, 1, 2], ['builder']);
+    $runs = $sweep($mid, [400000, 50000], [0, 1, 2], ['builder'], [], null, [20, 3]);
     check('a builder poaches but never steals, tips the police, sabotages or bribes',
         [$count($runs, 'poach') > 0, $count($runs, 'theft') + $count($runs, 'police') + $count($runs, 'sabotage') + $count($runs, 'bribe')], [true, 0]);
+    check('it poaches from a rival that has cooks, and from nobody that has none',
+        [array_values(array_unique(array_column(array_column(computerMoves($sweep($mid, [400000, 50000], [0, 1, 2], ['builder'], [], null, [20, 0]), 'poach'), 1), 'target'))),
+            $count($sweep($mid, [400000, 50000], [0, 1, 2], ['builder'], [], null, [0, 0]), 'poach')], [[2], 0]);
     // the evening has 540 minutes, and a session its share of them
-    $runs = $sweep($mid, [400000, 50000], [0, 1, 2], ['builder', 'raider'], [], 100);
+    $runs = $sweep($mid, [400000, 50000], [0, 1, 2], ['builder', 'raider'], [], 100, [20, 3]);
     check('a session plays no more minutes than its budget', max(array_map($minutes, $runs)) <= 100, true);
     check('a move the game refused in the session is not tried again',
         $count($sweep($mid, [30000], [0, 1], ['builder'], [(new \RealmForge\Core\ComputerMove('act', ['action' => 'style']))->signature()]), 'style'), 0);

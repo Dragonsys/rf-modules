@@ -16,21 +16,28 @@ use RealmForge\Rulesets\RulesetInterface;
  * special to the street (it starts a vendor again after it goes broke), and this game's own actions played with a vendor's
  * judgment. Only the engine's computer players load this class; an older engine never asks for it.
  *
- * The engine shows a computer player what a person sees in GET /api/v1/me, which does not carry the vendor's own state (the
- * street of its stand, its style items, its cooks). The vendor therefore reads what it can see (cash, health permits, the
- * number of cooks, the daily profit, the minutes left and whether a rival's sabotage has cut its income) and, for the rest,
- * tries a move the game refuses for nothing when it does not fit: a refused move costs no minutes and nothing else. (The
- * context also carries the empire's own ruleset state in `extra`, which this class does not read yet.)
+ * A vendor reads its own books: the context's `extra` is the state of its own cart (the street of its stand, its style
+ * items, its cooks and the hires it has made today), and the view carries its cash, its permits, its worth and the minutes
+ * it has left. It asks the game only for what it can pay and what the game allows, so a move is not refused for a stand it
+ * cannot afford, a style item it already owns or a hire it may not make. A rival is read from the rankings: its worth and its
+ * number of cooks (a rival's cash is what its worth leaves after its cooks), which is all a vendor can see of another cart.
  *
  * What it plays, in this order (the minutes of the evening are what it has):
- * - A stand: the first on its first evening, a new one after sabotage, and a better street whenever the stand costs a
- *   twelfth of what the vendor is worth. Streets come in steps whose prices are more than 1.4 times apart, and a step is
- *   tried only while the vendor is worth well under the next one, so a vendor that cannot see its own street does not move down.
- * - Health permits for every cook it has and four to spare, bought together.
- * - Style items, as soon as they are affordable: they help hiring and poaching, and cash has no other use.
- * - Hiring, with most of the minutes left, and poaching a cook from a rival with the rest.
- * - Against rivals, as the personality likes: a pickpocket's try when the vendor has little cash to lose and the rival much, a
- *   tip to the police, sabotage of a rival close to its own standing, and a bribe to the inspector after a look at the rival.
+ * - A stand: the dearest street it can pay for on its first evening (leaving the price of a few permits), a new one after
+ *   sabotage (where it stood, or better, within a twelfth of what it is worth), and a better street when moving there costs
+ *   under a twelfth of what it is worth (less what its old stand sells back for) and raises a cook's chance of joining enough
+ *   to be worth the minutes. A vendor with all the cooks it may have has no use for a better street.
+ * - Health permits for every cook it has and as many to spare as it may still hire today, bought together.
+ * - Style items, one at a time and only when it can pay the next one, and never once it owns them all.
+ * - Hiring, only with a stand and hires left for the day, as many tries as the cook's chance asks for to fill them (a refused
+ *   hire is a try the cook turned down, and costs minutes). Poaching a cook from a rival that has some is hiring too, in the same
+ *   step and at every step up to the fourth, one at a time, and the hires of the day do not limit it, only the room for a cook:
+ *   it comes before the hires when its chance against an equal rival (what a vendor can see of one) is at least that of a
+ *   hire, and after them otherwise, with its minutes kept from the hires.
+ * - Against rivals (from the second step), as the personality likes: a pickpocket's try when the vendor has little cash to lose and the rival much, a
+ *   tip to the police, sabotage of a rival close to its own standing, and a bribe to the inspector after a look at the rival,
+ *   against the last of its cooks (the one a rival that kept few permits has left uncovered; what the look shows is for the
+ *   vendor's owner, the strategy cannot read it).
  *
  * It never buys the diner, since that ends the round, and never lets a cook go: a cook costs nothing and earns overnight, so
  * only the diner has a use for that.
@@ -40,23 +47,17 @@ final class CornerKingsStrategy implements ComputerStrategy
     /** What a stand may cost, as a share of what the vendor is worth. */
     private const STAND_SHARE = 0.12;
 
-    /** A step of the stand's streets is tried only while the vendor is worth under this share of what the next step asks. */
-    private const ZONE = 0.7;
+    /** A better street is worth the minutes of moving when the hires it saves repay them in this many evenings. */
+    private const PAYBACK_EVENINGS = 3;
+
+    /** Minutes a hire takes, at most (the game's own figure is between 40 and 50). */
+    private const HIRE_MINUTES = 45;
 
     private EmpireStrategy $base;
-
-    /** @var list<int> the streets a vendor steps through */
-    private array $ladder = [];
 
     public function __construct(private RulesetInterface $ruleset)
     {
         $this->base = new EmpireStrategy($ruleset);
-        if ($ruleset instanceof CornerKingsRuleset) {
-            $last = (int)$ruleset->corner()['stand']['streets'];
-            for ($n = 1; $n <= $last; $n = max($n + 1, (int)ceil($n * 1.35))) {
-                $this->ladder[] = $n;
-            }
-        }
     }
 
     public function decide(ComputerContext $c): array
@@ -69,13 +70,16 @@ final class CornerKingsStrategy implements ComputerStrategy
         // the engine's strategy plays the game's actions blind: what it does apart from them is kept, they are not
         $moves = array_values(array_filter($this->base->decide($c), static fn (ComputerMove $m): bool => $m->action !== 'act'));
         $corner = $rules->corner();
+        $extra = property_exists($c, 'extra') ? $c->extra : [];
         $cash = (int)($e['resources']['cash'] ?? 0);
         $permits = (int)($e['resources']['permits'] ?? 0);
-        $cooks = (int)($e['ranking_columns']['cooks'] ?? 0);
+        $cooks = is_array($extra['cooks'] ?? null) ? count($extra['cooks']) : (int)($e['ranking_columns']['cooks'] ?? 0);
+        $street = (int)($extra['street'] ?? 0);
+        $style = max(1, (int)($extra['style'] ?? $corner['style']['start']));
         $worth = (int)($e['score'] ?? $cash);
         $left = min((int)($e['turns'] ?? 0), $c->turnBudget);
-        $sabotaged = (float)($c->view['modifiers']['totals']['income'] ?? 1.0) < 0.999;
         $max = (int)$corner['cooks']['max'];
+        $hiresLeft = max(0, min((int)$corner['cooks']['hires_a_day'] - (int)($extra['hires'] ?? 0), $max - $cooks));
         $skill = EmpireStrategy::SKILL[$c->difficulty] ?? 0.8;
         $hostile = $this->weight($c->personality, 'attack') * $this->aggression($c->personality);
         $play = static function (string $action, array $params, string $note) use (&$moves, &$left, $c, $rules): bool {
@@ -89,69 +93,91 @@ final class CornerKingsStrategy implements ComputerStrategy
             return true;
         };
 
-        // a stand: the first one, a new one after sabotage, and a better street as the vendor grows
-        $pristine = $cooks === 0 && $permits === 0;
-        $street = $this->streetToTry($rules, $cash, $worth, $pristine, $sabotaged);
-        if ($street > 0 && $play('stand', ['amount' => $street], 'a stand at ' . $rules->place($street))) {
-            $cash -= $rules->standPrice($street);
-        }
-        // health permits for every cook, and a few to spare
+        // permits for every cook, and as many to spare as it may hire today: the stand leaves the price of these
         $price = (int)$corner['permits']['price'];
+        $want = min($max, $cooks + max(1, $hiresLeft));
+        $reserve = $price * max(0, $want - $permits);
+        // a stand: the first one, a new one after sabotage, and a better street as the vendor grows
+        $new = $this->streetToSet($rules, $street, $style, $cooks, (int)($extra['at'] ?? 1), $cash - $reserve, $worth);
+        if ($new > 0 && $play('stand', ['amount' => $new], 'a stand at ' . $rules->place($new))) {
+            $cash -= $rules->standPrice($new) - $rules->standRefund($street);
+            $street = $new;
+        }
         if ($cooks >= 1 && $permits < $cooks + 1) {
-            $count = min($max, $cooks + 4) - $permits;
-            $count = min($count, intdiv(max(0, $cash), $price));
+            $count = min($want - $permits, intdiv(max(0, $cash), $price));
             if ($count > 0 && $play('permits', ['amount' => $count], "$count health permits")) {
                 $cash -= $count * $price;
             }
         }
-        // the next style item whenever it can be paid: the second is the cheapest it can be
-        for ($i = 0; $i < 2 && $cash >= $rules->stylePrice(2); $i++) {
+        // the next style item whenever it can be paid, once there is a stand for the cooks to join
+        for ($i = 0; $i < 2 && $street > 0 && $style < count($rules->styleItems()) && $cash >= $rules->stylePrice($style + 1); $i++) {
             if (!$play('style', [], 'the next style item')) {
                 break;
             }
+            $cash -= $rules->stylePrice($style + 1);
+            $style++;
         }
-        // hiring takes most of what the evening has left, poaching and the rivals the rest
-        if ($cooks < $max) {
-            for ($i = 0, $tries = (int)min(8, floor($left * 0.6 / 45)); $i < $tries; $i++) {
+        // hiring takes most of what the evening has left, and so does poaching, which is hiring from a rival: with a stand and room
+        // for a cook it is played in the same step, first when its chance is as good as a hire's, else after the hires with its
+        // minutes kept from them
+        $join = max(0.05, $rules->joinChance($style, $street));
+        $poach = null;
+        if ($street > 0 && $cooks < $max && $c->step <= 3) {
+            $poachable = $this->poachable($c);
+            $poach = $poachable === [] ? null : $this->pick($c, $poachable, $skill);
+        }
+        $first = $poach !== null && $rules->poachChance($style, $street, $style, $street) >= $join;
+        $poached = false;
+        if ($first) {
+            $poached = $play('poach', ['target' => (int)$poach['empire_id']], 'poaches a cook from ' . ($poach['name'] ?? ''));
+            $poach = null;
+        }
+        if ($street > 0 && $hiresLeft > 0) {
+            $hiresLeft = $poached ? min($hiresLeft, $max - $cooks - 1) : $hiresLeft;
+            $kept = $poach === null ? 0 : (int)max($rules->rulesetActions()['poach']['turns']);
+            $tries = (int)min(8, floor(max(0, $left - $kept) * 0.6 / self::HIRE_MINUTES), max(1, floor($hiresLeft / $join)));
+            for ($i = 0; $i < $tries; $i++) {
                 $play('hire', [], 'hires a cook');
             }
         }
+        if ($poach !== null) {
+            $play('poach', ['target' => (int)$poach['empire_id']], 'poaches a cook from ' . ($poach['name'] ?? ''));
+        }
         if ($c->step >= 1) {
-            $this->rivals($c, $e, $cash, $worth, !$pristine && $cooks < $max, $hostile, $skill, $play, $left);
+            $this->rivals($c, $rules, ['cash' => $cash, 'worth' => $worth, 'left' => $left], $hostile, $skill, $play);
         }
         return $moves;
     }
 
     // ------------------------------------------------------------------ the stand
 
-    /** The street to try a stand at for a vendor worth this much, or 0 for none. */
-    private function streetToTry(CornerKingsRuleset $rules, int $cash, int $worth, bool $pristine, bool $sabotaged): int
+    /**
+     * The street to set a stand up at, or 0 for none. $room is the cash it may spend after the permits. With no stand the
+     * vendor sets one up at once: on its first evening, with no cooks, at the dearest street it can pay; after sabotage where
+     * it stood or at what a twelfth of its worth buys, as far as the cash goes. With a stand it moves only up, to the best
+     * street whose price (less what the old stand sells back for) is under a twelfth of its worth, and only when the cooks it
+     * then wins in fewer tries save the minutes of moving within a few evenings; a vendor with all its cooks is content.
+     */
+    private function streetToSet(CornerKingsRuleset $rules, int $street, int $style, int $cooks, int $at, int $room, int $worth): int
     {
-        if ($pristine) {
-            // the first evening: the dearest street that leaves some of the thousand for permits
-            $best = 0;
-            foreach ($this->ladder as $n) {
-                $best = $rules->standPrice($n) <= $cash * 0.55 ? $n : $best;
-            }
-            return $best;
-        }
-        $k = null;
-        foreach ($this->ladder as $i => $n) {
-            if ($worth >= $rules->standPrice($n) / self::STAND_SHARE) {
-                $k = $i;
-            }
-        }
-        if ($k === null || ($k === 0 && !$sabotaged)) {
+        $corner = $rules->corner();
+        if ($street > 0 && $cooks >= (int)$corner['cooks']['max']) {
             return 0;
         }
-        $next = $this->ladder[$k + 1] ?? null;
-        // near the next step the vendor may stand there already, and cannot see it
-        if (!$sabotaged && $next !== null && $worth >= self::ZONE * $rules->standPrice($next) / self::STAND_SHARE) {
-            return 0;
-        }
-        for ($i = $k; $i >= 0; $i--) {
-            if ($rules->standPrice($this->ladder[$i]) <= $cash * 0.9) {
-                return $this->ladder[$i];
+        $limit = (int)floor(self::STAND_SHARE * $worth);
+        $limit = match (true) {
+            $street > 0 => min($room, $limit),
+            $cooks === 0 => $room,
+            default => min($room, max($rules->standPrice($at), $limit)),
+        };
+        $back = $rules->standRefund($street);
+        // the tries a hire takes are one over the chance of it: the evening's hires, each with the tries a better street saves
+        $saves = static fn (int $n): float => (int)$corner['cooks']['hires_a_day'] * self::HIRE_MINUTES
+            * (1 / $rules->joinChance($style, $street) - 1 / $rules->joinChance($style, $n));
+        $moving = (int)max($rules->rulesetActions()['stand']['turns']);
+        for ($n = (int)$corner['stand']['streets']; $n > $street; $n--) {
+            if ($rules->standPrice($n) - $back <= $limit && ($street === 0 || $saves($n) * self::PAYBACK_EVENINGS >= $moving)) {
+                return $n;
             }
         }
         return 0;
@@ -160,45 +186,51 @@ final class CornerKingsStrategy implements ComputerStrategy
     // ------------------------------------------------------------------ rivals
 
     /**
-     * @param array<string,mixed> $e
+     * @param array{cash:int, worth:int, left:int} $me
      * @param callable(string, array<string,mixed>, string):bool $play
      */
-    private function rivals(ComputerContext $c, array $e, int $cash, int $worth, bool $room, float $hostile, float $skill, callable $play, int $left): void
+    private function rivals(ComputerContext $c, CornerKingsRuleset $rules, array $me, float $hostile, float $skill, callable $play): void
     {
+        ['cash' => $cash, 'worth' => $worth, 'left' => $left] = $me;
         $targets = array_values(array_filter($c->targets(), static fn (array $t): bool => !($t['protected'] ?? false)
             && !($t['friend'] ?? false) && ($t['reach'] ?? true) !== false && (int)($t['score'] ?? 0) > 0));
         if ($targets === [] || $left < 5) {
             return;
         }
-        usort($targets, static fn (array $a, array $b): int => (int)$b['score'] <=> (int)$a['score']);
-        // poaching is hiring away from a rival: every vendor does it, with a stand and room for another cook
-        if ($room && $c->step <= 3) {
-            $pool = array_values(array_filter($targets, static fn (array $t): bool => (int)$t['score'] * 3 >= $worth));
-            if ($pool !== []) {
-                $t = $this->pick($c, $pool, $skill);
-                $play('poach', ['target' => (int)$t['empire_id']], 'poaches a cook from ' . ($t['name'] ?? ''));
-            }
-        }
+        // a rival's cash is its worth less what its cooks ask, each at what a new cook asks for her hours on average
+        $corner = $rules->corner();
+        $hire = $corner['cooks'];
+        $ask = ((int)$hire['rate'][0] + (int)$hire['rate'][1]) / 2 * (array_sum($hire['hours']) / count($hire['hours']));
+        $has = static fn (array $t): int => (int)($t['columns']['cooks'] ?? 0);
+        $holds = fn (array $t): int => (int)max(0, (int)$t['score'] - $has($t) * $ask);
+        $poachable = $this->poachable($c);
         // a vendor of a quiet personality leaves the rest alone, and the rest comes once in a session
         if ($hostile <= 0 || $c->step !== 1 || $c->random->between(0, 1) >= min(0.9, 0.15 * $hostile + 0.1)) {
             return;
         }
+        usort($targets, static fn (array $a, array $b): int => $holds($b) <=> $holds($a));
         $rich = $targets[0];
-        $est = 0.35 * (int)$rich['score'];   // what its cash may be: the score is cash and what the cooks ask
+        $theft = $corner['theft'];
         $options = [];
         // a pickpocket is caught one time in ten and loses all it has: worth it only for a vendor with little to lose
-        $options['theft'] = ['value' => 0.04 * $est - 0.1 * $cash, 'target' => $rich];
+        $caught = 1 - (float)$theft['take'] - (float)$theft['nothing'] - (float)$theft['noticed'];
+        $options['theft'] = ['value' => (float)$theft['take'] * ((float)$theft['share'][0] + (float)$theft['share'][1]) / 2 * $holds($rich) - $caught * $cash,
+            'target' => $rich];
         $close = array_values(array_filter($targets, static fn (array $t): bool => (int)$t['score'] * 10 >= $worth * 7));
         if ($close !== []) {
-            $options['police'] = ['value' => 0.0176 * 0.35 * (int)$close[0]['score'], 'target' => $close[0]];
+            $police = $corner['police'];
+            $options['police'] = ['value' => (float)$police['chance'] * (float)$police['fine'] * $holds($close[0]), 'target' => $close[0]];
             // a backfire costs a style item: only a vendor that can buy it back, or one that is bold, takes the risk
-            if ($cash >= 40000 || $hostile >= 4) {
-                $options['sabotage'] = ['value' => 0.06 * (int)$close[0]['score'] - 0.01 * $worth, 'target' => $close[0]];
+            $standing = array_values(array_filter($close, static fn (array $t): bool => $has($t) > 0));
+            if ($standing !== [] && ($cash >= 40000 || $hostile >= 4)) {
+                usort($standing, static fn (array $a, array $b): int => (int)$b['score'] <=> (int)$a['score']);
+                $options['sabotage'] = ['value' => 0.06 * (int)$standing[0]['score'] - 0.01 * $worth, 'target' => $standing[0]];
             }
         }
-        // the inspector's bribe is a blind try at a cook's number: for a vendor with cash to spare
-        if ($cash >= 20000) {
-            $options['bribe'] = ['value' => 0.002 * (int)$rich['score'], 'target' => $rich];
+        // the inspector's bribe closes a cook whose number is above her vendor's permits, which the rankings do not show: it
+        // goes against the last of the cooks of the rival with the most, for a vendor with cash to spare
+        if ($cash >= 20000 && $poachable !== []) {
+            $options['bribe'] = ['value' => 0.002 * (int)$poachable[0]['score'], 'target' => $poachable[0]];
         }
         $options = array_filter($options, static fn (array $o): bool => $o['value'] > 0);
         if ($options === []) {
@@ -211,11 +243,24 @@ final class CornerKingsStrategy implements ComputerStrategy
         $name = (string)($options[$action]['target']['name'] ?? '');
         if ($action === 'bribe') {
             $play('lookup', ['target' => $target], "looks $name up");
-            $number = (int)floor($c->random->between(3, 12.999));
-            $play('bribe', ['target' => $target, 'item' => "cook_$number"], "bribes the inspector against a cook of $name");
+            $play('bribe', ['target' => $target, 'item' => 'cook_' . $has($options[$action]['target'])], "bribes the inspector against a cook of $name");
             return;
         }
         $play($action, ['target' => $target], "$action on $name");
+    }
+
+    /**
+     * The rivals a vendor may poach a cook from: those it can reach, that are no friend, are not protected and have cooks (the
+     * rankings' column), the ones with most cooks first.
+     * @return list<array<string,mixed>>
+     */
+    private function poachable(ComputerContext $c): array
+    {
+        $has = static fn (array $t): int => (int)($t['columns']['cooks'] ?? 0);
+        $poachable = array_values(array_filter($c->targets(), static fn (array $t): bool => !($t['protected'] ?? false)
+            && !($t['friend'] ?? false) && ($t['reach'] ?? true) !== false && (int)($t['score'] ?? 0) > 0 && $has($t) > 0));
+        usort($poachable, static fn (array $a, array $b): int => [$has($b), (int)$b['score']] <=> [$has($a), (int)$a['score']]);
+        return $poachable;
     }
 
     /**

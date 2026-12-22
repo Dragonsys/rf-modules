@@ -23,6 +23,11 @@ return [
     'page.messages' => 'Notes',
     'page.hall_of_fame' => 'Hall of Kings',
 
+    // the casino module's page (modules/empire/casino), which a ruleset may reword: the heading, the opening line and what a game costs
+    'casino.title' => 'The back-room casino',
+    'casino.intro' => 'Behind the noodle shop, six games run all night. Pick one, put down a bet and see whether the street is on your side. The house keeps a small edge in every game, so bet only what the till can spare.',
+    'casino.cost' => '{cost} minutes of your evening',
+
     // the things a vendor holds
     'resource.cash' => 'Cash',
     'resource.permits' => 'Health permits',

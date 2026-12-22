@@ -180,7 +180,7 @@ events in [#157](https://github.com/Dragonsys/realmforge/pull/157)), so it leave
 
 ## 29. Modules that change an empire
 
-*Required for `cornerkings`' casino, optional for the others.* **Why.** `cornerkings` has six casino games
+*Built for `cornerkings`' casino and the lotteries; optional for the others.* **Why.** `cornerkings` has six casino games
 (blackjack, dice blackjack, craps, roulette with eight bet types paying 1:1 to 36:1 where 0 and 00 always lose, slots,
 and a push-your-luck dice duel), the top bet cash ÷ 40, 5 minutes a game, cash only, closed to a broke player. They
 would make a good shared `casino` module, also usable by a Saga inn. `sovereign` has a pick-five lottery and a daily
@@ -211,7 +211,12 @@ the overseer pay 12% of each prize from its round pool (item 9). A module pays i
 **Built in RealmForge's dev branch** (the host and `Play` in [#158](https://github.com/Dragonsys/realmforge/pull/158),
 the hook points `empire.turn_ended` and `round.daily` with `EmpireChange` in
 [#159](https://github.com/Dragonsys/realmforge/pull/159)), so it leaves this page with the 0.4.0 release.
-`sovereign`'s lottery is written, in `modules/empire/lottery`; `cornerkings`' casino is not.
+`sovereign`'s lottery is written, in `modules/empire/lottery`, and so is `cornerkings`' casino, the shared `casino`
+module in `modules/empire/casino`, turned on by a `modules.casino` entry (cash, `max_stake_share` 0.025, `turns` 5, which
+are 5 minutes on that game's clock). Two small gaps turned up while writing it, neither blocking: a ruleset's `daily`
+limit counts every `play()` call, so the hits and rolls that follow a game's first move count against it too (the casino's
+entry sets none and leaves the minutes as the limit); and a module can't read what it kept with `Play::keep()` from its own
+page, so the casino mirrors what a player may see in its own table.
 
 ## 30. Group attacks and nations
 
@@ -458,11 +463,11 @@ What each ruleset still waits on:
 - **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Offers and events (27) and the
   lottery (29), both built in RealmForge's dev branch, add fidelity. Group attacks and nations (30), also built there, are on in
   `baronies`, `glassfalcon` and `shires`; only play between servers is left.
-- **`cornerkings`:** nothing in the engine; its casino is a module still to write (12, 25 and 29 are built in
+- **`cornerkings`:** nothing in the engine; its casino is written, the shared `casino` module (12, 25 and 29 are built in
   RealmForge's dev branch).
 - **`seventh`:** nothing that blocks play (25 and 26 are built in RealmForge's dev branch).
 - **A LORD II-style explorer and Worldkampf '72** (ideas, not yet planned as rulesets): the map items 32 to 39. A
   smaller Worldkampf could run on the 0.5.0 map with only items 34 and 35.
 
-Items 12, 25, 26, 27, 29 and 30 are built in RealmForge's dev branch, which makes `seventh` playable, and `cornerkings`
-once its casino module is written.
+Items 12, 25, 26, 27, 29 and 30 are built in RealmForge's dev branch, which makes `seventh` and `cornerkings`
+playable, the latter with its casino module.

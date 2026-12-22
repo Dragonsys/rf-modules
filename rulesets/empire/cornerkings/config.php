@@ -67,6 +67,14 @@ return [
     // The round ends on the 28th of a month, at least 14 days after it starts, or when a vendor buys the diner.
     'round' => ['ends_on_day' => 28, 'min_days' => 14],
 
+    // The casino (RealmForge 0.5's module API 2; the module is modules/empire/casino in the add-ons): six games of chance paid
+    // in cash. Every game costs 5 turns, which on this game's clock are 5 minutes (the moves after a game's first cost none),
+    // and the top bet is 2.5% of the vendor's cash, rounded down, so a vendor with under 40 cash cannot bet at all. There is
+    // no limit on games a day: the minutes are the limit. The casino pays only in cash, so `allow` is left out.
+    'modules' => [
+        'casino' => ['resource' => 'cash', 'max_stake_share' => 0.025, 'turns' => 5],
+    ],
+
     // Computer vendors (RealmForge 0.6, docs/RULESETS.md#computer-players). src/CornerKingsStrategy.php plays every action of
     // the game with a vendor's judgment, from the vendor's own state (its street, style, cooks and the day's hires) and the
     // rankings' cooks: stands, permits for every cook, style items, hiring and poaching, and, as the personality likes, the

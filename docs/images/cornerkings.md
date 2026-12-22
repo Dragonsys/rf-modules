@@ -76,4 +76,4 @@ A small cream certificate card with a big mint-green tick and a round red wax se
 These have no slot in the engine yet. If one comes (pictures in a ruleset's own pages for its own keys), they get
 prompts here: the ten style items (`apron`, `neckerchief`, `paper_hat`, `cooks_cap`, `checked_trousers`,
 `embroidered_apron`, `clogs`, `double_breasted_jacket`, `silk_scarf`, `gold_chefs_coat`), a cook, the twelve actions
-on the Street work page, The Golden Griddle, and the casino's six games once the casino module exists.
+on the Street work page, The Golden Griddle, and the casino's six games (the casino module takes no pictures yet).

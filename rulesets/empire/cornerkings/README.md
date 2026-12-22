@@ -85,6 +85,16 @@ cooks is out; they may start again once, with protection. A vendor who stays awa
 
 There are no alliances and no aid between vendors; players may write to each other.
 
+### The back-room casino
+
+With the `casino` module installed (it needs RealmForge 0.5 or later, and this game turns it on in its `modules` section),
+a vendor has a casino page with six games against the house: blackjack, dice blackjack, craps, roulette, slots and a dice
+duel. Each game costs 5 minutes of the evening, taken when it starts; the moves that follow in blackjack, dice blackjack
+and the duel cost nothing more. The top bet is 2.5% of the vendor's cash, rounded down, so a vendor with under $40 has
+nothing to bet and the tables are closed to them. Bets and winnings are cash and nothing else. Every game leaves the
+house ahead in the long run, from about 1.4% in craps to 5.7% in slots; the module's
+[README](../../../modules/empire/casino/README.md) gives the rules, the pay and the edge of each.
+
 ### Pages
 
 The **Vendor** page holds the report since your last visit, tonight's clock, your stand, your cooks and the news. The
@@ -160,9 +170,9 @@ with or endorsed by Paul J. Martino, Ahpah Software or James Coyle.
 
 Playable on `dev`: the game is in `config.php` and its class, and loads on RealmForge 0.5 (checked against its dev
 branch at 0.5.0-dev). It has not yet had a test round, so the numbers may change. It comes to `main` with its first
-release, tagged `cornerkings-v<version>`. The casino of the original is not part of this package: it comes later as a
-separate module (with a top stake of 2.5% of a vendor's cash, `max_stake_share` 0.025). The design is in RealmForge's
-[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
+release, tagged `cornerkings-v<version>`. The casino of the original is not in this package: it is the shared
+`casino` module (`modules/empire/casino`), which this game turns on with its `modules.casino` entry (see "The back-room
+casino"). The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
@@ -182,10 +192,10 @@ format and every config section.
 | File | What it holds |
 |------|---------------|
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
-| `config.php` | Every game number: the clock, the actions' minutes, the two themes, the pictures, and the `corner` section with the prices, the odds and the cooks' names |
+| `config.php` | Every game number: the clock, the actions' minutes, the casino's entry in `modules`, the two themes, the pictures, and the `corner` section with the prices, the odds and the cooks' names |
 | `src/CornerKingsRuleset.php` | The rules of its own: stands, style, permits, hiring and letting go, the night's takings, theft, poaching, the inspector, the police, sabotage, looking up and buying the diner, the daily-profit score, going broke, and a check of the `corner` section |
 | `src/CornerKingsStrategy.php` | How a computer vendor plays (RealmForge 0.6 and later): the stand, permits, style, hiring and the rival actions |
-| `lang/en.php` | The game's wording |
+| `lang/en.php` | The game's wording, with its words for the casino page |
 | `views/empire/show.php` | The Vendor page |
 | `views/empire/actions-actions.php` | The Street work page |
 | `assets/` | The pictures: `logo.webp`, `banner.webp`, `favicon.png` and the two resources' icons |

@@ -110,8 +110,8 @@ On the admin panel's **Modules** page. Rates are in hundredths of a percent: 100
 
 | Setting | Default | What it is |
 |---------|---------|------------|
-| `loans` | on | Offer loans. Off: no new loans, the rest goes on |
-| `vault` | on | Offer the vault. Off: no deposits, withdrawals go on |
+| `loans` | on | Offer loans. Off: no new loans, but existing ones carry on |
+| `vault` | on | Offer the vault. Off: no deposits, but withdrawals still work |
 | `credit_share` | 50 | The most an empire may owe, in percent of its worth (1 to 100,000) |
 | `interest` | 100 | Interest added to what is owed at each daily run, per 10,000 (0 to 10,000) |
 | `term` | 7 | Days from the day an empire starts owing until the loan falls due (1 to 365) |
@@ -121,7 +121,7 @@ On the admin panel's **Modules** page. Rates are in hundredths of a percent: 100
 
 ## State
 
-Version 0.1.0-dev, in the build for its first release, on the `feature/moneylender` branch. Its checks are in
+Version 0.1.0-dev, in the build for its first release, on `dev`. Its checks are in
 `tests/empire/moneylender.php`: the rules on their own, and the module in a game of `sovereign` (given a
 `modules.moneylender` entry and a net worth for the test, since the ruleset has neither) on a test database.
 

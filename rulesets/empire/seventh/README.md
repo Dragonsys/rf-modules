@@ -21,9 +21,9 @@ two gods remain, a final battle decides which of them the world worships.
 
 ### A day of a god
 
-A god has 10 actions a day. At 00:00 UTC every day it gets exactly 10 fresh ones: actions left over are lost, and
-nothing is saved. Every action costs one. The night's run at the same hour has little to do (there is no economy to
-tick): it starts the day and, when it is time, fights the final battle. A new god starts with 250 followers, 100 energy,
+A god has 10 actions a day. At 00:00 UTC every day it gets exactly 10 fresh ones, and any left over are lost: nothing is
+saved. Every action costs one. The night's run at the same hour has little to do, since there is no economy to tick. It
+starts the day and, when the time comes, fights the final battle. A new god starts with 250 followers, 100 energy,
 1 respect and no miracles.
 
 | Resource | What it is |
@@ -63,11 +63,11 @@ energy: 5 plus 2 for each tier. Its power is the tier times the square root of y
 tier. A god a miracle leaves with no followers is **struck down**: it is out of play and may start again.
 
 **Enemies and allies.** You may name up to 10 enemies, and miracles work only on them; they are told that you named them.
-An enemy and an ally cannot be the same god. You have one ally at a time, and naming a new one replaces the old. Working
-with an ally works only when each of you has named the other, and only once a day for the two of you.
+An enemy and an ally cannot be the same god. You have one ally at a time, and naming a new one replaces the old. You can
+work with an ally only when each of you has named the other, and only once a day for the two of you.
 
-**Respect.** You may bow to a god with more followers than you, unless you named it your enemy. It gains 1 respect; you
-gain 2% of your followers; and for 24 hours that god cannot work a miracle on you (they may still do everything else).
+**Respect.** You may bow to a god with more followers than you, unless you named it your enemy. It gains 1 respect, you
+gain 2% of your followers, and for 24 hours that god cannot work a miracle on you (it may still do everything else).
 You cannot bow to the same god again until the day is over.
 
 **Banishing and ending.** Banish a god with 1 to 99 followers: you win if a roll falls under your strength divided by
@@ -92,8 +92,8 @@ is left, the round ends with no winner.
 A round closes to new gods when fewer than 5 are left. Gods founded after day 3 of the round start with 100 followers
 instead of 250, so a late arrival is not far behind an early one.
 
-There are no alliances, aid or land between gods beyond what is above; players may write to each other. The engine's War,
-Market and Plans pages are not part of this game.
+Beyond the allies described above, gods have no aid or land to share, though players may write to each other. The
+engine's War, Market and Plans pages are not part of this game.
 
 ### Pages
 
@@ -115,23 +115,23 @@ From RealmForge 0.6 the server can run computer gods here (older engines ignore 
 `config.php`). `src/SeventhStrategy.php` plays every action a god has:
 
 - A computer god reads its own state (its miracles and its peak, how many enemies it has named, its ally and the day it
-  last worked with it, and which gods it has shown respect) and asks the game only for what it allows.
+  last worked with it, and which gods it has shown respect to) and asks the game only for what it allows.
 - It devises the next miracle as soon as its followers pay for it, except while it is so far under its peak that devising
   would make it forget its best one, and rests when its energy is low.
-- Gods pair off by their numbers, so two computer gods name each other ally once and work together once a day (a god with
-  an ally names no other, and does not work with it twice in a day); a god bows to a stronger god it has no quarrel with
-  until it has shown respect to every stronger god, and names the strongest other god an enemy while it may name more,
+- Gods pair off by their numbers, so two computer gods name each other ally once and work together once a day. A god
+  with an ally names no other, and does not work with it twice in a day. It bows to each stronger god it has no quarrel
+  with until it has shown respect to all of them, and it names the strongest other god an enemy while it may name more,
   since a miracle needs one.
-- It works its best miracle on an enemy when the strike is worth more than a rest, and not when it is a waste of energy
-  or the enemy is already brought to nothing. The rankings do not show a god's number, so a god it has not just named is
-  only a guess, and it tries a miracle on one of those once in a step.
-- It banishes a god with few followers when the odds are good (it reads the other god's respect and miracles from the
-  rankings), and ends a god with none, only when a failure (which sends it to Hell, with a thousand followers) would cost
-  it little.
+- It works its best miracle on an enemy when the strike is worth more than a rest, and holds back when it would waste
+  energy or the enemy is already down to nothing. The rankings do not show a god's number, so a god it has not just named
+  is only a guess, and it tries a miracle on one of those once in a step.
+- It banishes a god with few followers when the odds are good, reading the other god's respect and miracles from the
+  rankings. It ends a god with none only when a failure, which sends it to Hell with a thousand followers, would cost it
+  little.
 
-A computer god never makes a play that could end the round. The round ends when two gods are left, so a banishing, an
-ending or a miracle that could strike a god down is played only while at least two more gods than that remain; a miracle
-too weak to strike a god down is played whatever the count. Their names are the names of gods.
+A computer god never makes a play that could end the round. The round ends when two gods are left, so it plays a
+banishing, an ending or a miracle that could strike a god down only while at least two more gods than that remain. A
+miracle too weak to strike a god down is played whatever the count. Their names are the names of gods.
 
 ## Based on On The Seventh Day
 
@@ -146,16 +146,15 @@ project is not affiliated with or endorsed by Randy Schad or ArenaSoft.
 
 ## State
 
-Playable on `dev`: the game is in `config.php` and its class, and loads on RealmForge 0.5 (checked against its dev
-branch at 0.5.0-dev). It has not yet had a test round, so the numbers may change. It comes to `main` with its first
-release, tagged `seventh-v<version>`. It has no pictures or colour themes yet.
+Playable on `dev`. The game lives in `config.php` and its class, and it loads on RealmForge 0.6 and 0.7. It hasn't had
+a test round yet, so the numbers may still change. It reaches `main` with its first release, tagged `seventh-v<version>`.
 
 Where the engine does not reach, the game keeps its own books. An action sees only the two gods' states, never their
 names or the engine's treaties, so enemies, allies, the day's safety and the day of a pair's last work are kept in each
-god's own state under a number the god is given the first time another god's action needs it. That is why the
-page counts enemies and allies rather than listing them, and why the round's news tells that a god named an enemy
-without naming it (the god it names is told). The final battle follows the engine's order of events: it asks whether
-two gods are left first, then runs the day. The design is in RealmForge's
+god's own state, under a number the god is given the first time another god's action needs it. That is why the page
+counts enemies and allies rather than listing them, and why the round's news says that a god named an enemy without
+saying which one (the god it names is told). The final battle follows the engine's order of events: it first asks
+whether two gods are left, then runs the day. The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing

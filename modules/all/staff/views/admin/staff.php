@@ -12,7 +12,7 @@ echo $nav;
 <section class="card">
     <h2>Who is on it</h2>
     <?php if ($members === []): ?>
-        <p class="muted">No one yet. The page is <a href="<?= e($publicPath) ?>"><?= e($publicPath) ?></a>; the top menu links to it once someone is listed.</p>
+        <p class="muted">No one yet. The page is <a href="<?= e($publicPath) ?>"><?= e($publicPath) ?></a>. The game links to it once someone is listed.</p>
     <?php else: ?>
     <p class="muted">The public page is <a href="<?= e($publicPath) ?>"><?= e($publicPath) ?></a>, in this order.</p>
     <table>

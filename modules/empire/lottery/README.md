@@ -27,7 +27,7 @@ paid by how many of its numbers were drawn:
 | 5 | the jackpot, shared evenly between all the tickets with five matches |
 | 0 to 2 | nothing |
 
-A ticket pays 60% of its price into the jackpot, so the jackpot grows by less than the tickets cost. It starts each
+Of each ticket's price, 60% goes into the jackpot, so the jackpot grows by less than the tickets cost. It starts each
 round at the seed and goes back to the seed when it is won; what does not divide evenly between winners stays in it.
 Of all 15,504 possible tickets, 1,050 match three numbers, 75 match four and 1 matches five. At the seed, a ticket is
 worth under a quarter of its price on average; it would take a jackpot of 11,904 times the price to make it worth its
@@ -82,7 +82,7 @@ On the admin panel's **Modules** page:
 
 ## State
 
-Version 0.1.0-dev, in the build for its first release, on the `feature/lottery` branch. Its checks are in
+Version 0.1.0-dev, in the build for its first release, on `dev`. Its checks are in
 `tests/empire/lottery.php`: the rules on their own, and the module in a game of `sovereign` on a test database.
 
 ## Installing

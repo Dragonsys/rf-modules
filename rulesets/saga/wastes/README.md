@@ -13,7 +13,7 @@
 
 ## The game
 
-A survival RPG on a wasteland map. Characters cross a grid of ruined land, keeping themselves fed and watered, join
+A survival RPG on a wasteland map. Characters cross a grid of ruined land, keep themselves fed and watered, join
 gangs, and build fortresses with vaults, tolls and sensors. Cities offer trade and shelter, and a quest for machine
 parts gives a second way to win.
 
@@ -29,17 +29,19 @@ authors; this project is not affiliated with or endorsed by them.
 
 ## State
 
-Being forged. The package holds only its identity (`ruleset.json`) and an empty `config.php`. It belongs to the Saga
-family, which RealmForge doesn't have yet, so no server lists it until the engine has that family. It will be built on
-its own `feature/wastes` branch and comes to `main` with its first release, tagged `wastes-v<version>`. The design is
-in RealmForge's [SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md); the numbers come
-with the build.
+Being forged. For now the package holds only its identity (`ruleset.json`) and a `config.php` that sets just the turn
+model. It belongs to the Saga family, which RealmForge doesn't have yet, so no server lists it until the engine gains
+that family. I'll build it on its own `feature/wastes` branch, and it reaches `main` with its first release, tagged
+`wastes-v<version>`. The design is in RealmForge's
+[SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md), and the numbers will come with the
+build.
 
 ## Installing
 
-Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are those of every ruleset:
-check that the engine version is one the manifest's `engine` takes, copy this folder to `rulesets/wastes/` on your
-server, add the release's tested-version entry to `config/rulesets.php`, and install a new server with it.
+Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are the same as for every
+ruleset: check that the engine version falls inside the manifest's `engine` range, copy this folder to
+`rulesets/wastes/` on your server, add the release's tested-version entry to `config/rulesets.php`, and install a new
+server with it.
 
 ## Files
 

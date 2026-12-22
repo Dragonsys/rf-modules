@@ -14,9 +14,9 @@
 ## The game
 
 A cyberpunk hacking RPG. A runner's stats are intelligence, reflexes, body and luck, and their gear is programs, each
-with a strength that wears down with use. The Net is a grid of systems, and each system a graph of nodes guarded by
-ICE; every day brings a budget of moves through it. Viruses, systems that recover their money over time, and mines in
-the Net add to the danger.
+with a strength that wears down with use. The Net is a grid of systems, each one a graph of nodes guarded by ICE, and
+every day gives a runner a limited number of moves through it. Viruses, systems that win back their money over time,
+and mines in the Net add to the danger.
 
 ## Based on NetRunner
 
@@ -30,17 +30,19 @@ with or endorsed by Rob Jacob.
 
 ## State
 
-Being forged. The package holds only its identity (`ruleset.json`) and an empty `config.php`. It belongs to the Saga
-family, which RealmForge doesn't have yet, so no server lists it until the engine has that family. It will be built on
-its own `feature/deckrunner` branch and comes to `main` with its first release, tagged `deckrunner-v<version>`. The
-design is in RealmForge's [SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md); the
-numbers come with the build.
+Being forged. For now the package holds only its identity (`ruleset.json`) and a `config.php` that sets just the turn
+model. It belongs to the Saga family, which RealmForge doesn't have yet, so no server lists it until the engine gains
+that family. I'll build it on its own `feature/deckrunner` branch, and it reaches `main` with its first release,
+tagged `deckrunner-v<version>`. The design is in RealmForge's
+[SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md), and the numbers will come with the
+build.
 
 ## Installing
 
-Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are those of every ruleset:
-check that the engine version is one the manifest's `engine` takes, copy this folder to `rulesets/deckrunner/` on your
-server, add the release's tested-version entry to `config/rulesets.php`, and install a new server with it.
+Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are the same as for every
+ruleset: check that the engine version falls inside the manifest's `engine` range, copy this folder to
+`rulesets/deckrunner/` on your server, add the release's tested-version entry to `config/rulesets.php`, and install a
+new server with it.
 
 ## Files
 

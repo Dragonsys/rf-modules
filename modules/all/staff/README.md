@@ -1,7 +1,7 @@
 # Staff list
 
 *A public page that lists a game's staff, each with a role and a way to reach them, kept by the admin. It works in
-every game, in every game family.*
+every game and every game family.*
 
 | | |
 |---|---|
@@ -17,8 +17,8 @@ every game, in every game family.*
 ## What it does
 
 The page, `/m/staff/`, lists each staff member with their name, their role and how to reach them. The roles are the
-admin's own words: Administrator and Moderator are suggested, and any other role, such as Support or Beta tester, is as
-good. A person is reached one of two ways:
+admin's own words. The form suggests Administrator, Moderator and Support, but any other role, such as Beta tester, is
+just as good. A person is reached one of two ways:
 
 - **An in-game message** to a player's account. The page names the account. In a game where players can write to each
   other (the empire family's Messages page), it also points to that page.

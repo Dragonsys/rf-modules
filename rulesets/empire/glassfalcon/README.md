@@ -15,16 +15,16 @@
 
 Rule a fantasy county as one of twenty peoples, each with its own gifts, failings and troops. Put your people to work
 in seven trades, raise improvements from a tree of nearly sixty, train an army with the arms your armourers forge,
-and let your mages cast spells to help your county or harm a rival's. Keep your people's approval, for it decides how
-many will live with you and how hard they work. Each day the county with the highest score holds the Glass Falcon's
-gaze.
+and let your mages cast spells to help your county or harm a rival's. Keep your people happy, because their approval
+decides how many will live with you and how hard they work. Each day, the county with the highest score holds the
+Glass Falcon's gaze.
 
 ### A month in the county
 
-Each turn is a month, and a real day is a year of eight months; a county has 8 turns a day and none carry over. Each
-month the trades and improvements produce, every worker draws a wage, the land, improvements and troops are paid
-for, people and troops eat, the people grow toward the room the land gives, and food, arms and runes spoil a little
-in store. Then your people's approval moves, and every worker grows a little more skilled.
+Each turn is a month, and a real day is a year of eight months. A county gets 8 turns a day, and the ones you don't
+use are lost. In a month the trades and improvements produce, every worker draws a wage, and the land, improvements
+and troops are paid for. People and troops eat, the people grow toward the room the land gives, and some food, arms
+and runes spoil in store. Then your people's approval moves, and every worker grows a little more skilled.
 
 A new county starts with 100 acres, 100 people, 15,000 silver, 2,000 bushels of grain, 200 hewn stone, 400 arms, 25
 runes and 100 levies, with protection for its first 20 months.
@@ -119,23 +119,25 @@ The original's stone costs are kept where I saw them (library 100, town square 2
 | A people's first troop | 10 arms | 1-14 | 1-12 | 0.1 silver per point |
 | A people's second troop | 20 arms | | | |
 
-Each people has its own two troops (Humans' sentinels 6/3 and bannerets 8/8, for one). Every troop eats like a
-person. War must be declared first; then you may attack 7 times a day, at no cost in turns, to **seize land** (a
-tenth of it), **carry off people** (a tenth) or **plunder the stores** (15%).
+Each people has its own two troops (the Humans' sentinels at 6/3 and bannerets at 8/8, for one), and every troop eats
+like a person. War must be declared first. After that you may attack 7 times a day, at no cost in turns, to **seize
+land** (a tenth of it), **carry off people** (a tenth) or **plunder the stores** (15%).
 
-**Group attacks.** Up to four counties of a league may pool their armies in a seizing, a carrying off of people or a plunder.
-A ruler opens one on a county and commits troops, which leave home at once, and the rest of the league has four hours to
-add theirs; the group marches when the time is up, or when the ruler who opened it sends it early with at least two in.
-A county is in one group at a time, and may pull its troops out again, or call the whole group off if it opened it. As the
-group sets out, every county is checked again as for an attack of its own, and one that is no longer at war with the target,
-is protected, or has used its seven attacks for the day drops out with its troops sent home; fewer than two left
-calls the group off. The rest fight as one army under the opener's approval ladder, the troops lost are shared by what each
-county committed, and what is taken by committed strength, each county keeping four fifths of its share. The target loses
-all of it, so a group takes less than the same armies would in one hand, and buys safety in numbers. A group counts as one
-of the day's seven attacks.
+**Group attacks.** Up to four counties of a league may pool their armies to seize land, carry off people or plunder
+the stores. A ruler opens a group attack on a county and commits troops, which leave home at once. The rest of the
+league then has four hours to add theirs. The group marches when the time is up, or sooner if the ruler who opened it
+sends it off with at least two counties in. A county can be in only one group at a time. It may pull its troops out
+again, and the ruler who opened the group may call the whole thing off.
 
-A ruler may abdicate and found a new county at once, once a round, and a county nobody has played
-for 7 days is cleared from the round.
+As the group sets out, every county is checked again as if it were making an attack of its own. A county that is no
+longer at war with the target, is protected, or has used its seven attacks for the day drops out, and its troops go
+home. If fewer than two counties are left, the group is called off. The rest fight as one army under the opener's
+approval ladder. Losses are shared out by how many troops each county committed, and so is what the group takes, with
+each county keeping four fifths of its share. The target loses all of it, so a group takes less than the same armies
+would in one hand, and what it buys is safety in numbers. A group attack counts as one of the day's seven attacks.
+
+A ruler may abdicate and found a new county at once, once a round. A county that nobody has played for 7 days is
+cleared from the round.
 
 ### Magic
 
@@ -184,12 +186,13 @@ These need features the engine does not have yet (RealmForge's changes for them 
 
 ## Computer players
 
-The server can run computer rulers here. They play through the game's own actions: they build the farmstead, forge and
-town square first, train levies, cast spells, trade and attack, and they spend months hiring workers, the alchemists and
-merchants most. The engine's own strategy also declares the war that this game requires before an attack and takes a
-league's part in group attacks (a ruler joins its allies' group attack on a county it would attack anyway, opens one now and
-then on a stronger county when enough of its league could join, and sends its own off early), so the game has no strategy
-class of its own. No play in this game ends a round. Their names are in the county's own voice.
+The server can run computer rulers here, and they play through the game's own actions. They build the farmstead, forge
+and town square first, train levies, cast spells, trade and attack, and they spend months hiring workers, mostly
+alchemists and merchants. The engine's own strategy also declares the war this game requires before an attack, and it
+takes a league's part in group attacks: a ruler joins its allies' group attack on a county it would attack anyway, now
+and then opens one on a stronger county when enough of its league could join, and sends its own off early. Because of
+that, the game needs no strategy class of its own. No play in this game ends a round. Their names are written in the
+county's own voice.
 
 ## Based on Falcon's Eye
 
@@ -205,19 +208,19 @@ Software.
 
 ## State
 
-In the build for its first release, `glassfalcon-v0.1.0`, on the `feature/glassfalcon` branch. The game is in
-`config.php` and its class, and loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group attacks need
-it); it has not yet had a test round, so the numbers may change, the group attacks' window, size and share included.
+This is the build for the first release, `glassfalcon-v0.1.0`, on the `feature/glassfalcon` branch. The game lives in
+`config.php` and its class, and it loads on RealmForge 0.6 (I checked it against the engine's dev branch at 0.6.0-dev,
+because group attacks need that). It has not had a test round yet, so the numbers may change, including the group
+attacks' window, size and share.
 The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
-1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
+1. Check that your RealmForge version fits the manifest's `engine` range (`^0.6 || ^0.7`, so 0.6.x or 0.7.x).
 2. Copy this folder to `rulesets/glassfalcon/` on your server.
-3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
-   release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested
-   version** in the admin panel's Settings, and turn it back on afterwards.
+3. Add the release's tested-version entry, which its release notes list, to `config/rulesets.php`. Until the first
+   release there is no such entry. To try the package before then, turn off **Install or switch to only rulesets whose
+   files match a tested version** in the admin panel's Settings, and turn it back on afterwards.
 4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package

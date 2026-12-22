@@ -20,10 +20,10 @@ battlecruisers to take planets from your rivals. Operatives work in the shadows;
 
 ### A year in the empire
 
-Each turn is a year, and an empire has 5 a day; none carry over. Each year your worlds yield credits and food, your
-laboratories build a frigate each, and your people pay tax. Then the bills come due: every planet costs 980 credits to
-keep, and every craft 1% of its price. Your people and marines eat; people are born, arrive, die and leave; and order
-on your worlds settles or slips.
+Each turn is a year, and an empire gets 5 a day; the ones you don't use are lost. Each year your worlds yield credits
+and food, each laboratory builds a frigate, and your people pay tax. Then the bills come due: every planet costs 980
+credits to keep, and every craft 1% of its price. Your people and marines eat, people are born, arrive, die and leave,
+and order on your worlds settles or slips.
 
 A new empire starts with 27 planets (9 mining, 9 resort, 3 city, 3 academy, and a farm, laboratory and capitol
 world), 40 million people taxed at 23%, 10,000 credits and no food, with protection for its first 20 years.
@@ -46,7 +46,8 @@ world), 40 million people taxed at 23%, 10,000 credits and no food, with protect
 Every world holds 12 million people. Planets cost 1,409 credits plus 16 for each one you hold (1,841 at 27), from a
 market shared by every empire that opens with 300 and gains 300 a day; they can't be sold. Craft cost 0.4% more and
 every bill 0.2% more for each planet past 27, so a growing empire pays more for everything. The game's
-pages call land planets too: the Planets heading, "300 planets for sale", "Bought 1 planet of Mining world".
+pages use the word planets for land as well, as in the Planets heading, "300 planets for sale" and "Bought 1 planet of
+Mining world".
 
 ### People
 
@@ -98,20 +99,20 @@ Sovereign's Purse of 25,000 credits.
 
 ### Passing freighters
 
-Freighters passing through hail your empire with offers that stay open for a day, on
-the Offers page. Each day there is a 1 in 5 chance of a grain freighter selling 100 megatons of food for 2,500 credits,
-half the market's price. There is a 1 in 10 chance of a food hauler paying 3,000 credits for 100 megatons, nearly
-twice what the market pays. There is also a 1 in 10 chance of a merchant convoy, which lifts your tax and your worlds'
-credits by 5% for a day for 10,000 credits. Only one offer of each kind is open at a time. These numbers are my balance.
+Freighters passing through hail your empire with offers that stay open for a day, on the Offers page. Each day a
+grain freighter has a 1 in 5 chance of turning up to sell you 100 megatons of food for 2,500 credits, half the
+market's price. A food hauler, with a 1 in 10 chance, will pay 3,000 credits for 100 megatons, nearly twice what the
+market pays. A merchant convoy, also at 1 in 10, will lift your tax and your worlds' credits by 5% for a day if you
+pay it 10,000 credits. Only one offer of each kind is open at a time. These numbers are my balance.
 
 ### The lottery
 
-With the lottery module (`modules/empire/lottery` in this repository) installed, the
-Stellar Draw runs every day. A ticket costs 2,500 credits for five different numbers from 1 to 20, which you pick or
-leave to a quick pick; you may buy 3 a day. After each day's run five numbers are drawn: three matches pay 2 times the
-price, four pay 20 times, and five share the jackpot, which starts at 250,000 credits and gains 1,500 for every ticket
-sold, so it grows by less than the tickets cost. Each ticket gets a notice, and a jackpot win is posted for the whole
-galaxy. These numbers are my balance, and the module's [README](../../../modules/empire/lottery/README.md) has the rest.
+With the lottery module (`modules/empire/lottery` in this repository) installed, the Stellar Draw runs every day. A
+ticket costs 2,500 credits for five different numbers from 1 to 20, which you pick yourself or leave to a quick pick,
+and you may buy 3 a day. After each day's run five numbers are drawn. Three matches pay 2 times the price, four pay 20
+times, and five share the jackpot, which starts at 250,000 credits and gains 1,500 for every ticket sold, so it grows
+by less than the tickets cost. Each ticket gets a notice, and a jackpot win is posted for the whole galaxy. These
+numbers are my balance, and the module's [README](../../../modules/empire/lottery/README.md) has the rest.
 
 ### Colours
 
@@ -140,9 +141,9 @@ These need features the engine does not have yet (RealmForge's changes for them 
 
 From RealmForge 0.6 the server can run computer rulers here (older engines ignore the `computer` section of
 `config.php`). They play through the game's own actions: they buy planets, train craft, order supplies, trade, send
-agents and attack. Only their names, which are star names, come from this game: nothing here needs more than the
-engine's own strategy (attacks need no declared war in this game, and its agents are the unit the ops name). No play in
-this game ends a round.
+agents and attack. The only thing that comes from this game is their names, which are star names, because the engine's
+own strategy covers everything else (attacks need no declared war here, and the agents are the unit the ops name). No
+play in this game ends a round.
 
 ## Based on Solar Realms Elite
 
@@ -159,20 +160,19 @@ Amit Patel.
 
 ## State
 
-In the build for its first release, `sovereign-v0.1.0`, on the `feature/sovereign` branch. The game is in
-`config.php` and its class, and loads on RealmForge 0.5; it has not yet had a test round, so the numbers may change.
-The start, prices, tax, upkeep, yields and the first two years' population follow the original; combat, covert work,
-pollution and the ladder's effects are my balance. The design is in RealmForge's
+This is the build for the first release, `sovereign-v0.1.0`, on the `feature/sovereign` branch. The game lives in
+`config.php` and its class, and it loads on RealmForge 0.6 and 0.7. It has not had a test round yet, so the numbers
+may change. The start, prices, tax, upkeep, yields and the first two years' population follow the original, while
+combat, covert work, pollution and the ladder's effects are my balance. The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
-1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
+1. Check that your RealmForge version fits the manifest's `engine` range (`^0.6 || ^0.7`, so 0.6.x or 0.7.x).
 2. Copy this folder to `rulesets/sovereign/` on your server.
-3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
-   release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested
-   version** in the admin panel's Settings, and turn it back on afterwards.
+3. Add the release's tested-version entry, which its release notes list, to `config/rulesets.php`. Until the first
+   release there is no such entry. To try the package before then, turn off **Install or switch to only rulesets whose
+   files match a tested version** in the admin panel's Settings, and turn it back on afterwards.
 4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package

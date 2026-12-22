@@ -13,8 +13,8 @@
 
 ## The game
 
-A town RPG. The great houses of Halvenreach hand out quests; the town has its places to visit, characters choose a
-class, and the wilds beyond the walls hold encounters to fight or flee.
+A town RPG. The great houses of Halvenreach hand out quests; the town has places to visit, characters pick a class,
+and the wilds beyond the walls hold encounters to fight or flee.
 
 ## Based on Falcon's Honor
 
@@ -28,17 +28,19 @@ not affiliated with or endorsed by them.
 
 ## State
 
-Being forged. The package holds only its identity (`ruleset.json`) and an empty `config.php`. It belongs to the Saga
-family, which RealmForge doesn't have yet, so no server lists it until the engine has that family. It will be built on
-its own `feature/halvenreach` branch and comes to `main` with its first release, tagged `halvenreach-v<version>`. The
-design is in RealmForge's [SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md); the
-numbers come with the build.
+Being forged. For now the package holds only its identity (`ruleset.json`) and a `config.php` that sets just the turn
+model. It belongs to the Saga family, which RealmForge doesn't have yet, so no server lists it until the engine gains
+that family. I'll build it on its own `feature/halvenreach` branch, and it reaches `main` with its first release,
+tagged `halvenreach-v<version>`. The design is in RealmForge's
+[SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md), and the numbers will come with the
+build.
 
 ## Installing
 
-Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are those of every ruleset:
-check that the engine version is one the manifest's `engine` takes, copy this folder to `rulesets/halvenreach/` on
-your server, add the release's tested-version entry to `config/rulesets.php`, and install a new server with it.
+Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are the same as for every
+ruleset: check that the engine version falls inside the manifest's `engine` range, copy this folder to
+`rulesets/halvenreach/` on your server, add the release's tested-version entry to `config/rulesets.php`, and install a
+new server with it.
 
 ## Files
 

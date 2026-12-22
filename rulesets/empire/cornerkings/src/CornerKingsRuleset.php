@@ -655,7 +655,7 @@ class CornerKingsRuleset extends ConfigRuleset
                 'note' => 'Set it to 0 to let the vendor hire again today.'],
             ['name' => 'cooks', 'label' => 'Number of cooks', 'type' => 'number', 'group' => 'Cooks', 'min' => '0',
                 'max' => (string)(int)$c['cooks']['max'], 'value' => (string)count($v['cooks']),
-                'note' => 'More cooks join at the middle rate and hours; fewer lets the last ones go.'],
+                'note' => 'More cooks join at the middle rate and hours; fewer means the last ones are let go.'],
         ];
         $hours = array_map('intval', array_values($c['cooks']['hours']));
         foreach ($v['cooks'] as $i => $cook) {

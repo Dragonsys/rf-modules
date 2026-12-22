@@ -138,7 +138,7 @@ can still be finished.
 
 ## State
 
-Being built, at version 0.1.0-dev. Its checks are in
+Version 0.1.0-dev, in the build for its first release. Its checks are in
 `tests/empire/casino.php`: each game's rules worked out by hand with known dice, every game's house edge, and the module in
 a game of Corner Kings on a test database.
 

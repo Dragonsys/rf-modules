@@ -133,24 +133,27 @@ From RealmForge 0.6 the server can run computer vendors here (older engines igno
 `config.php`). `src/CornerKingsStrategy.php` plays them the way a vendor plays a street:
 
 - A computer vendor reads its own cart (its street, its style items, its cooks and the hires it has made today) and asks
-  the game only for what it can pay and what the game allows, so it does not try a stand it cannot afford, a style item it
+  the game only for what it can pay and what the game allows, so it never tries a stand it cannot afford, a style item it
   owns, or a hire without a stand or past the day's four.
-- A new vendor sets up the dearest stand that leaves the price of a few permits, then hires. After a rival wrecks its
-  stand it sets one up again where it stood, or at the best street it can pay. With a stand it moves only to a better
-  street, when that costs under a twelfth of what it is worth (less what its old stand sells back for) and the cooks it
-  then wins in fewer tries save the minutes of moving within a few evenings; a vendor with all twenty cooks stays put.
-- It buys health permits for every cook and as many to spare as it may still hire today, the next style item when the
-  cash is there (never once it owns them all), and hires with the tries a cook's chance asks for. It poaches from a rival
-  that has cooks, once it has a stand and room for another, in the same evening step as its hires (before them when a
-  poach is as likely to win a cook as a hire, after them otherwise), as the hires of the day do not limit it.
-- A raider most, and a trader a little, looks a rival up and robs, tips the police about, sabotages or bribes the
-  inspector against one of its cooks, by what each is worth (a builder or a turtle only poaches). It reads a rival from
-  the rankings: its worth and its cooks, so a rival's cash is its worth less what its cooks ask. It picks a pocket only
-  when it has little to lose, since a thief who is caught loses all its cash, sabotages only a rival that has cooks and
-  only when it can afford it, and bribes the inspector against the last of the cooks of the rival that has most (a rival
-  that kept few permits has left her uncovered; the rankings do not show a rival's permits).
-- It never dines at The Golden Griddle, so a computer vendor cannot end the round, and it never lets a cook go, since a
-  cook costs nothing and only the diner would need her gone.
+- A new vendor sets up the dearest stand that still leaves the price of a few permits, then starts hiring. After a rival
+  wrecks its stand it sets one up again where it stood, or at the best street it can pay. Once it has a stand it moves
+  only to a better street, and only when the move costs under a twelfth of what it is worth (less what its old stand
+  sells back for) and the cooks it then wins in fewer tries save the minutes of moving within a few evenings. A vendor
+  with all twenty cooks stays put.
+- It buys health permits for every cook, plus as many to spare as it may still hire today. It buys the next style item
+  when the cash is there (never once it owns them all) and hires with as many tries as a cook's chance calls for. Once it
+  has a stand and room for another cook, it poaches from any rival that has cooks, in the same evening step as its hires.
+  It poaches before hiring when a poach is as likely to win a cook as a hire, and after hiring otherwise, since the day's
+  hires do not limit poaching.
+- A raider does the most rival tricks and a trader a few; a builder or a turtle only poaches. The others look a rival up,
+  then rob it, tip off the police, sabotage its stand or bribe the inspector against one of its cooks, by what each is
+  worth. It reads a rival from the rankings, which show its worth and its cooks, so it takes a rival's cash to be its worth
+  less what its cooks ask. It picks a pocket only when it has little to lose, since a thief who is caught loses all its
+  cash. It sabotages only a rival that has cooks, and only when it can afford it. It bribes the inspector against the last
+  cook of the rival with the most cooks, because a rival that kept few permits has probably left her uncovered (the
+  rankings do not show a rival's permits).
+- It never dines at The Golden Griddle, so a computer vendor cannot end the round, and it never lets a cook go: a cook
+  costs nothing, and only the diner would need her gone.
 
 Their names are street-food names.
 
@@ -168,9 +171,8 @@ with or endorsed by Paul J. Martino, Ahpah Software or James Coyle.
 
 ## State
 
-Playable on `dev`: the game is in `config.php` and its class, and loads on RealmForge 0.5 (checked against its dev
-branch at 0.5.0-dev). It has not yet had a test round, so the numbers may change. It comes to `main` with its first
-release, tagged `cornerkings-v<version>`. The casino of the original is not in this package: it is the shared
+Playable on `dev`. The game lives in `config.php` and its class, and it loads on RealmForge 0.6 and 0.7. It hasn't had
+a test round yet, so the numbers may still change. It reaches `main` with its first release, tagged `cornerkings-v<version>`. The casino of the original is not in this package: it is the shared
 `casino` module (`modules/empire/casino`), which this game turns on with its `modules.casino` entry (see "The back-room
 casino"). The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 

@@ -13,9 +13,9 @@
 
 ## The game
 
-An optional, large RPG. Beneath the town lies a dungeon a hundred levels deep. Above it, the town is full of
-characters who act on their own: they make friends and enemies, marry and raise children, form teams and fight for
-control of the town. At the top of it all is the throne.
+A large, optional RPG. Beneath the town lies a dungeon a hundred levels deep. Above it, the town is full of characters
+who act on their own: they make friends and enemies, marry and raise children, form teams and fight for control of the
+town. At the top of it all is the throne.
 
 ## Based on Usurper
 
@@ -29,17 +29,19 @@ with or endorsed by Jakob Dangarden.
 
 ## State
 
-Being forged. The package holds only its identity (`ruleset.json`) and an empty `config.php`. It belongs to the Saga
-family, which RealmForge doesn't have yet, so no server lists it until the engine has that family. It will be built on
-its own `feature/durunghin` branch and comes to `main` with its first release, tagged `durunghin-v<version>`. The
-design is in RealmForge's [SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md); the
-numbers come with the build.
+Being forged. For now the package holds only its identity (`ruleset.json`) and a `config.php` that sets just the turn
+model. It belongs to the Saga family, which RealmForge doesn't have yet, so no server lists it until the engine gains
+that family. I'll build it on its own `feature/durunghin` branch, and it reaches `main` with its first release, tagged
+`durunghin-v<version>`. The design is in RealmForge's
+[SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md), and the numbers will come with the
+build.
 
 ## Installing
 
-Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are those of every ruleset:
-check that the engine version is one the manifest's `engine` takes, copy this folder to `rulesets/durunghin/` on your
-server, add the release's tested-version entry to `config/rulesets.php`, and install a new server with it.
+Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are the same as for every
+ruleset: check that the engine version falls inside the manifest's `engine` range, copy this folder to
+`rulesets/durunghin/` on your server, add the release's tested-version entry to `config/rulesets.php`, and install a
+new server with it.
 
 ## Files
 

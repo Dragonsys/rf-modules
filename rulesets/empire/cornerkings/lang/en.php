@@ -53,16 +53,16 @@ return [
     'action.dine' => 'Dine at The Golden Griddle',
     'hint.stand' => 'Pick the street for your stand. A better street costs more and wins you better cooks; moving sells your old stand back for half its price.',
     'hint.style' => 'The ten style items are bought strictly in order. The best you own decides who will work for you.',
-    'hint.permits' => 'Cooks hold your health permits in the order you hired them: with 3 permits, cooks 1, 2 and 3 are safe from the inspector. They are never used up.',
-    'hint.hire' => 'You need a stand. A cook may turn you down, and the time is spent either way. She sets her own rate and hours.',
+    'hint.permits' => 'Permits cover your cooks in the order you hired them, so with 3 permits, cooks 1, 2 and 3 are safe from the inspector. They are never used up.',
+    'hint.hire' => 'You need a stand first. A cook may turn you down, and the time is spent either way. She sets her own rate and hours.',
     'hint.release' => 'Choose the cook by her number. The cooks after her move up a number.',
-    'hint.theft' => 'You may take a share of a rival\'s cash, find nothing, be chased off, or be caught and lose all your own cash. They hear who tried.',
-    'hint.poach' => 'You need a stand. Your style and street against theirs decide whether she comes over.',
-    'hint.bribe' => 'You put down the most a bribe can cost now; tonight the inspector keeps what he asked and the change comes back. If that cook is not covered by a health permit he closes her for good. Only you hear if it fails.',
-    'hint.police' => 'The rival is fined a share of their cash, or the police go away and call it a hoax.',
-    'hint.sabotage' => 'It costs only time. It can wreck their stand and leave their business poor for days, fizzle, or backfire and cost you a style item.',
+    'hint.theft' => 'You might take a share of a rival\'s cash, find nothing, be chased off, or get caught and lose all your own cash. They hear who tried.',
+    'hint.poach' => 'You need a stand. Whether she comes over depends on your style and street against theirs.',
+    'hint.bribe' => 'You put down the most a bribe can cost; tonight the inspector keeps what he asks and the change comes back. If that cook has no health permit covering her, he closes her for good. If it fails, only you hear about it.',
+    'hint.police' => 'Either the rival is fined a share of their cash, or the police leave and call it a hoax.',
+    'hint.sabotage' => 'It costs only time. It can wreck their stand and leave their business poor for days, fizzle out, or backfire and cost you a style item.',
     'hint.lookup' => 'Shows all their figures, cash included. They hear that you looked.',
-    'hint.dine' => 'You need the price in cash, the best style item and no cooks. The owner sells to you and the round ends.',
+    'hint.dine' => 'You need the full price in cash, the best style item and no cooks. Then the owner sells to you and the round ends.',
 
     // the ten style items, worst to best
     'style.apron' => 'Clean apron',
@@ -132,7 +132,7 @@ return [
     'news.bribe_worked' => 'Your bribe of ${sum} worked: the inspector closed cook {number}, {name}, for good.',
     'news.bribe_failed' => 'The inspector took ${sum} and found nothing to close for cook {number}: she is covered by a health permit, or is not there.',
     'news.action_queued' => 'You gave the order for {action}: it is carried out overnight.',
-    'news.action_failed' => 'Your order for {action} could not be carried out. The deposit is gone.',
+    'news.action_failed' => 'Your order for {action} could not be carried out, and the deposit is gone.',
 
     // the round
     'news.founded' => 'A new cart is on the street: {empire} is vending.',
@@ -159,7 +159,7 @@ return [
     'error.no_such_cook' => 'You have no cook number {number}.',
     'error.target_no_cooks' => 'That vendor has no cooks to poach.',
     'error.target_no_stand' => 'That vendor has no stand to sabotage.',
-    'error.diner_cash' => 'The owner wants ${need} and you have ${have}.',
-    'error.diner_style' => 'The owner will only sell to a vendor with the best style item.',
+    'error.diner_cash' => 'The owner wants ${need}, and you have only ${have}.',
+    'error.diner_style' => 'The owner will only sell to a vendor who owns the best style item.',
     'error.diner_cooks' => 'The owner will only sell to a vendor who has let every cook go.',
 ];

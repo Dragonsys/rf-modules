@@ -55,17 +55,17 @@ speed the troops, never the gold.
 
 **Weather.** Every few days (3 times a week on average) the weather turns for the whole round for a day: a heatwave lifts
 the sun flats' gold by 30%, clear skies by 15%, overcast takes 15% and a dust storm 35% off. The odds balance out over a
-week. The news and each baron's notices say when it turns; no other region cares.
+week. The news and each baron's notices say when it turns; other kinds of region are left alone.
 
 Each tech point raises output, tithes, attack and defence by 0.05% and cuts upkeep by 0.025%, up to 1,000 points
 (+50% and -25%).
 
 Regions come from the wasteland market, shared by every baron. It opens empty and gains 1,000 regions a day. A region
 costs 917 gold plus 33 for each one you already hold, up to 500 a turn, and a protected newcomer can always buy 300.
-The game's pages call land regions too: the Regions heading, "1,000 regions for sale".
+The game's own pages call land regions as well, as in the Regions heading and the "1,000 regions for sale" line.
 
-The tithe is yours to set, up to 50%. Above 15%, each point slows the people's growth by 4% of its rate; from 40%
-no one comes at all.
+The tithe is yours to set, up to 50%. Above 15%, each point slows the people's growth by 4% of its rate, and at 40%
+and above no one comes at all.
 
 ### War
 
@@ -96,21 +96,22 @@ year to keep; the whole round may train 20 a day) lays waste to 8% of the target
 people, but the world condemns the launch and your tithes fall 10% for a day. A **venom missile** (60,000; 40 a day)
 kills 15% of the people and nothing else. A **blight missile** (60,000; 40 a day) spoils 40% of the target's rations,
 kills 5% of its people and halves its growth for a day. You may launch one cinder missile and two of each other kind a
-day. Turrets shoot missiles down: each turret per region of the target gives 2% (up to 50%) of a missile being lost,
-the launch is still condemned. Missiles are never sold or lent. Land a missile lays waste is **waste**, which
-makes nothing, shelters no one and costs nothing; **clear waste** turns it back into any kind of region for 500 gold
-a region, up to 500 at a time, without spending a turn.
+day. Turrets shoot missiles down: each turret per region of the target adds 2% to the chance of losing a missile, up to
+50%, though the launch is still condemned. Missiles are never sold or lent. The land a missile lays waste becomes **waste**, and
+**clear waste** turns it back into any kind of region for 500 gold a region, up to 500 at a time, without spending a turn.
 
-**Group attacks.** The barons of a compact, up to the five it holds, may pool their troops in an assault, a strike or a siege.
-A baron opens one on a target and commits troops, which leave home at once, and the rest of the compact has three hours to
-add theirs. The group fights when the time is up, or when the baron who opened it sends it early with at least two in, and a
-baron is in one group at a time (a baron may pull its troops out, or call the whole group off if it opened it). As the group
-sets out, every baron is checked again as for an attack of its own, and one that is no longer at war with the target, or is
-protected, or has used its attacks for the day, drops out with its troops sent home; fewer than two left calls the group
-off. The rest fight as one army under the opener's morale, the troops lost are shared by what each baron committed, and the
-spoils by committed strength, each baron keeping three quarters of its share. The target loses everything taken, so a group
-takes less than the same troops would in one hand, and buys safety in numbers. A group counts as one attack toward the day's
-limits. Guerrilla raids, hunts and missiles stay a baron's own.
+**Group attacks.** Up to five barons of a compact may pool their troops in an assault, a strike or a siege. A baron
+opens one on a target and commits troops, which leave home at once, and the rest of the compact has three hours to add
+theirs. The group fights when the time is up, or sooner if the baron who opened it sends it off with at least two in. A
+baron is in one group at a time, and may pull its troops out, or call the whole group off if it opened it.
+
+As the group sets out, every baron is checked again as for an attack of its own. One that is no longer at war with the
+target, or is protected, or has used its attacks for the day, drops out and its troops go home, and if fewer than two
+are left the group is called off. The rest fight as one army under the opener's morale. The troops lost are shared by
+what each baron committed, and the spoils by committed strength, with each baron keeping three quarters of its share.
+The target loses everything taken, so a group takes less than the same troops would in one hand, and the price of
+safety in numbers is a smaller haul. A group counts as one attack toward the day's limits. Guerrilla raids, hunts and
+missiles stay a baron's own.
 
 Three **raider gangs** (the Ash Gang, the Dust Riders and the Iron Warband) belong to no baron. Each sits on loot and
 land, gains troops, loot and land every day up to a cap, and has a chance each day (10 to 15%) of striking a baron out of
@@ -121,7 +122,7 @@ raiders' reach.
 Covert work costs gold, not turns: **scout** a rival (5,000), **stir unrest** (25,000: their tithes fall 15% and
 their growth halves for a day), **buy deserters** (80,000: 5% of their infantry walk off), **sow dread** (80,000: their
 troops fight at 85% for a day) or **sabotage the stores** (100,000: 5% of their gold and rations). A mission works
-when your spies per acre outmatch theirs; a failed one loses a tenth of the spies sent and may tell the target who
+when your spies per region outmatch theirs; a failed one loses a tenth of the spies sent and may tell the target who
 sent them.
 
 A barony with no troops left that can defend it (infantry, turrets or tanks) that loses a battle for land is
@@ -149,8 +150,8 @@ also honours the widest barony, the mightiest army and the most people.
 
 ### The common fund and the bank
 
-**5% of every baron's tithes** goes into the **common fund**. The rate drifts a point a
-day between 2% and 8%, and each day half of what the fund holds is shared out evenly among the barons. The bank turns
+**5% of every baron's tithes** goes into the **common fund**. The rate drifts a point a day between 2% and 8%, and each
+day half of what the fund holds is shared out evenly among the barons. The bank turns
 gold into **deposits** (1% each way) that no attack takes and no spy steals, and pays 1% a day on them, up to 50,000 a
 payment. A **bond** (a three-day holding) pays 8% at the end, and its rate rises half a point for each 100,000 gold in
 the common fund, up to 12%.
@@ -177,27 +178,25 @@ picture yet and shows its name alone.
 
 ### Still to come
 
-- Balance. The numbers for bombers, carriers and missiles, the raider gangs, the bank, the common fund, the weather and
-  the new meters are mine, not recorded from the original, and wait for a test round to correct them. The original's
-  win points for battles, tech measured against the size of the land, and tech cutting what the rations lose to
-  spoilage are not in the game either.
+The balance is still open. The numbers for bombers, carriers and missiles, the raider gangs, the bank, the common fund,
+the weather and the new meters are mine, not recorded from the original, and they wait for a test round to correct
+them. Three things from the original are not in the game either: win points for battles, tech measured against the size
+of the land, and tech cutting what the rations lose to spoilage.
 
 ## Computer players
 
-The server can run computer barons here. They play through the game's own actions, as a player would: they buy regions, train troops, trade,
-raid the gangs and attack, and they favour infantry and turrets before the dearer troops. `src/BaronyStrategy.php`
-adds what the engine's own strategy cannot do for this game:
+The server can run computer barons here. They play through the game's own actions, as a player would: they buy regions,
+train troops, trade, raid the gangs and attack, and they favour infantry and turrets before the dearer troops.
+`src/BaronyStrategy.php` adds what the engine's own strategy cannot do for this game. A baron holds a feast when its
+people are uneasy or rioting (or when its coasts are fading with their support), pays a bounty when its troops have lost
+heart, and clears waste into the kind of region it needs most, each only when the gold allows and never for more than a
+session's share of it. A baron with spies also scouts a camp before it raids it.
 
-- a baron holds a feast when its people are uneasy or rioting (or when its coasts are fading with their support), pays
-  a bounty when its troops have lost heart, and clears waste into the kind of region it needs most, each only when the
-  gold allows and never for more than a session's share of it;
-- a baron with spies scouts a camp before it raids it.
+The engine's own strategy declares the war this game requires before an attack, casts the ops with its spies, and takes
+the compact's part in group attacks. A baron joins its allies' group attack on a rival it would attack anyway, opens one
+now and then on a stronger rival when enough of its compact could join, and sends its own off early.
 
-The engine's own strategy declares the war this game requires before an attack, casts the ops with its spies, and takes the
-compact's part in group attacks: a baron joins its allies' group attack on a rival it would attack anyway, opens one now and
-then on a stronger rival when enough of its compact could join, and sends its own off early.
-
-A computer baron never makes a play that ends a round, and none in this game does. Their names come from the Ashen
+Computer barons never make a play that ends a round, and this game has no such play. Their names come from the Ashen
 Baronies' own word lists.
 
 ## Based on Barren Realms Elite
@@ -208,15 +207,15 @@ it, Ashen Baronies is a game of barons rebuilding after a nuclear war, with dail
 war, espionage and diplomacy between players.
 
 It is a clean-room remake. Its rules and their proportions follow the original as I recorded them by playing it;
-every name and line of text is new, and nothing is copied from the original game or its files. Barren Realms Elite is a trademark of its owner; this
-project is not affiliated with or endorsed by John Dailey Software.
+every name and line of text is new, and nothing is copied from the original game or its files. Barren Realms Elite is a
+trademark of its owner; this project is not affiliated with or endorsed by John Dailey Software.
 
 ## State
 
-In the build for its first release, `baronies-v0.1.0`, on the `feature/baronies` branch. The game is in `config.php`
-and its class, and loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group attacks need it); it has not
-yet had a test round, so the numbers may change, the newest most of all, the group attacks' window and share included. The design is in
-RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
+This is the build for the first release, `baronies-v0.1.0`, on the `feature/baronies` branch. The game is in
+`config.php` and its class, and it loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group
+attacks need it). It has not had a test round yet, so the numbers may change, the newest most of all, the group
+attacks' window and share included. The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 

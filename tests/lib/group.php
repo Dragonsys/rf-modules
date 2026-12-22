@@ -63,10 +63,11 @@ function groupSettingChecks(string $key, object $ruleset, string $dir, array $se
     check("group attacks: $key's settings", $ruleset->groupAttacks(), $settings);
     check("group attacks: $key's groupable types", groupService($ruleset)->types(), $types);
     $manifest = json_decode((string)file_get_contents("$dir/$key/ruleset.json"), true);
-    check("engine range: $key takes 0.6.0-dev and a later 0.6, not 0.5 or 0.7", [
+    check("engine range: $key takes 0.6.0-dev, a later 0.6 and 0.7, not 0.5 or 0.8", [
         \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.6.0-dev'), \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.6.4'),
-        \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.5.9'), \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.7.0'),
-    ], [true, true, false, false]);
+        \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.5.9'), \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.7.0-dev'),
+        \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.8.0'),
+    ], [true, true, false, true, false]);
 
     $bad = static function (array $group) use ($key, $dir, $refused): array {
         $c = \RealmForge\Core\Rulesets::load($key, $dir);

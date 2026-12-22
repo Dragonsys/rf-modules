@@ -7,7 +7,7 @@
 | Key | `wyrmhaven` |
 | Version | 0.1.0-dev |
 | Family | saga |
-| Engine | RealmForge `^0.5 \|\| ^0.6` |
+| Engine | RealmForge `^0.6 \|\| ^0.7` |
 | Turn model | Daily turns |
 | License | CC BY-NC-SA 4.0 or later |
 

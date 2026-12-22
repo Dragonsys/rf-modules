@@ -4,7 +4,7 @@
     "tagline": "Descend a hundred levels of dungeon, make friends and enemies in town, and take the throne.",
     "version": "0.1.0-dev",
     "family": "saga",
-    "engine": "^0.5 || ^0.6",
+    "engine": "^0.6 || ^0.7",
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0"
 }

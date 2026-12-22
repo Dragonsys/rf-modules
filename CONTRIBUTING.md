@@ -86,7 +86,10 @@ package is a clean-room remake whose rules follow the original's mechanics while
 says the project is not affiliated with or endorsed by the original's authors. The rest of the README does not use the
 original's names. Where no original can be studied, the README says it is a new design on the same premise instead.
 
-**The engine range.** `engine` in `ruleset.json` is the range the package was tested on, now `^0.5 || ^0.6`. After every
+**The engine range.** `engine` in `ruleset.json` is the range the package was tested on, now `^0.5 || ^0.6`. A package whose
+config uses a section that only a later engine knows (group attacks and nations, from 0.6) starts its range at that minor
+instead (`^0.6`), since an older engine would ignore the section and play the game without it; it gains the next minor like
+the rest. A caret range before 1.0 takes only its own minor, and `^0.6` takes `0.6.0-dev` as well as 0.6.x. After every
 RealmForge release, every ruleset's range gains the next minor (`|| ^0.7` after 0.6.0), in `ruleset.json`, in the README's
 Engine row and in its install step, on `dev` and on every open feature branch. I do this as its own change and then test.
 A range starts at the current minor: I do not support older engines while RealmForge is in development.
@@ -131,6 +134,13 @@ The README has a "Computer players" section that says how they play and which pl
 kept away from them. The checks cover the names (`computerNameChecks()`), that the hints never let the round-ending play
 through, that rival actions always carry a rival, and, with the strategy, a sweep over every personality, difficulty and
 seed (`computerSweep()`) showing it plays what it should and never what ends the round.
+
+**Group attacks and nations.** `combat.group` and `diplomacy.nations` (RealmForge 0.6) are the engine's sections. A ruleset
+that turns them on sets only the numbers that suit its game (how long a group stays open, how large it grows, the share of
+the spoils each member keeps, a leader's term) and words the `news.group_*`, `done.*_group_attack` and `error.group_*`
+lines, and for nations `term.leader`, in its own voice. The engine's computer players join groups and vote on their own, so
+no strategy code is needed. The checks call `groupSettingChecks()` and `groupComputerChecks()` from `tests/lib/group.php`
+and work one pool's shares by hand with `groupSplit()`.
 
 ## Modules
 

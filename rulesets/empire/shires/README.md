@@ -7,7 +7,7 @@
 | Key | `shires` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.5 \|\| ^0.6` |
+| Engine | RealmForge `^0.6` |
 | Turn model | Daily turns (a month of 20 days each real day) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -89,6 +89,37 @@ against an assault.
 A lord may abdicate and take up a new shire at once, once a round, and a shire nobody has played
 for 7 days is cleared from the round.
 
+### Group attacks
+
+Up to five shires of a fellowship may pool their troops in one attack, an open assault or any of the four special ones. A
+shire opens a group attack on another shire, or on a whole rival fellowship, and commits troops, which leave home at once;
+every shire that joins pays the two days an attack costs. The rest of the fellowship has four hours to join, and the group
+fights when the time is up or when the shire that opened it sends it early, with at least two in. A shire is in one group
+at a time. A lord may pull a shire's troops out again or, as the opener, call the whole group off, though the days spent
+are not given back.
+
+The group is checked once more as it sets out, by the rules of an attack of one's own: a shire that has since made peace
+with the target, or is protected again, drops out and its troops come home, and fewer than two left calls it off. The
+troops that remain fight as one army under the opener's morale, and the special attacks wreck what they would for one shire.
+The troops lost are shared by what each shire committed, and the land taken by committed strength: each shire keeps seven
+tenths of its share while the target loses all of it, which is the price of safety in numbers. Against a whole fellowship
+the pool fights its strongest shire, once. The war this game asks for before an attack still comes first, whether a shire's
+own war on the target or, against a fellowship, a war between the two that a warden has declared (see below).
+
+### Fellowships and wardens
+
+Shires may band into fellowships, each a small nation. The members choose a **warden** by vote: any member may stand for the
+seat, each votes once (and may change a vote while the poll is open), and the poll stays open for a day. A warden serves
+for a week, and a new poll opens when the term is up, when the warden leaves or falls, or when half the fellowship has
+filed a motion of no confidence. The candidate with the most votes wins, and a tie goes to the sitting warden; with no
+votes cast the warden stays on.
+
+The warden speaks for the fellowship to the others: it may declare war on another fellowship, or offer it a truce, a
+fair-day pact, a shield pact or a pact to stand aside, and the other warden answers. A war or pact between fellowships holds
+for every shire in them at once, so a shire that joins is covered and one that leaves is not. A pact between two shires
+still comes first, and between fellowships only the peace a pact brings counts: the shield pact's help in defence and the
+fair-day pact's silver stay between shires.
+
 ### Informers
 
 Informers succeed by how many you have for each acre against the target's. They report on a shire, coax its militia
@@ -128,16 +159,20 @@ These need features the engine does not have yet (RealmForge's changes for them 
 - protection that also stops a new shire trading (item 18);
 - tearing buildings down to free the acre (item 20);
 - worth, land and worth per acre ranked beside the score (item 24);
-- joint attacks and nations with an elected leader (item 30).
+- league play between servers, each server a nation with its own president (item 30): the fellowships here elect a warden and
+  fight group attacks inside one server, and the engine does not yet connect servers.
 
 ## Computer players
 
-From RealmForge 0.6 the server can run computer lords here (older engines ignore the `computer` section of
-`config.php`). They build fields and cottages first, train militia and bowmen, trade and attack, and spend days on a
-harvest (the most), digging, rallying and study, which the game's own rules keep to themselves, so `config.php` tells
-the computer what such a day is worth. The engine's own strategy declares the war this game requires before an attack
-and trains informers to cast the ops (a scouting of a rival now and then, and what hurts a rival for a lord who likes to
-fight), so the game has no strategy class of its own. No play in this game ends a round. Their names are shire names.
+The server can run computer lords here. They build fields and cottages first, train militia and bowmen, trade and attack,
+and spend days on a harvest (the most), digging, rallying and study, which the game's own rules keep to themselves, so
+`config.php` tells the computer what such a day is worth. The engine's own strategy declares the war this game requires
+before an attack and trains informers to cast the ops (a scouting of a rival now and then, and what hurts a rival for a
+lord who likes to fight), so the game has no strategy class of its own. The same strategy takes a fellowship's part in
+the new play: a computer lord joins its allies' group attacks on a rival it would attack anyway, opens one now and then on
+a stronger rival when enough of its fellowship could join, votes for a warden (a raider or trader who stands votes for
+itself, a builder or turtle for the warden), and as warden answers pact offers and offers peace or declares war on other
+fellowships. No play in this game ends a round. Their names are shire names.
 
 ## Based on The Arcadian Legends
 
@@ -154,16 +189,18 @@ The Arcadian Legends belongs to its author; this project is not affiliated with 
 ## State
 
 In the build for its first release, `shires-v0.1.0`, on the `feature/shires` branch. The game is in `config.php` and
-its class, and loads on RealmForge 0.5; it has not yet had a test round, so the numbers may change. The start, the day
+its class, and loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group attacks and nations need
+it); it has not yet had a test round, so the numbers may change. The start, the day
 model, prices, troops, the harvest, the mines, food, taxes, and the first three days' growth and income per head follow
 the original (the engine rounds food up where the original rounds down, so a shire eats a bushel more on some days);
-cottage room, the tax's drag on growth, combat shares, missions, learning and keeps are my balance. The design is in
+cottage room, the tax's drag on growth, combat shares, missions, learning and keeps are my balance, and so are the group
+attacks' window, size and share and the warden's term. The design is in
 RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.5 || ^0.6`: 0.5.x or 0.6.x).
+   (`^0.6`: 0.6.x).
 2. Copy this folder to `rulesets/shires/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

@@ -7,7 +7,7 @@
 | Key | `baronies` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.5 \|\| ^0.6` |
+| Engine | RealmForge `^0.6` |
 | Turn model | Daily turns (8 a day, each one a year) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -101,6 +101,17 @@ the launch is still condemned. Missiles are never sold or lent. Land a missile l
 makes nothing, shelters no one and costs nothing; **clear waste** turns it back into any kind of region for 500 gold
 a region, up to 500 at a time, without spending a turn.
 
+**Group attacks.** The barons of a compact, up to the five it holds, may pool their troops in an assault, a strike or a siege.
+A baron opens one on a target and commits troops, which leave home at once, and the rest of the compact has three hours to
+add theirs. The group fights when the time is up, or when the baron who opened it sends it early with at least two in, and a
+baron is in one group at a time (a baron may pull its troops out, or call the whole group off if it opened it). As the group
+sets out, every baron is checked again as for an attack of its own, and one that is no longer at war with the target, or is
+protected, or has used its attacks for the day, drops out with its troops sent home; fewer than two left calls the group
+off. The rest fight as one army under the opener's morale, the troops lost are shared by what each baron committed, and the
+spoils by committed strength, each baron keeping three quarters of its share. The target loses everything taken, so a group
+takes less than the same troops would in one hand, and buys safety in numbers. A group counts as one attack toward the day's
+limits. Guerrilla raids, hunts and missiles stay a baron's own.
+
 Three **raider gangs** (the Ash Gang, the Dust Riders and the Iron Warband) belong to no baron. Each sits on loot and
 land, gains troops, loot and land every day up to a cap, and has a chance each day (10 to 15%) of striking a baron out of
 protection for 3 to 10% of its gold and rations. **Hunt** a gang with your army to take half its loot and land, even
@@ -130,8 +141,8 @@ turn spent.
 Treaties keep the peace between two barons: a **toll pact** (+2% tithes), **guarded trade** (+2% tithes, and each
 sends a tenth of its army to the other's defence), **open roads** (+6% tithes and aid may travel), a **watch pact**
 (each is harder to spy on), a **works pact** (+10% tech) and a **shield pact** (aid, and a fifth of each army defends
-the other; 3 at most). Up to 5 barons form an alliance. Rations trade on a shared market at 20 gold (it buys back at
-7), and barons trade with each other through listings and deals.
+the other; 3 at most). Up to 5 barons form an alliance, a compact in the game's own words. Rations trade on a shared
+market at 20 gold (it buys back at 7), and barons trade with each other through listings and deals.
 
 The baron with the highest net worth (regions count most, then people and troops) leads the round; the Hall of Fame
 also honours the widest barony, the mightiest army and the most people.
@@ -166,8 +177,6 @@ picture yet and shows its name alone.
 
 ### Still to come
 
-- Group attacks, where several barons strike one target together: RealmForge has not built them yet (item 30 in this
-  repository's [docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md)).
 - Balance. The numbers for bombers, carriers and missiles, the raider gangs, the bank, the common fund, the weather and
   the new meters are mine, not recorded from the original, and wait for a test round to correct them. The original's
   win points for battles, tech measured against the size of the land, and tech cutting what the rations lose to
@@ -175,8 +184,7 @@ picture yet and shows its name alone.
 
 ## Computer players
 
-From RealmForge 0.6 the server can run computer barons here (older engines ignore the `computer` section of
-`config.php`). They play through the game's own actions, as a player would: they buy regions, train troops, trade,
+The server can run computer barons here. They play through the game's own actions, as a player would: they buy regions, train troops, trade,
 raid the gangs and attack, and they favour infantry and turrets before the dearer troops. `src/BaronyStrategy.php`
 adds what the engine's own strategy cannot do for this game:
 
@@ -185,7 +193,9 @@ adds what the engine's own strategy cannot do for this game:
   gold allows and never for more than a session's share of it;
 - a baron with spies scouts a camp before it raids it.
 
-The engine's own strategy declares the war this game requires before an attack, and casts the ops with its spies.
+The engine's own strategy declares the war this game requires before an attack, casts the ops with its spies, and takes the
+compact's part in group attacks: a baron joins its allies' group attack on a rival it would attack anyway, opens one now and
+then on a stronger rival when enough of its compact could join, and sends its own off early.
 
 A computer baron never makes a play that ends a round, and none in this game does. Their names come from the Ashen
 Baronies' own word lists.
@@ -204,13 +214,14 @@ project is not affiliated with or endorsed by John Dailey Software.
 ## State
 
 In the build for its first release, `baronies-v0.1.0`, on the `feature/baronies` branch. The game is in `config.php`
-and its class, and loads on RealmForge 0.5 (checked against its dev branch at 0.5.0-dev); it has not yet had a test round, so the numbers may change, the newest most of all. The design is in
+and its class, and loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group attacks need it); it has not
+yet had a test round, so the numbers may change, the newest most of all, the group attacks' window and share included. The design is in
 RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.5 || ^0.6`: 0.5.x or 0.6.x).
+   (`^0.6`: 0.6.x).
 2. Copy this folder to `rulesets/baronies/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

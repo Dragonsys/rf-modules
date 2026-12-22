@@ -163,4 +163,23 @@ return [
     'round.note.defeat' => 'A barony with no army left that loses a battle is overrun: every region goes to the attacker, and the barony lies in ashes.',
     'round.fmt.abdicate' => 'A baron may give up the seat, and the barony then lies in ashes.',
     'round.fmt.restart_wait' => 'A fresh barony may be founded {times} a round, the day after the old one fell.',
+
+    // group attacks (RealmForge 0.6): the barons of a compact pool their troops in one assault, strike or siege
+    'news.group_opened' => '{empire} is calling the {term.alliance} to a group attack on {target} ({a_type}). Commit your troops on the {page.war} page before {until}.',
+    'news.group_joined' => '{empire} has put {units} troops behind your group attack on {target}.',
+    'news.group_left' => '{empire} has pulled its troops out of your group attack on {target}.',
+    'news.group_cancelled' => 'The group attack on {target} was called off. Your troops are home.',
+    'news.group_failed' => 'The group attack on {target} never went out: {why}. Your troops are home.',
+    'news.group_dropped' => 'You were struck from the group attack on {target}: {why}. Your troops are home.',
+    'news.group_result' => 'The {term.alliance}\'s group attack ({type}) on {target} is over: you lost {lost} troops, they lost {killed}, and your share of the spoils was {taken}.',
+    'done.open_group_attack' => 'You called your {term.alliance} to war. Its barons may commit their troops until the time shown.',
+    'done.join_group_attack' => 'Your troops march with the {term.alliance}.',
+    'done.leave_group_attack' => 'You pulled out of the group attack, and your troops are home.',
+    'done.launch_group_attack' => 'The group attack has struck: the report is below.',
+    'done.launch_group_attack_failed' => 'The group attack could not go ahead, since too few barons could fight. Every troop is home.',
+    'done.cancel_group_attack' => 'You called off the group attack, and every baron\'s troops are home.',
+    'error.group_in' => 'You are in a group attack already. Pull out of it first.',
+    'error.group_full' => 'That group attack already has {max} {term.empires} in it.',
+    'error.group_not_yours' => 'That group attack belongs to another {term.alliance}.',
+    'error.group_too_few' => 'A group attack needs at least {min} {term.empires} in it before it can strike.',
 ];

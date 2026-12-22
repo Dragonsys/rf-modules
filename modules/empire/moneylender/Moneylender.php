@@ -376,7 +376,7 @@ final class Moneylender extends Module
     public function routes(ModuleRoutes $routes, Web $web): void
     {
         $routes->get('', fn(): string => $web->view->render('moneylender', $this->pageData($web->players->id())
-            + ['lang' => $web->lang, 'csrf' => $web->csrf]));
+            + ['lang' => $web->lang, 'csrf' => $web->csrf, 'flash' => $web->session->takeFlash()]));
         foreach (['borrow', 'repay', 'deposit', 'withdraw'] as $what) {
             $routes->post($what, fn(): string => $this->act($web, $what));
         }

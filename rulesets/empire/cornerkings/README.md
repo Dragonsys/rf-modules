@@ -7,7 +7,7 @@
 | Key | `cornerkings` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.5 \|\| ^0.6` |
+| Engine | RealmForge `^0.6 \|\| ^0.7` |
 | Turn model | Daily turns, counted as minutes of the evening |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -167,7 +167,7 @@ separate module (with a top stake of 2.5% of a vendor's cash, `max_stake_share` 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.5 || ^0.6`: 0.5.x or 0.6.x).
+   (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
 2. Copy this folder to `rulesets/cornerkings/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

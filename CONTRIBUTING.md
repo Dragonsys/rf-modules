@@ -86,11 +86,11 @@ package is a clean-room remake whose rules follow the original's mechanics while
 says the project is not affiliated with or endorsed by the original's authors. The rest of the README does not use the
 original's names. Where no original can be studied, the README says it is a new design on the same premise instead.
 
-**The engine range.** `engine` in `ruleset.json` is the range the package was tested on, now `^0.5 || ^0.6`. A package whose
+**The engine range.** `engine` in `ruleset.json` is the range the package was tested on, now `^0.6 || ^0.7`. A package whose
 config uses a section that only a later engine knows (group attacks and nations, from 0.6) starts its range at that minor
 instead (`^0.6`), since an older engine would ignore the section and play the game without it; it gains the next minor like
 the rest. A caret range before 1.0 takes only its own minor, and `^0.6` takes `0.6.0-dev` as well as 0.6.x. After every
-RealmForge release, every ruleset's range gains the next minor (`|| ^0.7` after 0.6.0), in `ruleset.json`, in the README's
+RealmForge release, every ruleset's range gains the next minor (`|| ^0.8` after 0.7.0), in `ruleset.json`, in the README's
 Engine row and in its install step, on `dev` and on every open feature branch. I do this as its own change and then test.
 A range starts at the current minor: I do not support older engines while RealmForge is in development.
 

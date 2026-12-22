@@ -39,7 +39,7 @@ check('package has no problems', Rulesets::problems($dir)['cornerkings'] ?? [], 
 // The manifest
 $manifest = json_decode((string)file_get_contents("$dir/cornerkings/ruleset.json"), true);
 check('manifest', [$manifest['key'], $manifest['name'], $manifest['family'], $manifest['engine'], $manifest['class']],
-    ['cornerkings', 'Corner Kings', 'empire', '^0.5 || ^0.6', 'CornerKingsRuleset']);
+    ['cornerkings', 'Corner Kings', 'empire', '^0.6 || ^0.7', 'CornerKingsRuleset']);
 
 // The clock: 540 minutes an evening, refilled at 06:00 UTC, nothing kept, no economy tick, the story starting at 1 PM
 $clock = DayClock::of($r);

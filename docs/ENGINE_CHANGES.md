@@ -228,7 +228,7 @@ servers.
 the 0.6.0 release. `combat.group` lets the members of an alliance pool their armies against one empire or, with nations, a
 whole alliance, and `diplomacy.nations` gives each alliance a leader the members elect and lets the leaders set wars and
 treaties between alliances. `baronies`, `shires` and `glassfalcon` turn group attacks on, and `shires` turns nations on (its
-alliances are the nations), so all three ask for `^0.6`. What stays here is play *between* servers, with each server a nation
+alliances are the nations), so all three start their range at `^0.6` (now `^0.6 || ^0.7`). What stays here is play *between* servers, with each server a nation
 that elects a president and sets relations with the others: the engine only reserves a nullable `home_server` on alliances
 and `server` on groups for it, unused for now.
 

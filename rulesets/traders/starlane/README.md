@@ -7,7 +7,7 @@
 | Key | `starlane` |
 | Version | 0.1.0-dev |
 | Family | traders |
-| Engine | RealmForge `^0.5 \|\| ^0.6` |
+| Engine | RealmForge `^0.6 \|\| ^0.7` |
 | Turn model | Chosen with the engine |
 | License | CC BY-NC-SA 4.0 or later |
 

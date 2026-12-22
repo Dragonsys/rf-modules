@@ -267,7 +267,7 @@ final class Lottery extends Module
     public function routes(ModuleRoutes $routes, Web $web): void
     {
         $routes->get('', fn(): string => $web->view->render('lottery', $this->pageData($web->players->id())
-            + ['lang' => $web->lang, 'csrf' => $web->csrf]));
+            + ['lang' => $web->lang, 'csrf' => $web->csrf, 'flash' => $web->session->takeFlash()]));
         $routes->post('buy', fn(): string => $this->buy($web));
     }
 

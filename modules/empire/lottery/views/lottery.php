@@ -3,7 +3,7 @@
  * The lottery's page.
  * @var ?array<string,mixed> $round @var \RealmForge\Core\Lang $lang @var \RealmForge\Core\Csrf $csrf @var int $price @var int $jackpot
  * @var ?string $resource @var bool $canBuy @var list<array<string,mixed>> $waiting @var ?array<string,mixed> $last
- * @var list<array<string,mixed>> $winners
+ * @var list<array<string,mixed>> $winners @var ?array{message:string, kind:string} $flash the word on the last action, if any
  */
 use RealmForge\Modules\Lottery\Rules;
 
@@ -11,6 +11,9 @@ $unit = $resource === null ? '' : ' ' . $lang->name($resource, 'resource');
 $list = static fn(string $numbers): string => str_replace(',', ', ', $numbers);
 ?>
 <h1>Lottery</h1>
+<?php if (($flash ?? null) !== null): ?>
+    <p class="notice <?= $flash['kind'] === 'error' ? 'error' : 'ok' ?>" role="status"><?= e((string)$flash['message']) ?></p>
+<?php endif; ?>
 <?php if ($round === null): ?>
     <p class="muted">No round is running.</p>
 <?php else: ?>

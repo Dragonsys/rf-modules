@@ -5,6 +5,7 @@
  * @var bool $loans @var bool $vaultOpen @var int $interest @var int $term @var int $banDays @var int $creditShare @var int $feeBasis
  * @var int $vaultCap @var int $now @var int $worth @var int $limit @var int $room @var int $owed @var ?int $dueAt @var int $bannedUntil
  * @var int $vault @var int $held @var list<array<string,mixed>> $history
+ * @var ?array{message:string, kind:string} $flash the word on the last action, if any
  */
 $unit = $resource === null ? '' : ' ' . $lang->name($resource, 'resource');
 $sum = static fn(int $n): string => $lang->number($n) . $unit;
@@ -16,6 +17,9 @@ $kinds = ['loan' => 'Loan', 'repayment' => 'Repayment', 'interest' => 'Interest'
     'withdrawal' => 'Vault withdrawal'];
 ?>
 <h1>Moneylender</h1>
+<?php if (($flash ?? null) !== null): ?>
+    <p class="notice <?= $flash['kind'] === 'error' ? 'error' : 'ok' ?>" role="status"><?= e((string)$flash['message']) ?></p>
+<?php endif; ?>
 <?php if ($round === null): ?>
     <p class="muted">No round is running.</p>
 <?php elseif ($resource === null): ?>

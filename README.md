@@ -60,6 +60,7 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
 | `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.4 (module API 2) | Being built |
+| `casino` | Six games against the house, cash only and with a top bet: blackjack, dice blackjack, craps, roulette, slots and a dice duel; a game turns it on with a `modules.casino` entry, as `cornerkings` does | RealmForge 0.5 (module API 2) | Being built |
 | `moneylender` | Loans against what an empire is worth, with daily interest and collection, and a vault that attacks and thieves cannot reach; a game turns it on with a `modules.moneylender` entry | RealmForge 0.4 (module API 2) | Being built |
 
 ## Layout
@@ -121,7 +122,7 @@ request:
 - PHP syntax on every supported PHP version, and JSON syntax;
 - each package's checks, `tests/<family>/<key>.php`, against RealmForge's `dev` branch. Run one yourself with
   `php tests/<family>/<key>.php <path to realmforge>`. The folder `tests/all/` holds the checks of the modules for every
-  family. A check of a module that keeps data (`tests/empire/lottery.php`, `tests/empire/moneylender.php`,
+  family. A check of a module that keeps data (`tests/empire/lottery.php`, `tests/empire/moneylender.php`, `tests/empire/casino.php`,
   `tests/all/staff.php`) also runs it in a game on a throw-away database: CI starts a MariaDB service for it, and a run
   of your own needs
   `RF_TEST_DB_HOST`, `RF_TEST_DB_PORT`, `RF_TEST_DB_USER` and `RF_TEST_DB_PASS` (an account that may create databases

@@ -107,12 +107,20 @@ return [
     ],
 
     // 3 rounds; no daily limit beyond the two days an attack takes. Hungry troops fight at four fifths (balance).
+    //
+    // Group attacks (RealmForge 0.6, docs/RULESETS.md#group-attacks): up to five shires of a fellowship pool their troops
+    // in one attack of any kind, on a shire or, with nations, on a whole rival fellowship (its strongest shire takes the
+    // blow). Each shire pays the two days an attack costs when it joins. The fellowship has four hours to add troops, and
+    // the group rides when the time is up or its opener sends it early. A shire keeps seven tenths of its share of the
+    // spoils, the price of a safe, joint attack, and the target loses all of what is taken. Balance, not recorded.
     'combat' => [
         'rounds' => 3,
         'luck' => [0.9, 1.1],
         'loss_rate' => 0.05,
         'turns' => 2,
         'morale' => [1.0, 0.8],
+        'group' => ['enabled' => true, 'window_minutes' => 240, 'max_members' => 5, 'nations' => true,
+            'nation_target' => 'strongest', 'share' => 0.7],
     ],
 
     // Spy missions: success from informers per acre against the target's. Every share is balance.
@@ -137,8 +145,13 @@ return [
         'aside' => ['limit' => 3, 'binding_hours' => 24, 'peace' => true],
     ],
 
+    // A fellowship is a nation: its members elect a warden for a week at a time (the word is the language's `term.leader`),
+    // may call a vote of no confidence when half of them agree, and the warden sets the fellowship's wars and pacts with
+    // other fellowships, which hold for every member. Playing between servers, each server a nation, is not built yet.
     'diplomacy' => [
         'require_war' => true,
+        'nations' => ['enabled' => true, 'election' => 'vote', 'term_hours' => 168, 'vote_hours' => 24, 'win' => 'plurality',
+            'tie' => 'incumbent', 'no_confidence' => 0.5, 'relations' => true],
     ],
 
     // Deals between shires wait two days for an answer, with no fee (balance)

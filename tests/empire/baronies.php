@@ -8,13 +8,15 @@ declare(strict_types=1);
  * weather, the tech level and its cap, coasts on the support ladder, the tax drag on growth, hunger and unpaid upkeep
  * on the support and morale meters, the shared tax, battles that end at a loss threshold, bombers and their carriers,
  * guerrilla bands, missiles and the waste they leave, paid support and morale, and that bad sections of the barony's
- * own and of the engine's are refused.
+ * own and of the engine's are refused, and group attacks (the settings, a pool's shares worked by hand, and computer barons
+ * joining).
  *
  *   php tests/empire/baronies.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
 $usage = "tests/empire/baronies.php";
 require dirname(__DIR__) . "/lib/check.php";
 require dirname(__DIR__) . "/lib/computer.php";
+require dirname(__DIR__) . "/lib/group.php";
 use RealmForge\Core\Rulesets;
 use RealmForge\Core\Random;
 use RealmForge\Core\GameError;
@@ -469,6 +471,36 @@ if (computerEngine($r)) {
     check('...and one with none casts none', computerCount($sweep($unarmed), 'cast'), 0);
     check('a baron with spies scouts the camp before it raids it', computerPreceded($sweep($army, ['personalities' => ['raider'],
         'difficulties' => ['normal', 'hard']]), 'raid', static fn (array $m): array => ['scout', ['op' => 'scout_camp', 'camp' => $m[1]['camp']]]), [true, true]);
+}
+
+
+// Group attacks (RealmForge 0.6, docs/RULESETS.md#group-attacks): the barons of a compact pool their troops in an assault, a
+// strike or a siege; the guerrilla band, the hunt and the missiles stay a baron's own.
+if (groupEngine()) {
+    groupSettingChecks('baronies', $r, $dir, ['enabled' => true, 'types' => ['assault', 'strike', 'siege'], 'window_minutes' => 180, 'min_members' => 2,
+        'max_members' => null, 'partners' => false, 'nations' => false, 'nation_target' => 'strongest', 'share' => 0.75, 'turns' => null,
+        'launch_early' => true, 'cancel' => true], ['assault', 'strike', 'siege'], 'hunt', refused(...));
+    $grouped = array_intersect_key($r->attackTypes(), array_flip(['assault', 'strike', 'siege']));
+    check('group attacks: a compact holds 5, so a group is never larger, and joining costs no turns', [$r->diplomacy()['alliance_size'],
+        $r->combat()['turns'], array_values(array_unique(array_column($grouped, 'turns')))], [5, 0, [0]]);
+    // A pool by hand: A commits 300 infantry (1 each) and 20 tanks (4 each), B 100 jets (2) and 20 bombers (6), on a rival of 100
+    // ridges and 50 deserts whose assault takes a fifth. Strength 380 and 320 of 700, three quarters of each share kept.
+    $group = groupService($r);
+    $pool = ['a' => ['infantry' => 300, 'tank' => 20], 'b' => ['jet' => 100, 'bomber' => 20]];
+    check('group strength by committed attack', [$group->strength($pool['a']), $group->strength($pool['b'])], [380.0, 320.0]);
+    check('the pool\'s losses follow what each committed', \RealmForge\Engine\GroupAttackService::spread(['infantry' => 31, 'bomber' => 3, 'tank' => 1], $pool),
+        ['a' => ['infantry' => 31, 'tank' => 1], 'b' => ['bomber' => 3]]);
+    $rival = $s->with(['land' => ['ridge' => 100, 'desert' => 50]]);
+    $won = $r->battleOutcome('assault', ['won' => true], 0.2, $s->with(['land' => ['ridge' => 100]]), $rival);
+    check('the spoils split by strength, at three quarters', [$won['gains'], groupSplit($won['gains'], ['a' => 380.0, 'b' => 320.0], 0.75)],
+        [['ridge' => 20, 'desert' => 10], ['a' => ['ridge' => 8, 'desert' => 4], 'b' => ['ridge' => 6, 'desert' => 3]]]);
+    // A group that finds a barony with no troops to hold it overruns it as one baron would, and the compact shares the lot
+    $bare = $rival->with(['units' => ['spy' => 3]]);
+    $won = $r->battleOutcome('assault', ['won' => true], 0.2, $s->with(['land' => ['ridge' => 100]]), $bare);
+    check('an overrun by a group: every region goes to the pool, shared by strength', [$won['gains'], groupSplit($won['gains'], ['a' => 380.0, 'b' => 320.0], 0.75)],
+        [['ridge' => 100, 'desert' => 50], ['a' => ['ridge' => 40, 'desert' => 20], 'b' => ['ridge' => 34, 'desert' => 17]]]);
+    groupComputerChecks('baronies', $r, $strategy ?? new \RealmForge\Rulesets\Baronies\BaronyStrategy($r), ['infantry' => 500, 'jet' => 100, 'tank' => 20, 'turret' => 100,
+        'spy' => 5], 'assault', 8, 0);
 }
 
 finish();

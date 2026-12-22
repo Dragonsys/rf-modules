@@ -349,6 +349,12 @@ return [
         'plunder' => ['attackers' => 'all', 'defenders' => 'all', 'takes' => 'resources', 'share' => 0.15,
             'turns' => 0],
     ],
+    // 3 rounds; 7 attacks a day at no cost in turns; troops fight by the approval ladder.
+    //
+    // Group attacks (RealmForge 0.6, docs/RULESETS.md#group-attacks): up to four counties of a league pool their armies in
+    // one seizing, abduction or plunder (every attack type here can be grouped). A league has four hours to add troops, and
+    // the group fights when the time is up or its opener sends it early. Each county keeps four fifths of its share of what
+    // is taken, and the target loses all of it. The window, the size and the share are balance, not recorded.
     'combat' => [
         'rounds' => 3,
         'luck' => [0.85, 1.15],
@@ -356,6 +362,7 @@ return [
         'turns' => 0,
         'max_attacks' => 7,
         'morale' => [1.0, 0.95, 0.85, 0.7],
+        'group' => ['enabled' => true, 'window_minutes' => 240, 'max_members' => 4, 'share' => 0.8],
     ],
 
     'ops' => $ops,

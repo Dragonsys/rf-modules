@@ -7,7 +7,7 @@
 | Key | `glassfalcon` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.5 \|\| ^0.6` |
+| Engine | RealmForge `^0.6` |
 | Turn model | Daily turns (8 a day, each one a month) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -123,6 +123,17 @@ Each people has its own two troops (Humans' sentinels 6/3 and bannerets 8/8, for
 person. War must be declared first; then you may attack 7 times a day, at no cost in turns, to **seize land** (a
 tenth of it), **carry off people** (a tenth) or **plunder the stores** (15%).
 
+**Group attacks.** Up to four counties of a league may pool their armies in a seizing, a carrying off of people or a plunder.
+A ruler opens one on a county and commits troops, which leave home at once, and the rest of the league has four hours to
+add theirs; the group marches when the time is up, or when the ruler who opened it sends it early with at least two in.
+A county is in one group at a time, and may pull its troops out again, or call the whole group off if it opened it. As the
+group sets out, every county is checked again as for an attack of its own, and one that is no longer at war with the target,
+is protected, or has used its seven attacks for the day drops out with its troops sent home; fewer than two left
+calls the group off. The rest fight as one army under the opener's approval ladder, the troops lost are shared by what each
+county committed, and what is taken by committed strength, each county keeping four fifths of its share. The target loses
+all of it, so a group takes less than the same armies would in one hand, and buys safety in numbers. A group counts as one
+of the day's seven attacks.
+
 A ruler may abdicate and found a new county at once, once a round, and a county nobody has played
 for 7 days is cleared from the round.
 
@@ -139,8 +150,9 @@ gloom that leaves less room; chaos brings night terrors, siphons runes and turns
 
 Peace (no limit), open markets (3 at most; upkeep falls), kinship (3; growth rises), a protector's oath (1; the
 protector lends a fifth of its defence), an alliance of arms (2; each lends a fifth of its army) and a pledge of no
-war. The common market sells grain at 3.50 silver, stone at 4.50, arms at 6.50 and runes at 4.50, and buys at half;
-counties trade with each other in deals that wait 72 hours for an answer.
+war. Counties may also band into leagues of any size, which is what a group attack draws on. The common market sells
+grain at 3.50 silver, stone at 4.50, arms at 6.50 and runes at 4.50, and buys at half; counties trade with each other in
+deals that wait 72 hours for an answer.
 
 ### The Glass Falcon
 
@@ -167,14 +179,16 @@ These need features the engine does not have yet (RealmForge's changes for them 
 - the Falcon's powers for its holder: more work, sure far sight and rising approval (item 23);
 - army quality, falling with each attack and recovering at home (item 14);
 - goods spoiling in transit, troops arriving weaker, and offers of sellswords (items 18 and 27);
-- group attacks, and play between servers (item 30).
+- play between servers (item 30): the leagues here fight group attacks inside one server, and the engine does not yet
+  connect servers.
 
 ## Computer players
 
-From RealmForge 0.6 the server can run computer rulers here (older engines ignore the `computer` section of
-`config.php`). They play through the game's own actions: they build the farmstead, forge and town square first, train
-levies, cast spells, trade and attack, and they spend months hiring workers, the alchemists and merchants most.
-The engine's own strategy also declares the war that this game requires before an attack, so the game has no strategy
+The server can run computer rulers here. They play through the game's own actions: they build the farmstead, forge and
+town square first, train levies, cast spells, trade and attack, and they spend months hiring workers, the alchemists and
+merchants most. The engine's own strategy also declares the war that this game requires before an attack and takes a
+league's part in group attacks (a ruler joins its allies' group attack on a county it would attack anyway, opens one now and
+then on a stronger county when enough of its league could join, and sends its own off early), so the game has no strategy
 class of its own. No play in this game ends a round. Their names are in the county's own voice.
 
 ## Based on Falcon's Eye
@@ -192,13 +206,14 @@ Software.
 ## State
 
 In the build for its first release, `glassfalcon-v0.1.0`, on the `feature/glassfalcon` branch. The game is in
-`config.php` and its class, and loads on RealmForge 0.5; it has not yet had a test round, so the numbers may change.
+`config.php` and its class, and loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group attacks need
+it); it has not yet had a test round, so the numbers may change, the group attacks' window, size and share included.
 The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.5 || ^0.6`: 0.5.x or 0.6.x).
+   (`^0.6`: 0.6.x).
 2. Copy this folder to `rulesets/glassfalcon/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

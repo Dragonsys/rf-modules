@@ -257,4 +257,23 @@ return [
     'news.empire_removed' => '{empire} has passed from the realm: its throne stood empty for {days} days.',
     // the Round page's Falling section (RealmForge 0.4)
     'round.fmt.abdicate' => 'A ruler may lay down the crown, and the county then passes from the realm.',
+
+    // group attacks (RealmForge 0.6): the counties of a league pool their armies in one seizing, abduction or plunder
+    'news.group_opened' => '{empire} is calling the {term.alliance} to a group attack on {target} ({type}). Add your troops on the {page.war} page before {until}.',
+    'news.group_joined' => '{empire} has brought {units} troops to your group attack on {target}.',
+    'news.group_left' => '{empire} has led its troops away from your group attack on {target}.',
+    'news.group_cancelled' => 'The group attack on {target} was called off. Your troops are home.',
+    'news.group_failed' => 'The group attack on {target} did not march: {why}. Your troops are home.',
+    'news.group_dropped' => 'You were left out of the group attack on {target}: {why}. Your troops are home.',
+    'news.group_result' => 'The {term.alliance}\'s group attack ({type}) on {target} is over: you lost {lost} troops, they lost {killed}, and your share was {taken}.',
+    'done.open_group_attack' => 'You called your {term.alliance} to muster. Its counties may add their troops until the time shown.',
+    'done.join_group_attack' => 'Your troops march with the {term.alliance}.',
+    'done.leave_group_attack' => 'You led your troops away from the group attack, and they are home.',
+    'done.launch_group_attack' => 'The {term.alliance} has marched: the report is below.',
+    'done.launch_group_attack_failed' => 'The group attack could not go ahead, since too few counties could fight. Every troop is home.',
+    'done.cancel_group_attack' => 'You called off the group attack, and every county\'s troops are home.',
+    'error.group_in' => 'You are in a group attack already. Leave it first.',
+    'error.group_full' => 'That group attack already has {max} {term.empires} in it.',
+    'error.group_not_yours' => 'That group attack belongs to another {term.alliance}.',
+    'error.group_too_few' => 'A group attack needs at least {min} {term.empires} in it before it can march.',
 ];

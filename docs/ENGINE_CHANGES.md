@@ -18,6 +18,8 @@ covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`
 text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics and numbers only, no
 names, text or data). Where two rulesets need the same thing, it is written once, as a general feature.
 
+Item 30 was checked again on 2026-12-21 against RealmForge's `dev` branch at 0.6.0-dev (24df60e).
+
 Items 32 to 41 were added on 2026-12-16. They are the map gaps that the ideas in [RULESET_IDEAS.md](RULESET_IDEAS.md) (a
 LORD II-style explorer, Worldkampf '72, Dunewalker) run into, checked against the 0.5.0 plan's map (batches 3 and 4 in
 RealmForge's `docs/ENGINE_PLAN.md`) and the Saga plan's `MapService`. The 0.5.0 map is core and family-neutral (grid,
@@ -37,7 +39,7 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 | 26 | [Defeat, death, abdication and idle empires](#26-defeat-death-abdication-and-idle-empires) | `seventh`, `baronies`, `shires`, `glassfalcon` | Banishing and killing gods, dead baronies, starting over | Built in dev for 0.4.0, [#147](https://github.com/Dragonsys/realmforge/pull/147) |
 | 27 | [Offers a player answers, and random events](#27-offers-a-player-answers-and-random-events) | `sovereign`, `glassfalcon` (optional) | Black-market superweapons, mercenary offers, yearly events | Built in dev for 0.4.0, [#156](https://github.com/Dragonsys/realmforge/pull/156) and [#157](https://github.com/Dragonsys/realmforge/pull/157) |
 | 29 | [Modules that change an empire](#29-modules-that-change-an-empire) | `cornerkings`, `sovereign`, `baronies` | A casino, a lottery, a bank as a module | Built in dev for 0.4.0, [#158](https://github.com/Dragonsys/realmforge/pull/158) and [#159](https://github.com/Dragonsys/realmforge/pull/159) |
-| 30 | [Group attacks and nations](#30-group-attacks-and-nations) | `shires`, `glassfalcon`, `baronies` (optional) | Joint attacks; nations with an elected leader | Later, with play between servers |
+| 30 | [Group attacks and nations](#30-group-attacks-and-nations) | `shires`, `glassfalcon`, `baronies` (optional) | Joint attacks; nations with an elected leader; league play between servers | Built in dev for 0.6.0, [#229](https://github.com/Dragonsys/realmforge/issues/229) and [#228](https://github.com/Dragonsys/realmforge/issues/228); play between servers later |
 | 31 | [Smaller things](#31-smaller-things) | several (optional) | Convenience and flavour | Later, each when its code is touched |
 | 32 | [Map size](#32-map-size) | LORD II-style explorer, Worldkampf '72, Vampires! The Dark Alleyway | Worlds of more than 2,500 cells | Not planned: 0.5.0 limits a map to 2,500 cells |
 | 33 | [Several maps per round, with warps](#33-several-maps-per-round-with-warps) | LORD II-style explorer | A world of linked screens | Not planned: one map per round |
@@ -221,6 +223,15 @@ with other nations. `glassfalcon` and `baronies` have group attacks too (also be
 later, an alliance leader chosen by vote and relations set between alliances. Full value comes only with play between
 servers.
 
+**Built in RealmForge's dev branch** (group attacks in [#229](https://github.com/Dragonsys/realmforge/issues/229), nations in
+[#228](https://github.com/Dragonsys/realmforge/issues/228)), so the part that works inside one server leaves this page with
+the 0.6.0 release. `combat.group` lets the members of an alliance pool their armies against one empire or, with nations, a
+whole alliance, and `diplomacy.nations` gives each alliance a leader the members elect and lets the leaders set wars and
+treaties between alliances. `baronies`, `shires` and `glassfalcon` turn group attacks on, and `shires` turns nations on (its
+alliances are the nations), so all three ask for `^0.6`. What stays here is play *between* servers, with each server a nation
+that elects a president and sets relations with the others: the engine only reserves a nullable `home_server` on alliances
+and `server` on groups for it, unused for now.
+
 ## 31. Smaller things
 
 *Optional.*
@@ -397,8 +408,8 @@ These items were open here and are now in a RealmForge release; their text left 
 - **23.** Daily titles and an award with powers.
 - **24.** Net worth and extra ranking columns.
 
-**Used by `baronies`** (checked on 2026-12-16 against RealmForge dev, ac177f2, 0.5.0-dev; its README's "Still to come" list is
-down, as far as the engine goes, to group attacks):
+**Used by `baronies`** (checked on 2026-12-16 against RealmForge dev, ac177f2, 0.5.0-dev; its README's "Still to come" list has
+nothing left that waits on the engine, group attacks (30) being on now):
 
 - **5 (settings a player sets):** the foundry output and the river valley harvest are `shares` settings (`foundry_mix`,
   `river_mix`) that the land types read through `mix`, in place of the old yearly focus actions.
@@ -445,12 +456,13 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
 What each ruleset still waits on:
 
 - **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Offers and events (27) and the
-  lottery (29), both built in RealmForge's dev branch, add fidelity, and group attacks (30) come with play between servers.
+  lottery (29), both built in RealmForge's dev branch, add fidelity. Group attacks and nations (30), also built there, are on in
+  `baronies`, `glassfalcon` and `shires`; only play between servers is left.
 - **`cornerkings`:** nothing in the engine; its casino is a module still to write (12, 25 and 29 are built in
   RealmForge's dev branch).
 - **`seventh`:** nothing that blocks play (25 and 26 are built in RealmForge's dev branch).
 - **A LORD II-style explorer and Worldkampf '72** (ideas, not yet planned as rulesets): the map items 32 to 39. A
   smaller Worldkampf could run on the 0.5.0 map with only items 34 and 35.
 
-Items 12, 25, 26, 27 and 29 are built in RealmForge's dev branch, which makes `seventh` playable, and `cornerkings`
+Items 12, 25, 26, 27, 29 and 30 are built in RealmForge's dev branch, which makes `seventh` playable, and `cornerkings`
 once its casino module is written.

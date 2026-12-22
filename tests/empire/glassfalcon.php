@@ -5,13 +5,15 @@ declare(strict_types=1);
 /**
  * Checks for The Glass Falcon ruleset (rulesets/empire/glassfalcon) against a RealmForge checkout: the package loads, a
  * month worked out by hand, hiring and skill, the peoples' traits, approval and its ladder, research, storage,
- * training, the counting house, walls, and that bad sections of the county's own are refused.
+ * training, the counting house, walls, that bad sections of the county's own are refused, and group attacks (the settings, a
+ * pool's shares worked by hand, and computer rulers joining).
  *
  *   php tests/empire/glassfalcon.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
 $usage = "tests/empire/glassfalcon.php";
 require dirname(__DIR__) . "/lib/check.php";
 require dirname(__DIR__) . '/lib/computer.php';
+require dirname(__DIR__) . '/lib/group.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;
@@ -169,6 +171,30 @@ if (computerEngine($r)) {
         'modifiers' => ['totals' => []]];
     computerWarChecks(new \RealmForge\Engine\Computer\EmpireStrategy($r), $view,
         ['turns' => ['action', 'times'], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []], 'a ruler');
+}
+
+
+// Group attacks (RealmForge 0.6, docs/RULESETS.md#group-attacks): up to four counties of a league pool their armies in a seizing, an
+// abduction or a plunder.
+if (groupEngine()) {
+    groupSettingChecks('glassfalcon', $r, $dir, ['enabled' => true, 'types' => null, 'window_minutes' => 240, 'min_members' => 2, 'max_members' => 4,
+        'partners' => false, 'nations' => false, 'nation_target' => 'strongest', 'share' => 0.8, 'turns' => null, 'launch_early' => true,
+        'cancel' => true], ['seize', 'abduct', 'plunder'], null, refused(...));
+    // A pool by hand: A commits 100 levies (2 each) and 50 sentinels (6), B 50 levies and 30 bannerets (8): strength 500 and 340 of 840.
+    // The pool loses 10 levies, 2 sentinels and a banneret; a county's seizing takes a tenth of 1,000 acres and a plunder 15% of its stores.
+    $group = groupService($r);
+    $pool = ['a' => ['levy' => 100, 'sentinel' => 50], 'b' => ['levy' => 50, 'banneret' => 30]];
+    check('group strength by committed attack', [$group->strength($pool['a']), $group->strength($pool['b'])], [500.0, 340.0]);
+    check('the pool\'s losses follow what each committed', \RealmForge\Engine\GroupAttackService::spread(['levy' => 10, 'sentinel' => 2, 'banneret' => 1], $pool),
+        ['a' => ['levy' => 7, 'sentinel' => 2], 'b' => ['levy' => 3, 'banneret' => 1]]);
+    $seized = $r->battleOutcome('seize', ['won' => true], 0.1, $s->with(['land' => ['acre' => 1000]]), $s->with(['land' => ['acre' => 1000]]));
+    check('the seized acres split by strength, at four fifths', [$seized['gains'], groupSplit($seized['gains'], ['a' => 500.0, 'b' => 340.0], 0.8)],
+        [['acre' => 100], ['a' => ['acre' => 47], 'b' => ['acre' => 32]]]);
+    $plundered = $r->battleOutcome('plunder', ['won' => true], 0.15, $s, $s);
+    check('the plunder splits by strength, each good rounded down', [$plundered['gains'], groupSplit($plundered['gains'], ['a' => 500.0, 'b' => 340.0], 0.8)],
+        [['silver' => 2250, 'food' => 300, 'stone' => 30, 'weapons' => 60, 'runes' => 3], ['a' => ['silver' => 1071, 'food' => 142, 'stone' => 14,
+            'weapons' => 28, 'runes' => 1], 'b' => ['silver' => 728, 'food' => 97, 'stone' => 9, 'weapons' => 19, 'runes' => 0]]]);
+    groupComputerChecks('glassfalcon', $r, new \RealmForge\Engine\Computer\EmpireStrategy($r), ['levy' => 500, 'sentinel' => 200, 'mage' => 5], 'seize', 8, 0);
 }
 
 finish();

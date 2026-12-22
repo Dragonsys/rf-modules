@@ -213,6 +213,12 @@ return [
     // has lost 15% of the troops it started with: 3 rounds at even strength. 10 attacks a day; a barony takes at most
     // 3 hits a day; repeats on the same target take half as much; the target needs 30% of your score. How the army
     // fights is its morale (army_morale), not the ladder.
+    //
+    // Group attacks (RealmForge 0.6, docs/RULESETS.md#group-attacks): the barons of a compact, up to the five it holds,
+    // pool their troops in one assault, strike or siege (the guerrilla band, the hunt and the missiles stay a baron's own).
+    // The compact has three hours to add troops to a group, and it fights when the time is up or its opener sends it
+    // early. Each baron keeps three quarters of its share of the spoils, and the target loses all of what is taken.
+    // The window and the share are balance, not recorded.
     'combat' => [
         'retreat' => 0.15,
         'luck' => [0.85, 1.15],
@@ -222,6 +228,7 @@ return [
         'max_hits' => 3,
         'repeat_gain' => 0.5,
         'min_score_ratio' => 0.3,
+        'group' => ['enabled' => true, 'types' => ['assault', 'strike', 'siege'], 'window_minutes' => 180, 'share' => 0.75],
     ],
 
     // Raider gangs, owned by no baron (RealmForge 0.3, "raiders"): they sit with loot and land, which a raid (hunt)

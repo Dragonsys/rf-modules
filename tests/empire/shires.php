@@ -6,13 +6,15 @@ declare(strict_types=1);
  * Checks for the Shires of Arcady ruleset (rulesets/empire/shires) against a RealmForge checkout: the package loads, the first
  * days worked out by hand (matching the original's first three days), work days, income per head, tax and growth,
  * morale, learning, building on free acres, keeps, the attacks' damage, a day left unplayed, and that bad sections of
- * the shire's own are refused.
+ * the shire's own are refused, and group attacks and nations (the settings, a pool's shares worked by hand, and computer lords
+ * joining and voting).
  *
  *   php tests/empire/shires.php <path to realmforge> [<rulesets folder>, default rulesets/empire]
  */
 $usage = 'tests/empire/shires.php';
 require dirname(__DIR__) . '/lib/check.php';
 require dirname(__DIR__) . '/lib/computer.php';
+require dirname(__DIR__) . '/lib/group.php';
 use RealmForge\Core\Rulesets;
 use RealmForge\Engine\EmpireFamily;
 use RealmForge\Engine\TickContext;
@@ -149,7 +151,7 @@ if ($mods !== null) {
 // Its own names for the things and pages the engine names (RealmForge 0.4)
 $names = namesWork($engine, 'shires', "$dir/shires/lang/en.php", [
     'term.empire' => 'shire', 'term.empires' => 'shires', 'term.land' => 'land', 'term.acre' => 'acre',
-    'term.alliance' => 'fellowship', 'term.treaty' => 'pact',
+    'term.alliance' => 'fellowship', 'term.treaty' => 'pact', 'term.leader' => 'warden',
     'page.my_empire' => 'My shire', 'page.found' => 'Settle your shire', 'page.war' => 'Raids',
     'page.diplomacy' => 'Pacts', 'page.messages' => 'Letters', 'page.rankings' => 'Shire roll',
     'page.news' => 'The crier', 'page.hall_of_fame' => 'Hall of Stewards'
@@ -183,6 +185,42 @@ if (computerEngine($r)) {
     check('a lord with informers casts ops, only ones the game has, with a rival for each (all are against an enemy)', [count($casts) > 0,
         array_values(array_filter($casts, static fn (array $m): bool => !isset($r->ops()[$m[1]['op']]) || !isset($m[1]['target'])))], [true, []]);
     check('...and one with none casts none', computerCount($sweep(['militia' => 500]), 'cast'), 0);
+}
+
+// Group attacks and nations (RealmForge 0.6, docs/RULESETS.md#group-attacks and #nations): up to five shires of a fellowship pool
+// their troops, on a shire or on a whole rival fellowship, and a fellowship elects its warden and sets wars and pacts with the others.
+if (groupEngine()) {
+    groupSettingChecks('shires', $r, $dir, ['enabled' => true, 'types' => null, 'window_minutes' => 240, 'min_members' => 2, 'max_members' => 5,
+        'partners' => false, 'nations' => true, 'nation_target' => 'strongest', 'share' => 0.7, 'turns' => null, 'launch_early' => true,
+        'cancel' => true], ['assault', 'raid', 'harry', 'burn', 'bombard'], null, refused(...));
+    check('group attacks: every kind of attack can be grouped, the two days of each paid on joining', array_map(
+        static fn(array $t): int => $t['turns'], $r->attackTypes()), ['assault' => 2, 'raid' => 2, 'harry' => 2, 'burn' => 2, 'bombard' => 2]);
+    // A pool by hand: A commits 20 militia (2 each) and 30 lancers (6 each), B 10 lancers, on a rival of 500 acres whose assault takes
+    // 50 of them. Strength 220 and 60 of 280; the pool loses 5 militia and 4 lancers.
+    $group = groupService($r);
+    $pool = ['a' => ['militia' => 20, 'lancer' => 30], 'b' => ['lancer' => 10]];
+    check('group strength by committed attack', [$group->strength($pool['a']), $group->strength($pool['b'])], [220.0, 60.0]);
+    check('the pool\'s losses follow what each committed', \RealmForge\Engine\GroupAttackService::spread(['militia' => 5, 'lancer' => 4], $pool),
+        ['a' => ['militia' => 5, 'lancer' => 3], 'b' => ['lancer' => 1]]);
+    $won = $r->battleOutcome('assault', ['won' => true], 0.1, $s->with(['land' => ['acres' => 500]]), $s->with(['land' => ['acres' => 500]]));
+    check('the spoils split by strength, at seven tenths', [$won['gains'], groupSplit($won['gains'], ['a' => 220.0, 'b' => 60.0], 0.7)],
+        [['acres' => 50], ['a' => ['acres' => 27], 'b' => ['acres' => 7]]]);
+    groupComputerChecks('shires', $r, new \RealmForge\Engine\Computer\EmpireStrategy($r), ['militia' => 500, 'bowman' => 200, 'lancer' => 50, 'informer' => 5], 'assault', 20, 2);
+
+    check('nations: the warden is the fellowship\'s elected leader, for a week', $r->nations(), ['enabled' => true, 'leader_title' => null,
+        'election' => 'vote', 'term_hours' => 168, 'vote_hours' => 24, 'win' => 'plurality', 'tie' => 'incumbent', 'no_confidence' => 0.5,
+        'relations' => true]);
+    $nations = static function (array $changes) use ($dir): array {
+        $c = Rulesets::load('shires', $dir);
+        $c['diplomacy']['nations'] = $changes + $c['diplomacy']['nations'];
+        return refused($c);
+    };
+    check('nations: an election that is neither founder nor vote is refused', $nations(['election' => 'lots']),
+        ['diplomacy.nations.election must be one of founder, vote']);
+    check('nations: a win, a tie, a vote of no confidence and a term that make no sense are refused', [count($nations(['win' => 'unanimous'])),
+        count($nations(['tie' => 'coin'])), count($nations(['no_confidence' => 1.5])), count($nations(['term_hours' => 0])),
+        count($nations(['leader_title' => str_repeat('w', 33)])), count($nations(['moat' => true]))], [1, 1, 1, 1, 1, 1]);
+    nationComputerChecks('shires', $r, 'warden');
 }
 
 finish();

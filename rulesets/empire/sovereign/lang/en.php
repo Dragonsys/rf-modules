@@ -50,6 +50,12 @@ return [
     'event.civil_war' => 'Civil war: rebels seized {planets} {term.acre:planets}, and {people} million people were lost.',
     'event.unrest_worse' => 'Order slips across your worlds: the empire is now in {level}.',
     'event.unrest_better' => 'Order returns to your worlds: the empire is now in {level}.',
+    'event.discovery_warships' => 'Your laboratories finished a design, and {amount} new frigates left the slips.',
+    'event.discovery_harvest' => 'Your laboratories bred a hardier grain: the harvest came in {amount} megatons richer.',
+    'event.discovery_trade_secret' => 'Your laboratories sold a process to the merchant houses for {amount} credits.',
+    'event.discovery_mothership' => 'Your laboratories solved the problem of the great hull: a mothership, the only one you will ever hold, joins the fleet.',
+    'event.shared_tax' => 'The overseer took {amount} {resource} on top of this year\'s bills.',
+    'news.shared_tax_payout' => 'The overseer paid back your share of the fund: {amount} {resource}.',
     'news.founded' => 'A new power rises among the stars: {empire}.',
     'news.famine' => 'Famine: the stores were {short} megatons short, and {lost} million people starved.',
     'news.unpaid' => 'The treasury could not meet {short} {resource} of the year\'s bills.',
@@ -64,6 +70,18 @@ return [
     'resource.credits' => 'Credits',
     'resource.food' => 'Food',
     'resource.command' => 'Flagship (% built)',
+    'resource.deposits' => 'Bank deposits',
+    'resource.nova_bomb' => 'Nova bombs',
+    'resource.toxin_bomb' => 'Toxin bombs',
+    'resource.psionic_bomb' => 'Mind bombs',
+    'name.population' => 'People',
+    'name.heavy' => 'Battlecruisers',
+    'pool.overseer' => 'Overseer\'s fund',
+    'account.savings' => 'Counting-house savings',
+    'holding.bond' => 'Sovereign bond',
+    // what the empire sets
+    'setting.shipyard_mix' => 'Shipyard output',
+    'setting.draft' => 'Draft rate',
 
     // planets
     'name.planet' => 'Planet',
@@ -77,6 +95,7 @@ return [
     'land_type.government' => 'Capitol world',
     'land_type.supply' => 'Shipyard world',
     'land_type.antipollution' => 'Scrubber world',
+    'land_type.ruin' => 'Ruined world',
 
     // craft
     'unit.soldier' => 'Marines',
@@ -86,25 +105,39 @@ return [
     'unit.carrier' => 'Tenders',
     'unit.heavy' => 'Battlecruisers',
     'unit.light' => 'Frigates',
+    'unit.mothership' => 'Mothership',
     'unit.agent' => 'Operatives',
 
-    // a year's shipyard order
-    'action.supplysoldier' => 'Shipyards: marines',
-    'action.supplyfighter' => 'Shipyards: strikecraft',
-    'action.supplystation' => 'Shipyards: orbital forts',
-    'action.supplygeneral' => 'Shipyards: commanders',
-    'action.supplycarrier' => 'Shipyards: tenders',
-    'action.supplyheavy' => 'Shipyards: battlecruisers',
+    // the shipyards' split is the empire's own setting; ruins are cleared with credits
+    'action.reclaim' => 'Reclaim ruined worlds',
 
     // war and covert work
     'attack_type.invasion' => 'Invasion',
     'attack_type.ambush' => 'Raid by marines',
+    'attack_type.hunt' => 'Hunt a pirate band',
+    'attack_type.nova' => 'Nova strike',
+    'attack_type.toxin' => 'Toxin strike',
+    'attack_type.psionic' => 'Mind strike',
     'op.spy' => 'Gather intelligence',
+    'op.treaties' => 'Read their accords',
     'op.insurgents' => 'Arm the rebels',
     'op.dissension' => 'Sow desertion',
     'op.demoralize' => 'Break their spirit',
+    'op.bribe' => 'Bribe their staff',
     'op.bombing' => 'Burn the food stores',
     'op.hostages' => 'Seize hostages',
+    'op.scout_pirates' => 'Spy on a pirate band',
+
+    // the nine pirate bands, weakest first
+    'camp.dustjackals' => 'The Dust Jackals',
+    'camp.riftcutters' => 'The Rift Cutters',
+    'camp.blackcomet' => 'The Black Comet Gang',
+    'camp.ironhalo' => 'The Iron Halo',
+    'camp.scrapkings' => 'The Scrap Kings',
+    'camp.voidwolves' => 'The Void Wolves',
+    'camp.hollowcrown' => 'The Hollow Crown',
+    'camp.emberfleet' => 'The Ember Fleet',
+    'camp.redmoon' => 'The Redmoon Syndicate',
 
     // treaties
     'treaty.neutrality' => 'Non-aggression accord',
@@ -113,6 +146,7 @@ return [
     'treaty.total' => 'Full defence pact',
     'treaty.armed' => 'Marine defence pact',
     'treaty.cruiser' => 'Battlecruiser screen',
+    'treaty.charter' => 'Chosen pact',
 
     // the ladder
     'level.peaceful' => 'calm',
@@ -128,6 +162,10 @@ return [
     'hall.honour.planets' => 'Widest dominion',
     'hall.honour.weapons' => 'Mightiest fleet',
     'hall.honour.people' => 'Most populous',
+    // the daily titles
+    'title.paramount' => 'Paramount sovereign',
+    'title.widest' => 'Most planets held',
+    'title.richest' => 'Greatest fortune',
     // passing freighters (RealmForge 0.4's offers)
     'offer.grain_freighter' => 'A grain freighter',
     'offer.grain_freighter.desc' => 'A bulk freighter has dropped out of the void above your capitol with holds full of grain. Its captain will sell 100 megatons at half the market price before the ship moves on.',
@@ -135,7 +173,14 @@ return [
     'offer.food_hauler.desc' => 'A hauler bound for the famine worlds is buying food. Its captain pays nearly twice what the market would for 100 megatons from your stores.',
     'offer.merchant_convoy' => 'A merchant convoy',
     'offer.merchant_convoy.desc' => 'A merchant convoy asks leave to trade on your worlds. Grant it a charter, and the trade it brings lifts your tax and the credits of your worlds by 5% for a day.',
+    'offer.black_nova' => 'A nova bomb',
+    'offer.black_nova.desc' => 'A broker with no flag and a great many operatives of his own has heard how many yours you keep. For a ruinous sum he will leave one nova bomb at your capitol before the day is out.',
+    'offer.black_toxin' => 'A toxin bomb',
+    'offer.black_toxin.desc' => 'A broker with no flag has heard how many operatives you keep, and offers one toxin bomb, sealed and unmarked, for a sum no honest dealer would ask.',
+    'offer.black_psionic' => 'A mind bomb',
+    'offer.black_psionic.desc' => 'A broker with no flag has heard how many operatives you keep, and offers one mind bomb: a device that unsettles whole worlds without leaving a mark. He wants his price today.',
     // the empire's own rules in the Bonuses in force panel
     'rule.inflation' => 'Size of the empire',
     'rule.research' => 'Laboratory worlds',
+    'rule.command' => 'Flagship',
 ];

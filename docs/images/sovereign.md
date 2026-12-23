@@ -25,12 +25,13 @@ The ruleset has no races, buildings or terrain, so those slots stay empty. Its l
 | Slot | Where the engine shows it | Keys |
 |------|---------------------------|------|
 | `logo` | In the header, before the game's name. Plays the part of the original's title screen, with `banner` | - |
+| `favicon` | The icon in the browser's tab: the logo, scaled to a 256 px PNG | - |
 | `banner` | At the top of the front page and the Round page. Plays the part of the original's title screen | - |
-| `land_types` | In the land table and the settle form | `ore`, `tourism`, `petroleum`, `food`, `urban`, `education`, `research`, `government`, `supply`, `antipollution` |
-| `units` | In the forces table, the unit pickers of the War page and the market's goods | `soldier`, `fighter`, `station`, `general`, `carrier`, `heavy`, `light`, `agent` |
-| `ops` | In the War page's books, reports and outcomes | `spy`, `insurgents`, `dissension`, `demoralize`, `bombing`, `hostages` |
-| `attack_types` | In the War page's reports, outcomes and outgoing attacks | `invasion`, `ambush` |
-| `resources` | In the stores, the round pools and the market's goods | `credits`, `food`, `command` |
+| `land_types` | In the land table and the settle form | `ore`, `tourism`, `petroleum`, `food`, `urban`, `education`, `research`, `government`, `supply`, `antipollution`, `ruin` |
+| `units` | In the forces table, the unit pickers of the War page and the market's goods | `soldier`, `fighter`, `station`, `general`, `carrier`, `heavy`, `light`, `mothership`, `agent` |
+| `ops` | In the War page's books, reports and outcomes | `spy`, `treaties`, `insurgents`, `dissension`, `demoralize`, `bribe`, `bombing`, `hostages`, `scout_pirates` |
+| `attack_types` | In the War page's reports, outcomes and outgoing attacks | `invasion`, `ambush`, `hunt`, `nova`, `toxin`, `psionic` |
+| `resources` | In the stores, the round pools and the market's goods | `credits`, `food`, `command`, `deposits`, `nova_bomb`, `toxin_bomb`, `psionic_bomb` |
 
 ## Style
 
@@ -49,14 +50,14 @@ pictures use the Deep space palette and sit on both themes' dark backgrounds.
 
 Sizes: I generate icons square (1024 x 1024) and scale them down to 256 x 256, the logo square and scaled to 512, and
 the banner 3:1, scaled to 2400 x 800. The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at
-most 300 images. This set is 31 pictures.
+most 300 images. This set is 44 pictures, and the favicon is the logo scaled to a 256 px PNG.
 
 ## Prompts
 
-### `logo.webp` — Logo (slot `logo`)
+### `logo.webp` — Logo (slot `logo`, and `favicon.png`)
 
 A compact emblem: a small ringed star-world seen from space, with a thin cyan orbit line crossing it and a single
-gold point of light on the orbit. Simple, bold shapes that read at 32 px.
+gold point of light on the orbit. Simple, bold shapes that read at 32 px. Square, centred, on a transparent background.
 
 ### `banner.webp` — Banner (slot `banner`)
 
@@ -114,6 +115,11 @@ hulls of ships rising from them. A scatter of small tugs and welding sparks glow
 A whole planet seen from space, studded with rows of tall white scrubber towers breathing clean pale-green vapour into
 a hazy sky. Where the vapour passes, the air clears to bright blue.
 
+### `land-ruin.webp` — Ruined world (slot `land_types`, key `ruin`)
+
+A whole planet seen from space whose crust is a broken, charred shell of grey and black, split by long dull red cracks
+and pocked with craters where cities stood. No lights on its night side, and a thin ring of drifting dust around it.
+
 ### `unit-soldier.webp` — Marines (slot `units`, key `soldier`)
 
 One armoured marine in a sealed space helmet, seen to the waist, with a rifle held across the chest and a steady
@@ -154,6 +160,12 @@ looking than a battlecruiser, nose pointing to the upper left.
 One hooded operative in a dark cloak, shown as a half-lit figure with the face in shadow and one cyan eye-glint,
 holding a small data slate. Quiet and watchful.
 
+### `unit-mothership.webp` — Mothership (slot `units`, key `mothership`)
+
+One colossal mothership, a long, broad-winged hull far larger and more ornate than a battlecruiser, with a vast hangar
+mouth glowing cyan at the bow, rows of tiny craft docked along its flanks and a tall command spire crowned with a gold
+light. A three-quarter view with the nose pointing to the upper left.
+
 ### `op-spy.webp` — Gather intelligence (slot `ops`, key `spy`)
 
 A small spy probe, a round drone with one large glowing cyan lens, sending a thin scanning beam down over a tiny
@@ -183,6 +195,21 @@ rising.
 
 A small glowing cyan energy cage, with a seated figure inside and a gold ring-lock on its door, lit from beneath.
 
+### `op-treaties.webp` — Read their accords (slot `ops`, key `treaties`)
+
+A folded, softly glowing document held open, with two gold ring-shaped seals pressed side by side at its foot and a
+thin cyan scanning line sliding across it. The page itself is blank.
+
+### `op-bribe.webp` — Bribe their staff (slot `ops`, key `bribe`)
+
+A gloved hand passing a small sealed pouch to another hand over the edge of a console, with two gold coins slipping
+out of the pouch and catching the light.
+
+### `op-scout-pirates.webp` — Spy on a pirate band (slot `ops`, key `scout_pirates`)
+
+A small round spy probe with one cyan lens peering out from behind a drifting rock at a jagged, patched pirate raider
+with a tattered dark flag, a thin cyan beam running between them.
+
 ### `attack-invasion.webp` — Invasion (slot `attack_types`, key `invasion`)
 
 A landing craft descending toward a planet with its engines flaring, a line of drop pods streaking down ahead of it
@@ -192,6 +219,26 @@ and a flag planted on the planet's rim.
 
 Three marines with shouldered rifles leaping from the open ramp of a small dropship in a sharp raiding rush, seen
 from the side, with a rising streak of red tracer fire.
+
+### `attack-hunt.webp` — Hunt a pirate band (slot `attack_types`, key `hunt`)
+
+Two strikecraft closing in on a jagged, scrap-patched pirate raider with a tattered dark pennant, a cyan targeting
+ring locked around it and a streak of tracer fire between them.
+
+### `attack-nova.webp` — Nova strike (slot `attack_types`, key `nova`)
+
+A single bomb casing falling toward a small planet, and on the planet's surface a blinding gold-white burst with a
+ring of fire spreading outward and the crust cracking around it.
+
+### `attack-toxin.webp` — Toxin strike (slot `attack_types`, key `toxin`)
+
+A small bomb casing bursting open above a planet and releasing a spreading veil of sickly pale-green vapour that drifts
+down over its surface, the land beneath it faded and wilted.
+
+### `attack-psionic.webp` — Mind strike (slot `attack_types`, key `psionic`)
+
+A small bomb casing sending out concentric rings of cyan light that ripple across a pale marine helmet in front of it,
+the visor beginning to crack along fine lines.
 
 ### `resource-credits.webp` — Credits (slot `resources`, key `credits`)
 
@@ -207,3 +254,23 @@ its foot.
 
 The unfinished flagship: a grand capital ship with its front half complete and polished, and the rear half still a
 skeleton of glowing cyan scaffold lines in a building cradle.
+
+### `resource-deposits.webp` — Bank deposits (slot `resources`, key `deposits`)
+
+A round steel vault door standing slightly open, with warm gold light spilling from the gap and a small stack of gold
+coins just inside. A ring of rivets around the door.
+
+### `resource-nova-bomb.webp` — Nova bombs (slot `resources`, key `nova_bomb`)
+
+One heavy bomb resting on a small cradle, its dark casing split along a seam to show a blinding gold-white core, with
+a faint glow around the seam.
+
+### `resource-toxin-bomb.webp` — Toxin bombs (slot `resources`, key `toxin_bomb`)
+
+One heavy bomb resting on a small cradle, with a round glass window in its side showing swirling pale-green vapour
+inside, and a band of the same green round its middle.
+
+### `resource-psionic-bomb.webp` — Mind bombs (slot `resources`, key `psionic_bomb`)
+
+One heavy bomb resting on a small cradle, with a band of glowing cyan round its middle and three thin cyan rings
+rippling outward from its nose.

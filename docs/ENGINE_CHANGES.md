@@ -175,8 +175,8 @@ $random)`. `sovereign`'s black-market superweapon for empires with more agents t
 **Built in RealmForge's dev branch** (offers in [#156](https://github.com/Dragonsys/realmforge/pull/156), round-wide
 events in [#157](https://github.com/Dragonsys/realmforge/pull/157)), so it leaves this page with the 0.4.0 release; the
 `offers` and `events` sections and the hooks `offersFor()` and `worldEvent()` are documented in RealmForge's
-`docs/RULESETS.md`. `sovereign` uses offers for its passing freighters. Its black-market superweapon waits for item
-15's superweapons, and `glassfalcon`'s events and mercenary offers are not written yet.
+`docs/RULESETS.md`. `sovereign` uses offers for its passing freighters and, through `offersFor()`, for its black-market
+bombs. `glassfalcon`'s events and mercenary offers are not written yet.
 
 ## 29. Modules that change an empire
 
@@ -247,6 +247,14 @@ and `server` on groups for it, unused for now.
 - Anonymous messages (`sovereign`).
 - One "since your last visit" report summing the ten-minute ticks (`sovereign`).
 - Timed effects added by the tick (`empire_effects`) for temporary research bonuses (`sovereign`).
+- An op that names a second empire, so that one empire can be framed for an op on another: the original's "false news
+  of an attack" op tells the target that a named third empire attacked it. An op has one target, so `sovereign` has no
+  such op (`sovereign`).
+- One op that spies on every raider camp at once, as the original's free "spy on every team" does; an op with
+  `target: raiders` is cast on one camp (`sovereign`).
+- A custom pact with a share for each unit kind: the custom term `defend` is one share for all of a side's units, so
+  `sovereign`'s marine pact and battlecruiser screen are fixed kinds, not two shares the proposers can set apart
+  (`sovereign`).
 - Effects that last for the target's turns rather than wall-clock minutes (`glassfalcon`; minutes are close enough
   while a day is a year).
 - A dry-run tick for budget, farming and approval forecasts, with an itemised cost list on `TickReport`
@@ -432,6 +440,36 @@ nothing left that waits on the engine, group attacks (30) being on now):
 The numbers each of these needed beyond the original's (the bombers, carriers and missiles, the gangs, the bank, the
 shared tax, the weather) are balance, not recorded from the original.
 
+**Used by `sovereign`** (checked on 2026-12-22 against RealmForge dev, bd68aaf, 0.7.0-dev, and the 0.6.0-dev copy; its README's
+"Still to come" list is down to the three small gaps in item 31):
+
+- **5 (settings a player sets):** the shipyards' split is a `shares` setting (`shipyard_mix`, the marines the rest) read by
+  the shipyard worlds' `mix`, in place of the yearly supply actions, and the draft rate is a `rate` setting (`draft`). The
+  draft itself is `extraDefenders()` and `settleExtraDefenders()`, for the invasion only.
+- **8 (output and spending hooks, and meters):** the laboratories' discoveries are a roll of the tick's dice
+  (`TickContext::$random`) in `produce()`.
+- **9 (raiders, a round pool, a bank and a shared tax):** nine raider bands that strike with an invasion, the
+  `hunt` attack and the free `scout_pirates` op, the `overseer` pool with `shared_tax` on upkeep and a calm-empire weighting
+  in `sharedTaxShare()`, and the `bank` (deposits, interest, a bond that floats with the pool).
+- **11 (daily and nightly runs, round-wide numbers):** the fuel worlds' price is `landOutput()` reading the round's `World`,
+  and the purse is `daily_prize` paid out of the overseer's pool.
+- **14 (battle detail):** `combat.fronts` with `win: most`, the frigates' `first_strike`, and the class's `fight()`, which
+  fights every attack but the invasion without fronts (the engine's fronts apply to every attack with a battle) and holds
+  back the marines and strikecraft no commander, tender or mothership covers.
+- **15 (attacks without a battle):** the three bombs are `battle: false` attack types that `consume` a bomb store, with
+  `daily` caps and the battle's dice roll for the dud chance; the guerrilla-style raid has `allies: false`; the hunt is
+  `target: raiders`.
+- **16 (ops):** `delay_minutes`, `daily_per_target`, the `unrest` and `modifier` effects, `reveals: treaties`, and
+  `opOutcome()` for the ransom that also reaches the deposits.
+- **17 (treaties):** `defend` as a share for named units, and `custom` terms (`binding_hours`, `defend`).
+- **23 and 24 (daily titles, net worth):** the `networth` section and three `daily_titles`.
+- **27 (offers):** the black market is `offersFor()`, rolling for each bomb for empires with more agents than planets.
+- **28 (sections and units made optional or limited):** the frigates and the mothership are `buyable: false`, `lends: false`,
+  and the mothership has `max: 1`.
+
+The numbers each of these needed beyond the original's (the pirate bands, the bombs and their prices, the overseer's
+tax, the bank, the discoveries, the draft and the net worth weights) are balance, not recorded from the original.
+
 ## What each ruleset does itself
 
 So the engine doesn't build them, these live in the rulesets' own classes, with 0.1's hooks or with the items above:
@@ -446,8 +484,10 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
   "month n of N" calendar in wording.
 - **`sovereign`:** output smoothing, pollution and tourism (with item 8); population births, education, emigration and
   crowding in `grow()`; civil war, upkeep and prices; the eight unrest levels' effects; housing limits, command-ship
-  growth and research breakthroughs; superweapon damage and the overseer's sanctions in `battleOutcome`; battle points
-  in the score; the food market's holdings rule.
+  growth (as a modifier on the cruisers' attack) and the laboratories' discoveries; the escorts and the mothership in
+  `fight()`; the draft's settling; fuel prices in `landOutput()`; the bombs' damage in `battleOutcome`; the ransom of
+  deposits in `opOutcome()`; the overseer's calm-empire shares; the black market in `offersFor()`. Still its own:
+  battle points in the score and the food market's holdings rule.
 - **`shires`:** farming and mining only on their days through `modifier()`; per-head income climbing toward a ceiling;
   tax slowing growth and famine crumbling the county; morale (item 8); five research areas; buildings that need a free
   acre (`cannotBuild()`); the four special attacks' damage in `battleOutcome`; auto-play by days of food.

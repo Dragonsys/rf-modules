@@ -177,7 +177,7 @@ $random)`. `sovereign`'s black-market superweapon for empires with more agents t
 events in [#157](https://github.com/Dragonsys/realmforge/pull/157)), so it leaves this page with the 0.4.0 release; the
 `offers` and `events` sections and the hooks `offersFor()` and `worldEvent()` are documented in RealmForge's
 `docs/RULESETS.md`. `sovereign` uses offers for its passing freighters and, through `offersFor()`, for its black-market
-bombs. `glassfalcon`'s events and mercenary offers are not written yet.
+bombs. `glassfalcon` uses offers for its passing sellswords; its yearly events are not written yet.
 
 ## 29. Modules that change an empire
 
@@ -496,6 +496,48 @@ What the engine still lacks for `shires` (its README's "Still to come"):
   whole session. A session that bundles several orders would close this. Informers take a day to train like any troop,
   where the original's are free; that's on purpose, so it needs nothing from the engine.
 
+**Used by `glassfalcon`** (checked on 2026-12-22 against RealmForge dev, bd68aaf, 0.7.0-dev, and its 0.6.0-dev branch; its
+README's "Still to come" list is down to play between servers and the yearly events it has not written):
+
+- **8 (meters):** approval and the army's quality are `meters`. Approval sets the unrest ladder through `unrest.meter`
+  and `unrest.thresholds`, and the class moves it each month by the county's own rules (`moveMeters()`); quality drifts
+  back to 100 at 5 points a month and sets how hard the troops fight through `battleMorale()`. Spells and the pacts
+  move approval too.
+- **14 (army quality, falling with each attack):** `battleOutcome()` takes 6 points off the attacker's quality for each
+  attack, more for a win over a defence more than twice as weak, and half as much with an infirmary; `onTransfer()` blends
+  troops that arrive by trade into the army's quality.
+- **16 (spell books and spells that move meters):** `op_groups` (three of five books; a people may be barred from one),
+  four spells in each book, `charm` (carries people off: a `steal` of `population`), `cheer` and `discord` (approval up
+  or down, a `meter` effect) and `lift` (a `dispel` on the caster). A failed spell never names its caster.
+- **17 (treaties that are uneven):** the protector's oath has its `proposer` and `acceptor` sides, the protected paying a
+  tenth of its silver income as `tribute`; a pledge of no war has `blocks_defend`; `treatyModifiers()` cuts the wages of
+  the larger partner in open markets and grows kinship with the partner's size and the days it has held.
+- **18 (goods on the road):** `onTransfer()` spoils food, weapons and runes in a deal or aid unless the sender keeps
+  wagons, and the troops that come carry `trade: true`.
+- **19 (workers a player hires):** the seven trades and the mages are `jobs` with a wage and a skill, so the hire and
+  fire pages replace the old months spent hiring; `onHire()` gives an academy's hires a better start and
+  `skillShare()` folds in the people's gift for a trade, the improvements, approval and the Falcon's gaze. New people
+  wait idle until hired.
+- **20 (a building queue and acres):** `construction.slots` is 1; every improvement has `build_turns` and `acres` of the
+  housing land, and `capacity()` leaves the acres they stand on out of the room people have. Pulling one down is the
+  engine's own demolish, and gives nothing back, since the dwarves build for nothing.
+- **21 (upkeep debt):** `upkeep.due_share` 0.25 and `interest` 0.05. Wages come out of the same bill as the upkeep, so
+  the class has no wage code of its own.
+- **22 (bonuses that add and daily limits):** each people's attacks, spells, books and turns are race modifiers
+  (`+attacks`, `+ops`, `+books`, `+turns`); `op_limits` caps the spells at 15 a day with far sight exempt; the drill hall,
+  seer's house, mage spire, wandwrights' house and hall of whispers add to them. `pace.max_turns` is 9, so a people's
+  extra month a day has room to be kept.
+- **23 (daily titles with powers):** the `falcon` title, given to the top county scoring 2,000 or more, carries `+work`,
+  `+scholars`, `+approval` and `+sight`, which the class reads in `skillShare()`, `moveMeters()` and `opChance()`.
+- **27 (offers):** the `sellswords` offer posts a company of 100 for 1,500 silver; `offersFor()` picks the counties
+  with a sellswords' hall, and the offer runs the `hire_sellswords` action, which is on the Actions page too (the engine
+  has no action that only an offer can start).
+
+Which improvement adds to which day's limit, how much, and every other number these needed beyond the original's (the
+wear on the army, spoilage, tribute, the interest on debt, the sellswords' price and strength, the Falcon's `min`) are
+balance, not recorded from the original. The yearly events (27's `events`) are not written, and the holder's faster score
+decline stays the class's own to do.
+
 ## What each ruleset does itself
 
 So the engine doesn't build them, these live in the rulesets' own classes, with 0.1's hooks or with the items above:
@@ -506,10 +548,12 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
   either: win points are a `wins` resource that `battleOutcome` pays for a win and the score weights count (`onTransfer`
   keeps them out of aid), tech is counted per land in the modifier hook, and tech cuts food spoilage through the
   `decay.food` modifier, which the engine applies to the resource's `decay`.
-- **`glassfalcon`:** approval as a meter (item 8) mapped onto the ladder; research build-up and its modifiers; race job
-  output; unit-to-unit training buildings; a bank building at 2% a month; race starting buildings, races with no
-  buildings and free buildings; capture rules in `battleOutcome`; the award holder's faster score decline; the
-  "month n of N" calendar in wording.
+- **`glassfalcon`:** approval's monthly moves (hunger, unpaid upkeep, buildings, the Falcon's gaze) and the housing it
+  scales; research build-up and its modifiers; each people's gift for a trade and the improvements' effect on it;
+  unit-to-unit training buildings; a bank building at 2% a month; race starting buildings, races with no buildings and
+  free buildings; capture rules and the army's wear in `battleOutcome`; spoilage and weaker troops on the road in
+  `onTransfer`; the uneven pacts' numbers in `treatyModifiers`; the sellswords' offers in `offersFor`; the award
+  holder's faster score decline; the "month n of N" calendar in wording.
 - **`sovereign`:** output smoothing, pollution and tourism (with item 8); population births, education, emigration and
   crowding in `grow()`; civil war, upkeep and prices; the eight unrest levels' effects; housing limits, command-ship
   growth (as a modifier on the cruisers' attack) and the laboratories' discoveries; the escorts and the mothership in
@@ -531,8 +575,9 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
 
 What each ruleset still waits on:
 
-- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play (`shires` lacks a day for declaring war, item 13). Offers and events (27) and the
-  lottery (29), both built in RealmForge's dev branch, add fidelity. Group attacks and nations (30), also built there, are on in
+- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play (`shires` lacks a day for declaring war,
+  item 13). Offers and events (27) and the lottery (29), both built in RealmForge's dev branch, add fidelity (`glassfalcon`
+  uses the offers and has not written its yearly events). Group attacks and nations (30), also built there, are on in
   `baronies`, `glassfalcon` and `shires`; only play between servers is left.
 - **`cornerkings`:** nothing in the engine; its casino is written, the shared `casino` module (12, 25 and 29 are built in
   RealmForge's dev branch).

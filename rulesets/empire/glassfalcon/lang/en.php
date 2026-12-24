@@ -38,9 +38,13 @@ return [
     'error.treaty_limit' => '{name} already has the {type} with {max} others, the most allowed.',
     'error.treaty_requires' => 'The {type} with {name} needs the {needs} in force first; it then takes its place.',
     // what a month brings
-    'event.hired' => '{people} of your people took up work as {job}.',
     'event.produced' => 'The county brought in {amount} {target}.',
-    'event.wages' => 'Your workers drew {amount} silver in wages.',
+    'event.upkeep' => 'The month\'s upkeep and wages: you paid {amount} {resource}.',
+    'event.unpaid' => 'You came up {short} {resource} short of the part that falls due at once.',
+    'event.debt' => '{amount} {resource} of the month\'s costs went on the slate as debt.',
+    'event.debt_paid' => 'You cleared {amount} {resource} of what you owed.',
+    'event.constructed' => 'Your masons finished {count} {building}.',
+    'event.meter' => '{meter} moved by {change}, to {value}.',
     'event.trained' => '{amount} {from} were trained as {to}.',
     'event.interest' => 'The bank paid {amount} silver in interest.',
     'event.fed' => 'Your people and troops ate {amount} bushels of grain.',
@@ -54,6 +58,17 @@ return [
     'news.unrest_worse' => 'Approval of your rule fell: your people are now {level}.',
     'news.unrest_better' => 'Approval of your rule rose: your people are now {level}.',
     'news.daily_prize' => 'The Glass Falcon turns its gaze on your county: you hold its favour for the year to come.',
+    'news.sellswords_hired' => 'A company of {amount} sellswords took your coin and joined your army.',
+    'news.title_won' => '{empire} now holds the {title}.',
+    'news.title_vacant' => 'No county scores enough to hold the {title} today.',
+    // the workers and the improvements
+    'done.hire' => 'You took on {count} {job}.',
+    'done.fire' => 'You let {count} {job} go.',
+    'done.demolish' => 'You pulled down {count} {building}.',
+    'error.no_idle' => 'Only {idle} of your people have no work, and so can be taken on.',
+    'error.slots_full' => 'Your masons are busy: {busy} improvements are under way, and {slots} is the most at once.',
+    'error.no_room' => 'The {building} needs {acres} free acres and you have {free}.',
+    'error.books_full' => 'You have learned {max} books of magic, the most you may.',
 
     // stores and land
     'name.silver' => 'Silver',
@@ -62,7 +77,7 @@ return [
     'name.weapons' => 'Arms',
     'name.runes' => 'Runes',
     'name.lore' => 'Lore',
-    'name.acre' => 'Acres',
+    'name.acre' => 'Housing land',
 
     // the trades
     'name.farmer' => 'Farmers',
@@ -72,13 +87,6 @@ return [
     'name.merchant' => 'Merchants',
     'name.scientist' => 'Scholars',
     'name.druid' => 'Rune-carvers',
-    'action.hirefarmers' => 'Hire farmers',
-    'action.hirearmourers' => 'Hire armourers',
-    'action.hirebuilders' => 'Hire masons',
-    'action.hirealchemists' => 'Hire alchemists',
-    'action.hiremerchants' => 'Hire merchants',
-    'action.hirescientists' => 'Hire scholars',
-    'action.hiredruids' => 'Hire rune-carvers',
 
     // the peoples
     'name.human' => 'Humans',
@@ -105,6 +113,7 @@ return [
     // troops
     'name.levy' => 'Levies',
     'name.mage' => 'Mages',
+    'name.sellsword' => 'Sellswords',
     'name.sentinel' => 'Sentinels',
     'name.banneret' => 'Bannerets',
     'name.raider' => 'Raiders',
@@ -211,7 +220,14 @@ return [
     'name.abduct' => 'Carry off people',
     'name.plunder' => 'Plunder the stores',
     'name.scry' => 'Far sight',
+    // the five books of magic
+    'name.sorcery' => 'Sorcery',
+    'name.nature' => 'Nature',
+    'name.life' => 'Life',
+    'name.death' => 'Death',
+    'name.chaos' => 'Chaos',
     'name.pilfer' => 'Silver wind',
+    'name.charm' => 'Lure of the hearth',
     'name.hex' => 'Hex',
     'name.focus' => 'Gather power',
     'name.bounty' => 'Bountiful harvest',
@@ -220,6 +236,7 @@ return [
     'name.quake' => 'Shake the earth',
     'name.ward' => 'Warding',
     'name.cheer' => 'Kindle hope',
+    'name.lift' => 'Lift the curse',
     'name.splendour' => 'Splendour',
     'name.blight' => 'Rot',
     'name.plague' => 'Pestilence',
@@ -228,6 +245,20 @@ return [
     'name.dread' => 'Night terrors',
     'name.siphon' => 'Siphon runes',
     'name.cinders' => 'Silver to cinders',
+    'name.discord' => 'Sow discord',
+    'action.hire_sellswords' => 'Hire sellswords',
+    // approval and the army's quality, which moves and which spells and pacts also move
+    'name.approval' => 'Approval',
+    'name.quality' => 'Army quality',
+    // the Falcon's gaze: the title and what it gives
+    'title.falcon' => 'Gaze of the Falcon',
+    'modifier.work' => 'Work of the trades',
+    'modifier.scholars' => 'Work of the scholars',
+    'modifier.approval' => 'Approval each month',
+    'modifier.sight' => 'Sure far sight',
+    // sellswords on the road
+    'offer.sellswords' => 'Passing sellswords',
+    'offer.sellswords.desc' => 'A company of blades for hire is passing through. They ask less than the hall would, and they will not wait beyond the day.',
 
     // treaties
     'name.peace' => 'Peace',

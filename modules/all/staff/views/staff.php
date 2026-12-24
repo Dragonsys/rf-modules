@@ -8,6 +8,7 @@
  */
 ?>
 <h1><?= e($title) ?></h1>
+<?= $modImg->tag('banner', 'banner') ?>
 <section class="card">
     <?php if ($intro !== ''): ?>
         <p><?= e($intro) ?></p>

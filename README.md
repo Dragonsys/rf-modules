@@ -96,7 +96,8 @@ RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs
 waits on each. [docs/RULESET_IDEAS.md](docs/RULESET_IDEAS.md) lists games that could become rulesets or game modes
 later, and feature ideas for the RPG and Traders families. [docs/RULED_OUT.md](docs/RULED_OUT.md) lists the games I
 ruled out, why, and what kind of framework would suit them. [docs/images/](docs/images/README.md) records which
-screens of each original game had pictures, and holds the prompts for generating each ruleset's own pictures.
+screens of each original game had pictures, and holds the prompts for generating each ruleset's own pictures and
+the modules' pictures.
 
 ## Installing
 

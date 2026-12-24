@@ -10,6 +10,7 @@
     "class": "Staff",
     "families": ["*"],
     "rulesets": ["*"],
+    "images": {"banner": "banner.webp"},
     "hooks": [
         {"hook": "nav.links", "method": "menuLink", "priority": 30},
         {"hook": "footer.links", "method": "footerLink", "priority": 30},

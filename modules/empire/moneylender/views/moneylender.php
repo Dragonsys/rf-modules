@@ -17,6 +17,7 @@ $kinds = ['loan' => 'Loan', 'repayment' => 'Repayment', 'interest' => 'Interest'
     'withdrawal' => 'Vault withdrawal'];
 ?>
 <h1>Moneylender</h1>
+<?= $modImg->tag('banner', 'banner') ?>
 <?php if (($flash ?? null) !== null): ?>
     <p class="notice <?= $flash['kind'] === 'error' ? 'error' : 'ok' ?>" role="status"><?= e((string)$flash['message']) ?></p>
 <?php endif; ?>
@@ -28,6 +29,7 @@ $kinds = ['loan' => 'Loan', 'repayment' => 'Repayment', 'interest' => 'Interest'
     <p class="muted">You need <?= e($lang->aTerm('empire')) ?> in this round to deal with the moneylender.</p>
 <?php else: ?>
     <section class="card">
+        <?= $modImg->tag('loans', 'card') ?>
         <h2>Loans</h2>
         <p>The moneylender lends up to <?= e($creditShare) ?>% of what your <?= e($lang->term('empire')) ?> is worth. Interest of
             <?= e($rate($interest)) ?> is added to what you owe at each daily run. A loan falls due <?= e($term) ?>
@@ -71,6 +73,7 @@ $kinds = ['loan' => 'Loan', 'repayment' => 'Repayment', 'interest' => 'Interest'
         <?php endif; ?>
     </section>
     <section class="card">
+        <?= $modImg->tag('vault', 'card') ?>
         <h2>Vault</h2>
         <p>Money in the vault is out of your <?= e($lang->term('empire')) ?>, so attacks and thieves cannot reach it. Putting
             money in costs a fee of <?= e($rate($feeBasis)) ?>; taking it out is free. It holds at most <?= e($sum($vaultCap)) ?>.

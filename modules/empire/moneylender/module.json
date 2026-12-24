@@ -11,6 +11,7 @@
     "class": "Moneylender",
     "families": ["empire"],
     "rulesets": ["*"],
+    "images": {"banner": "banner.webp", "loans": "loans.webp", "vault": "vault.webp"},
     "hooks": [
         {"hook": "round.daily", "method": "dailyRun"},
         {"hook": "nav.links", "method": "menuLink", "priority": 20}

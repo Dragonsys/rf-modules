@@ -11,6 +11,7 @@
     "class": "Lottery",
     "families": ["empire"],
     "rulesets": ["*"],
+    "images": {"banner": "banner.webp", "tickets": "tickets.webp", "draw": "draw.webp"},
     "hooks": [
         {"hook": "round.daily", "method": "drawDay"},
         {"hook": "nav.links", "method": "menuLink", "priority": 20}

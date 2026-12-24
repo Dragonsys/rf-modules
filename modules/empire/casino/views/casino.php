@@ -13,6 +13,7 @@ $price = is_array($cost) ? ($cost[0] === $cost[1] ? (string)$cost[0] : $cost[0] 
 $free = $cost === null || $cost === 0 || $cost === [0, 0];
 ?>
 <h1><?= e($say('title', 'Casino')) ?></h1>
+<?= $modImg->tag('banner', 'banner') ?>
 <?php if (($flash ?? null) !== null): ?>
     <p class="notice <?= $flash['kind'] === 'error' ? 'error' : 'ok' ?>" role="status"><?= e((string)$flash['message']) ?></p>
 <?php endif; ?>
@@ -38,6 +39,7 @@ $free = $cost === null || $cost === 0 || $cost === [0, 0];
     </section>
     <?php if ($open !== null): ?>
         <section class="card">
+            <?= $modImg->tag($open['key'], 'card') ?>
             <h2><?= e($open['title']) ?></h2>
             <p><?= e($open['shown']) ?></p>
             <p class="muted">Your bet of <?= e($sum($open['stake'])) ?> is on the table.</p>
@@ -52,6 +54,7 @@ $free = $cost === null || $cost === 0 || $cost === [0, 0];
         <?php foreach ($games as $game): ?>
             <?php if ($game['on']): ?>
                 <section class="card">
+                    <?= $modImg->tag($game['key'], 'card') ?>
                     <h2><?= e($game['title']) ?></h2>
                     <p><?= e($game['about']) ?></p>
                     <form method="post" action="/m/casino/play" class="stack">

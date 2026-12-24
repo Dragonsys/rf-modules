@@ -11,6 +11,7 @@ $unit = $resource === null ? '' : ' ' . $lang->name($resource, 'resource');
 $list = static fn(string $numbers): string => str_replace(',', ', ', $numbers);
 ?>
 <h1>Lottery</h1>
+<?= $modImg->tag('banner', 'banner') ?>
 <?php if (($flash ?? null) !== null): ?>
     <p class="notice <?= $flash['kind'] === 'error' ? 'error' : 'ok' ?>" role="status"><?= e((string)$flash['message']) ?></p>
 <?php endif; ?>
@@ -18,6 +19,7 @@ $list = static fn(string $numbers): string => str_replace(',', ', ', $numbers);
     <p class="muted">No round is running.</p>
 <?php else: ?>
     <section class="card">
+        <?= $modImg->tag('tickets', 'card') ?>
         <p>Pick <?= e(Rules::PICKS) ?> different numbers from 1 to <?= e(Rules::HIGHEST) ?>. Each day after the daily run, <?= e(Rules::PICKS) ?>
             numbers are drawn. Three matches win <?= e(Rules::PRIZES[3]) ?> times the price of the ticket, four win
             <?= e(Rules::PRIZES[4]) ?> times, and all <?= e(Rules::PICKS) ?> share the jackpot.</p>
@@ -56,6 +58,7 @@ $list = static fn(string $numbers): string => str_replace(',', ', ', $numbers);
         </section>
     <?php endif; ?>
     <section class="card">
+        <?= $modImg->tag('draw', 'card') ?>
         <h2>The last draw</h2>
         <?php if ($last === null): ?>
             <p class="muted">There has been no draw this round.</p>

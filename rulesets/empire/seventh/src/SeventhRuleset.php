@@ -35,13 +35,16 @@ use RealmForge\Rulesets\RulesetSchema;
  * - Banishing a god with under `banish.below` followers brings it to nothing, or the one who tried goes to Hell (out of
  *   play, may start again with more followers). A god with nothing left may be ended for good, or the one who tried goes to Hell.
  * - When two gods are left a final battle runs for `final.days` days (fewRemain() tells daily() it is time) and ends the
- *   round; one god left wins at once.
+ *   round; one god left wins at once. A round with an end date does not wait for that: from `round.end.days_left` days
+ *   before it, the engine asks every day however many gods are in play, and with three or more the battle starts at once
+ *   between the two strongest. The others stay in play and may go on as they like, except that they cannot work a miracle
+ *   on, banish or end a god in the battle, and a god in the battle cannot do so to them.
  */
 class SeventhRuleset extends ConfigRuleset
 {
     private const ONE_DAY = 86400;
 
-    /** @var list<int> the two gods fewRemain() last saw alone, which daily() then fights: see fewRemain() */
+    /** @var list<int> the two gods fewRemain() chose for the final battle, which daily() then fights: see fewRemain() */
     private array $pair = [];
 
     public function __construct(array $config)
@@ -181,10 +184,20 @@ class SeventhRuleset extends ConfigRuleset
 
     // ------------------------------------------------------------------ the engine's views of a god
 
-    /** The score is the followers (the `score` section), which the ranking shows beside respect and the best miracle. */
+    /** The score is the followers (the `score` section), which the ranking shows beside respect and the best miracle. The day of the final battle a god is on (0 when it is
+     * not in one) is a column too, which is how the computer gods tell who is fighting it. */
     public function rankingColumns(EmpireState $state): array
     {
-        return ['respect' => $state->resource('respect'), 'miracles' => $this->god($state)['tier']];
+        $g = $this->god($state);
+        return ['respect' => $state->resource('respect'), 'miracles' => $g['tier'], 'final' => $g['final']];
+    }
+
+    /** A god that fought the final battle is marked "Finalist" in the round's results and the Hall of Fame (RealmForge
+     * 0.7 from 48d32c7 asks; an older engine never does). A battle called off sets `final` back to 0, so only the two that
+     * fought to the end are marked. */
+    public function resultNote(EmpireState $state): ?string
+    {
+        return $this->god($state)['final'] > 0 ? 'note.finalist' : null;
     }
 
     /** A late joiner (a god founded after `round.join.late.after_day`) starts with the `late` followers. */
@@ -217,6 +230,15 @@ class SeventhRuleset extends ConfigRuleset
         );
     }
 
+    /**
+     * A god that was ended for good is refused a restart before the engine weighs the `defeat.restart` settings (engine 0.7
+     * asks; older engines never call this and rely on restartState() refusing). Every other fall may start again.
+     */
+    public function mayRestart(EmpireState $old): bool
+    {
+        return $this->god($old)['fall'] !== 'ended';
+    }
+
     // ------------------------------------------------------------------ dice
 
     private static function chance(Random $random, float $p): bool
@@ -240,6 +262,10 @@ class SeventhRuleset extends ConfigRuleset
     public function perform(string $key, EmpireState $self, ?EmpireState $target, array $params, ActionContext $context): ActionResult
     {
         $at = static fn (?EmpireState $t): EmpireState => $t ?? throw new \LogicException('This action needs a target');
+        if (in_array($key, ['miracle', 'banish', 'end'], true) && $target !== null
+            && self::finalBars($this->god($self)['final'], $this->god($target)['final'])) {
+            throw new GameError('final_on');
+        }
         $out = match ($key) {
             'rest' => $this->rest($self, $context->random),
             'devise' => $this->devise($self),
@@ -257,6 +283,16 @@ class SeventhRuleset extends ConfigRuleset
             $out->target = $this->peaked($out->target);
         }
         return $out;
+    }
+
+    /**
+     * Whether the final battle bars a miracle, a banishing or an ending of one god on another: it does when exactly one of the
+     * two is in the battle. A god is in it from its first day (its `final` count is above 0). perform() refuses with `final_on`
+     * on this, and the computer gods ask it too, so they do not play what the game would refuse.
+     */
+    public static function finalBars(int $selfFinal, int $targetFinal): bool
+    {
+        return ($selfFinal > 0) !== ($targetFinal > 0);
     }
 
     /** The peak follows the followers up. */
@@ -504,9 +540,11 @@ class SeventhRuleset extends ConfigRuleset
     // ------------------------------------------------------------------ the end of the round
 
     /**
-     * One god left wins; none left is no winner. With two left the final battle is on, which daily() fights: this says
-     * "go on", and notes which two gods it saw, because it is asked only when the round has lost gods and is down to two
-     * (the engine asks before daily() in the same run, so daily() knows the battle may start).
+     * One god left wins; none left is no winner. Otherwise the final battle is on, which daily() fights: this says "go
+     * on", and notes the two gods it is between, because the engine asks before daily() in the same run. It asks when the
+     * round has lost gods and is down to two, and, with `round.end.days_left`, every day in the last days of a round that
+     * has an end date, whatever the number of gods in play. With more than two, the battle is between the two strongest;
+     * once it has begun it stays between the same two (see finalists()).
      */
     public function fewRemain(array $live, World $world, Random $random): ?array
     {
@@ -518,14 +556,35 @@ class SeventhRuleset extends ConfigRuleset
         if ($ids === []) {
             return ['winner' => null, 'reason' => 'no_gods'];
         }
-        $this->pair = count($ids) === 2 ? $ids : [];
+        $this->pair = count($ids) === 2 ? $ids : $this->finalists($live);
         return null;
     }
 
     /**
-     * The final battle, a day of it for every daily run while the same two gods are left: each loses `final.loss` x 2 x
+     * The two gods of a final battle that starts among three or more: the two already fighting one (both have a day of
+     * it behind them), or else the two strongest, the lower id first of two equally strong.
+     * @param array<int,array{state:EmpireState}> $live
+     * @return list<int> the two ids, lowest first
+     */
+    private function finalists(array $live): array
+    {
+        $fighting = array_keys(array_filter($live, fn (array $e): bool => $this->god($e['state'])['final'] > 0));
+        if (count($fighting) === 2) {
+            sort($fighting);
+            return $fighting;
+        }
+        $ids = array_keys($live);
+        usort($ids, fn (int $x, int $y): int => [$this->strength($live[$y]['state']), $x] <=> [$this->strength($live[$x]['state']), $y]);
+        $top = array_slice($ids, 0, 2);
+        sort($top);
+        return $top;
+    }
+
+    /**
+     * The final battle, a day of it for every daily run while the same two gods are chosen: each loses `final.loss` x 2 x
      * (the other's strength / both strengths) x a roll of `final.luck` of its followers, at least one. When one has none,
      * or the days are over, the round ends: the god with more followers left wins (then more respect, then the older).
+     * Gods that are in play but not in the battle are not touched.
      */
     public function daily(World $world, array $empires, Random $random): array
     {
@@ -533,14 +592,15 @@ class SeventhRuleset extends ConfigRuleset
         sort($ids);
         $pair = $this->pair;
         $this->pair = [];
-        if (count($ids) !== 2 || $pair !== $ids) {
-            return $this->callOff($empires);
+        if ($pair === [] || array_diff($pair, $ids) !== []) {
+            return $this->callOff($empires, []);
         }
         $f = $this->config['seventh']['final'];
-        [$a, $b] = $ids;
-        $day = max($this->god($empires[$a]['state'])['final'], $this->god($empires[$b]['state'])['final']) + 1;
+        [$a, $b] = $pair;
+        $under = [$this->god($empires[$a]['state'])['final'], $this->god($empires[$b]['state'])['final']];
+        $day = min($under) > 0 ? max($under) + 1 : 1;
         $s = [$a => $this->strength($empires[$a]['state']), $b => $this->strength($empires[$b]['state'])];
-        $items = [];
+        $items = $this->callOff($empires, $pair);
         $left = [];
         $lost = [];
         foreach ([$a => $b, $b => $a] as $id => $other) {
@@ -552,9 +612,10 @@ class SeventhRuleset extends ConfigRuleset
             $left[$id] = $followers - $lost[$id];
         }
         if ($day === 1) {
-            $items[] = ['event' => 'final_begins', 'empire' => null, 'params' => ['days' => (int)$f['days']]];
+            $items[] = ['event' => 'final_begins', 'empire' => null, 'params' => ['days' => (int)$f['days'],
+                'first' => (string)($empires[$a]['name'] ?? ''), 'second' => (string)($empires[$b]['name'] ?? '')]];
         }
-        foreach ($ids as $id) {
+        foreach ($pair as $id) {
             $takes = $lost[$id];
             $items[] = ['event' => 'final_day', 'empire' => $id,
                 'params' => ['day' => $day, 'days' => (int)$f['days'], 'lost' => $takes, 'left' => $left[$id]],
@@ -573,22 +634,23 @@ class SeventhRuleset extends ConfigRuleset
     }
 
     /**
-     * Gods that were fighting a final battle that is no longer on (a third god came back) go back to normal.
+     * Gods that were fighting a final battle that is no longer on (a third god came back, or one of the two left play) go
+     * back to normal; the gods named in $keep are the ones fighting it now and are left as they are.
      * @param array<int,array{state:EmpireState, score:int, networth:int, name:string}> $empires
+     * @param list<int> $keep
      * @return list<array<string,mixed>>
      */
-    private function callOff(array $empires): array
+    private function callOff(array $empires, array $keep): array
     {
         $items = [];
         foreach ($empires as $id => $e) {
-            if ($this->god($e['state'])['final'] > 0) {
+            if (!in_array($id, $keep, true) && $this->god($e['state'])['final'] > 0) {
                 $items[] = ['event' => 'final_off', 'empire' => $id, 'params' => [],
                     'change' => fn (EmpireState $state): EmpireState => $this->put($state, ['final' => 0] + $this->god($state))];
             }
         }
         return $items;
     }
-
     /**
      * The winner of the final battle: more followers left, then more respect, then the lower id.
      * @param array<int,array{state:EmpireState}> $empires @param array<int,int> $left followers left, by id
@@ -747,6 +809,10 @@ class SeventhRuleset extends ConfigRuleset
         }
         if (($config['round']['end']['remaining'] ?? null) !== 2) {
             $problems[] = 'round.end.remaining must be 2: the final battle starts when two gods are left';
+        }
+        $window = $config['round']['end']['days_left'] ?? null;
+        if ($window !== null && (!is_int($window) || $window <= (int)($f['days'] ?? 0))) {
+            $problems[] = 'round.end.days_left must be a whole number above seventh.final.days, so the final battle has its days before the end date';
         }
 
         foreach (['rest', 'devise', 'miracle', 'enemy', 'ally', 'work', 'respect', 'banish', 'end'] as $action) {

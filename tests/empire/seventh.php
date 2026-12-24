@@ -39,7 +39,7 @@ check('package has no problems', Rulesets::problems($dir)['seventh'] ?? [], []);
 // The manifest
 $manifest = json_decode((string)file_get_contents("$dir/seventh/ruleset.json"), true);
 check('manifest', [$manifest['key'], $manifest['name'], $manifest['family'], $manifest['engine'], $manifest['class']],
-    ['seventh', 'Seventh Day', 'empire', '^0.6 || ^0.7', 'SeventhRuleset']);
+    ['seventh', 'Seventh Day', 'empire', '^0.7', 'SeventhRuleset']);
 
 // The clock: ten actions a day at 00:00 UTC, nothing kept, no economy tick
 $clock = DayClock::of($r);
@@ -63,6 +63,7 @@ check('defeat: start again, as often as it falls, unprotected; idle gods fall af
 $round = $r->roundRules();
 check('round: two gods left, joining closes below five, late joiners after day 3', [$round['end']['remaining'], $round['join']['close_below'],
     $round['join']['late']['after_day']], [2, 5, 3]);
+check('round: in the last four days (a day more than the final battle\'s three) the engine asks whatever the number of gods', $round['end']['days_left'] ?? 'unread', 4);
 
 // A new god: 250 followers, 100 energy, 1 respect, no miracles
 $s = $r->newEmpire([]);
@@ -71,8 +72,14 @@ check('start: followers, energy, respect', [$s->resource('followers'), $s->resou
 check('start: no miracles, peak 250, no uid, enemies or ally', [$g['tier'], $g['peak'], $g['uid'], $g['enemies'], $g['ally'], $g['worked'], $g['shield'], $g['fall'], $g['final']],
     [0, 250, 0, [], 0, [], [], '', 0]);
 check('start: score is the followers', $r->score($s), 250);
-check('the ranking columns: respect and the best miracle', $r->rankingColumns($s), ['respect' => 1, 'miracles' => 0]);
-check('and for a state with nothing', $r->rankingColumns(new EmpireState()), ['respect' => 0, 'miracles' => 0]);
+check('the ranking columns: respect, the best miracle and the day of the final battle', $r->rankingColumns($s), ['respect' => 1, 'miracles' => 0, 'final' => 0]);
+check('and for a state with nothing', $r->rankingColumns(new EmpireState()), ['respect' => 0, 'miracles' => 0, 'final' => 0]);
+check('a god in the final battle is marked a finalist in the round results, and one never in it is not',
+    [$r->resultNote($s->with(['extra' => ['final' => 3] + $s->extra])), $r->resultNote($s), $r->resultNote(new EmpireState())], ['note.finalist', null, null]);
+check('the finalist note has its wording', (require "$dir/seventh/lang/en.php")['note.finalist'] ?? null, 'Finalist');
+check('a god two days into the final battle shows it', $r->rankingColumns($s->with(['extra' => ['final' => 2] + $s->extra]))['final'], 2);
+check('the final battle bars a miracle, banishing or ending when exactly one of the two gods is in it',
+    [SeventhRuleset::finalBars(1, 0), SeventhRuleset::finalBars(0, 3), SeventhRuleset::finalBars(2, 1), SeventhRuleset::finalBars(0, 0)], [true, true, false, false]);
 
 const NOW = 1_000_000;   // day 11 of the epoch (86,400 s a day)
 
@@ -333,6 +340,9 @@ $live = static fn (array $ids): array => array_combine($ids, array_map(static fn
 check('one god left wins', $r->fewRemain($live([7]), new World(), new Dice([])), ['winner' => 7, 'reason' => 'last_god']);
 check('no god left: no winner', $r->fewRemain([], new World(), new Dice([])), ['winner' => null, 'reason' => 'no_gods']);
 check('two gods left: the final battle, not the end', $r->fewRemain($live([3, 5]), new World(), new Dice([])), null);
+check('a god that was ended may not start again (the engine asks mayRestart); one struck down or sent to Hell may',
+    [$r->mayRestart(god($r, 0, 55, 4, ['fall' => 'ended'])), $r->mayRestart(god($r, 0, 55, 4, ['fall' => 'slain'])), $r->mayRestart(god($r, 0, 55, 4, ['fall' => 'hell'])),
+        $r->mayRestart(god($r, 0, 55, 4))], [false, true, true, true]);
 
 /** One daily run with the given gods (id => state), after the engine's "few remain" check for them. */
 function day(SeventhRuleset $r, array $gods, array $rolls, bool $asked = true): array
@@ -373,7 +383,7 @@ $one = god($r, 1000, 100, 3, ['tier' => 2]);
 $two = god($r, 600, 100, 1, ['tier' => 1]);
 $items = day($r, [1 => $one, 2 => $two], [1.0, 1.0]);
 check('final battle, day 1: it begins, and each god is told what it lost', array_map(static fn (array $i): array => [$i['event'], $i['empire'], $i['params']], $items), [
-    ['final_begins', null, ['days' => 3]],
+    ['final_begins', null, ['days' => 3, 'first' => 'God 1', 'second' => 'God 2']],
     ['final_day', 1, ['day' => 1, 'days' => 3, 'lost' => 179, 'left' => 821]],
     ['final_day', 2, ['day' => 1, 'days' => 3, 'lost' => 192, 'left' => 408]]]);
 $one1 = applied($items, 1, $one);
@@ -417,6 +427,61 @@ $items = day($r, [1 => $one1, 2 => $two1, 3 => god($r, 100)], [], false);
 check('a third god back: the battle is called off for the two that were fighting', array_map(static fn (array $i): array => [$i['event'], $i['empire']], $items), [['final_off', 1], ['final_off', 2]]);
 check('and their days start again', [$r->god(applied($items, 1, $one1))['final'], $r->god(applied($items, 2, $two1))['final']], [0, 0]);
 
+// With round.end.days_left the engine asks fewRemain() in the last days with any number of gods in play: the battle is between the two strongest.
+// God 1: 600 x 1.02 = 612; god 2: 1,000 with respect 3 and miracle 2 = 1,140; god 3: 900 with respect 1 and miracle 1 = 954; god 4: 100 = 102.
+$w1 = god($r, 600, 100, 1);
+$w2 = god($r, 1000, 100, 3, ['tier' => 2]);
+$w3 = god($r, 900, 100, 1, ['tier' => 1]);
+$w4 = god($r, 100, 100, 1);
+check('asked with four gods in the last days: not the end, the battle is for the engine to go on with', $r->fewRemain(
+    array_map(static fn (EmpireState $g): array => ['state' => $g, 'score' => $g->resource('followers'), 'networth' => 0, 'name' => 'x'], [1 => $w1, 2 => $w2, 3 => $w3, 4 => $w4]),
+    new World(), new Dice([])), null);
+// 2 loses 25% x 2 x (954 / 2,094) = 22.78% of 1,000: 227. 3 loses 25% x 2 x (1,140 / 2,094) = 27.22% of 900: 244.
+$items = day($r, [1 => $w1, 2 => $w2, 3 => $w3, 4 => $w4], [1.0, 1.0]);
+check('four gods in the last days: the battle begins between the two strongest (2 and 3), and the others are not touched', array_map(static fn (array $i): array => [$i['event'], $i['empire'], $i['params']], $items), [
+    ['final_begins', null, ['days' => 3, 'first' => 'God 2', 'second' => 'God 3']],
+    ['final_day', 2, ['day' => 1, 'days' => 3, 'lost' => 227, 'left' => 773]],
+    ['final_day', 3, ['day' => 1, 'days' => 3, 'lost' => 244, 'left' => 656]]]);
+$w2a = applied($items, 2, $w2);
+$w3a = applied($items, 3, $w3);
+check('the two have a day behind them, the others none', [$r->god($w2a)['final'], $r->god($w3a)['final'], $r->god($w1)['final'], $r->god($w4)['final']], [1, 1, 0, 0]);
+// Day 2: god 1 has grown past both, but the battle stays between the two that are fighting it
+$big = god($r, 5000, 100, 1);
+$items = day($r, [1 => $big, 2 => $w2a, 3 => $w3a, 4 => $w4], [1.0, 1.0]);
+check('a stronger god among the others does not change who fights: day 2 is still between 2 and 3', array_map(static fn (array $i): array => [$i['event'], $i['empire'], $i['params']['day']], $items),
+    [['final_day', 2, 2], ['final_day', 3, 2]]);
+// Day 3 (the last), and the god with more followers left wins, from among all four in play
+$w2b = applied($items, 2, $w2a);
+$w3b = applied($items, 3, $w3a);
+$items = day($r, [1 => $big, 2 => $w2b, 3 => $w3b, 4 => $w4], [1.0, 1.0]);
+check('day 3 with four in play: the round ends with the winner of the two that fought', [end($items)['event'], end($items)['end_round']['reason'], in_array(end($items)['end_round']['winner'], [2, 3], true)],
+    ['final_won', 'final_battle', true]);
+// one of the two fighting has left play: the battle begins again between the two strongest of those left, and the one it passed over is called off
+$items = day($r, [1 => $w1, 2 => applied(day($r, [2 => $w2, 3 => $w3], [1.0, 1.0]), 2, $w2), 4 => $w4], [1.0, 1.0]);
+check('god 3 has left play: god 2 (a day into it) is paired again, with the next strongest, god 1, and the battle starts over', array_map(static fn (array $i): array => [$i['event'], $i['empire']], $items),
+    [['final_begins', null], ['final_day', 1], ['final_day', 2]]);
+check('...and its days count from one again', array_unique(array_map(static fn (array $i): int => $i['params']['day'], array_slice($items, 1))), [1]);
+// a god that was one of the two but is no longer among the strongest two (the one it fought left, and a stronger god came)
+$weak = god($r, 50, 100, 1, ['final' => 2]);
+$items = day($r, [1 => $w1, 2 => $weak, 4 => $w4, 5 => $w2], [1.0, 1.0]);
+check('a god in a battle that is not between the two strongest now is called off, and the strongest two begin', array_map(static fn (array $i): array => [$i['event'], $i['empire']], $items),
+    [['final_off', 2], ['final_begins', null], ['final_day', 1], ['final_day', 5]]);
+// equally strong gods: the lower ids fight
+$equal = god($r, 500, 100, 1);
+$items = day($r, [3 => $equal, 4 => $equal, 6 => $equal, 8 => $equal], [1.0, 1.0]);
+check('four equal gods: the two with the lowest ids fight', array_values(array_filter(array_map(static fn (array $i): ?int => $i['empire'], $items))), [3, 4]);
+// the battle's gods fight only each other: nothing reaches them from outside, and they reach nothing outside
+$striker = god($r, 500, 100, 1, ['uid' => 1, 'tier' => 1, 'enemies' => [2, 3]]);
+$fighting = god($r, 600, 100, 1, ['uid' => 2, 'final' => 1]);
+$outside = god($r, 600, 100, 1, ['uid' => 3]);
+check('a god outside the battle cannot work a miracle on, banish or end a god in it', [refused($r, 'miracle', $striker, $fighting, ['item' => 'breeze'])[0],
+    refused($r, 'banish', $striker, $fighting)[0], refused($r, 'end', $striker, $fighting)[0]], ['final_on', 'final_on', 'final_on']);
+$fighter = god($r, 600, 100, 1, ['uid' => 2, 'tier' => 1, 'enemies' => [3, 4], 'final' => 1]);
+check('and a god in the battle cannot work them on one outside it', [refused($r, 'miracle', $fighter, $outside, ['item' => 'breeze'])[0], refused($r, 'banish', $fighter, $outside)[0]],
+    ['final_on', 'final_on']);
+check('two gods in the battle may still strike each other, and gods outside it each other', [refused($r, 'miracle', $fighter, god($r, 600, 100, 1, ['uid' => 4, 'final' => 1]), ['item' => 'breeze'], [1.0])[0],
+    refused($r, 'miracle', $striker, $outside, ['item' => 'breeze'], [1.0])[0]], ['not refused', 'not refused']);
+
 // ---------------------------------------------------------------- the seventh section's own checks
 $config = Rulesets::load('seventh', $dir);
 /** The problems a changed config gives. */
@@ -459,6 +524,9 @@ $has('no late joiners', static function (array &$c): void { unset($c['round']['j
 $has('a final battle of 0 days', static function (array &$c): void { $c['seventh']['final']['days'] = 0; }, 'seventh.final.days');
 $has('a final loss of 0', static function (array &$c): void { $c['seventh']['final']['loss'] = 0; }, 'seventh.final.loss');
 $has('a round that does not end at two gods', static function (array &$c): void { $c['round']['end']['remaining'] = 1; }, 'round.end.remaining');
+$has('a last-days window no longer than the final battle', static function (array &$c): void { $c['round']['end']['days_left'] = 3; }, 'round.end.days_left');
+check('a window of one day more than the battle is fine, and so is none at all', [$bad(static function (array &$c): void { $c['round']['end']['days_left'] = 4; }),
+    $bad(static function (array &$c): void { unset($c['round']['end']['days_left']); })], ['accepted', 'accepted']);
 $has('a missing action', static function (array &$c): void { unset($c['ruleset_actions']['banish'], $c['computer']['actions']['banish']); }, 'ruleset_actions.banish is missing');
 $has('a missing store', static function (array &$c): void { unset($c['resources']['respect'], $c['images']['resources']['respect']); }, 'resources.respect is missing');
 $has('the engine\'s own sections are still checked', static function (array &$c): void { $c['pace']['turns_per_day'] = 0; }, 'pace');
@@ -723,15 +791,21 @@ if (computerEngine($r)) {
     check('a god far under its peak (a hundred thousand, now 5,000) would forget its best miracle by devising, so it does not; one not far under does',
         [$count($sweep($god(5000, 2, 100, 1, ['peak' => 100000]), [800, 600]), 'devise'), $count($sweep($god(5000, 2, 100, 1, ['peak' => 6000]), [800, 600]), 'devise') > 0],
         [0, true]);
-    $runs = $sweep($god(500, 3, 4), [800, 600, 400, 200], ['raider'], 2);
+    $runs = $sweep($god(500, 3, 4), [800, 600, 400, 200], ['raider'], 3);
     check('with too little energy for the miracle it rests', [$count($runs, 'miracle'), $count($runs, 'rest') > 0], [0, true]);
     check('a god with no miracle works none', $count($sweep($god(50, 0), [800, 600, 400, 200], ['raider']), 'miracle'), 0);
+    // a god far smaller than the striker is worth little to strike (it is left to grow), and one it can hardly dent is not worth the energy
+    check('a god of 4,000 followers works no miracle on a god of 400 (a tenth of its size), but does on one of 1,500',
+        [$count($sweep($god(4000, 5), [900, 400], ['raider']), 'miracle'), $count($sweep($god(4000, 5), [900, 1500], ['raider']), 'miracle') > 0], [0, true]);
     // the round: never a play that could bring it to its last two gods
     $three = $sweep($god(900, 3), [400, 30], ['builder', 'raider', 'trader', 'turtle']);
     check('with three gods left no god banishes or ends another, or works a miracle that could strike one down (god 3 has 30)',
         [$count($three, 'banish'), $count($three, 'end'), array_values(array_filter($moves($three, 'miracle'), static fn (array $m): bool => $m[1]['target'] === 3))],
         [0, 0, []]);
-    check('...and it still works a miracle on the strong god, and rests', [$count($three, 'miracle') > 0, $count($three, 'rest') > 0], [true, true]);
+    // god 3 is the odd one out and pairs with god 2 (30 followers), so the strong god 1 is the one it may strike
+    $three = $sweep($god(900, 3, 100, 3), [400, 30], ['builder', 'raider', 'trader', 'turtle'], null, [1, 2]);
+    check('...and it still works a miracle on the strong god, and rests', [$count($three, 'miracle') > 0, $count($three, 'rest') > 0,
+        array_unique(array_column(array_column($moves($three, 'miracle'), 1), 'target'))], [true, true, [1]]);
     $four = $sweep($god(900, 3), [500, 40, 0], ['raider', 'trader']);
     check('with four gods it banishes one with 40 followers (the Hell of a failure costs it nothing at 900) and ends the one with none',
         [$count($four, 'banish') > 0, $count($four, 'end') > 0], [true, true]);
@@ -748,10 +822,72 @@ if (computerEngine($r)) {
     $behind = $sweep($god(300, 3), [900, 800, 700, 0], ['raider']);
     check('a god that is not among the two strongest does not end a god', $count($behind, 'end'), 0);
     // a miracle on a god the miracles are expected to have brought to nothing is refused (target_empty): it is left alone
-    $weak = $sweep($god(100, 3), [30, 25, 20], ['raider']);
+    $weak = $sweep($god(400, 5), [110, 108, 106], ['raider']);
     check('a god that works a miracle strong enough to bring its enemy to nothing does not work a second on it (the game refuses it)',
         [$count($weak, 'miracle') > 0, max(array_map(static fn (array $run): int => count(array_filter($run, static fn (array $m): bool => $m[0] === 'miracle')), $weak))],
         [true, 1]);
+    // the pairs keep when a god falls: an odd number and the next one are twins, and only a god whose twin is gone looks elsewhere
+    $paired = static function (int $me, array $others) use ($god, $sweep, $moves): array {
+        return array_values(array_unique(array_column(array_column($moves($sweep($god(500, 2, 100, $me), array_fill(0, count($others), 400), ['trader'], null, $others), 'ally'), 1), 'target')));
+    };
+    check('when god 3 has fallen the pairs of 1 and 2 and of 5 and 6 stay, and god 4, whose twin is gone, names the god before it',
+        [$paired(1, [2, 4, 5, 6]), $paired(5, [1, 2, 4, 6]), $paired(4, [1, 2, 5, 6])], [[2], [6], [2]]);
+    check('gods 2 and 4 have fallen: gods 1 and 3, whose twins are gone, name each other',
+        [$paired(1, [3, 5, 6]), $paired(3, [1, 5, 6])], [[3], [1]]);
+    check('every personality names an ally (a raider too), so the god it names has one to work with',
+        $count($sweep($god(500, 2), [800, 600, 400, 200], ['raider']), 'ally') > 0, true);
+    // a day's work the game refused: the numbers pair it with another god now, so it names that god (once), and does not work again
+    $stale = $god(500, 2, 100, 1, ['ally' => 77, 'worked' => [77 => $today - 1]]);
+    $workRefused = [(new \RealmForge\Core\ComputerMove('act', ['action' => 'work', 'target' => 2]))->signature()];
+    $runs = computerSweep($strategy, $stale, computerRivals([800, 600, 400, 200]), ['personalities' => ['trader'], 'acts' => true, 'refused' => $workRefused]);
+    check('a god whose day\'s work was refused names the god the numbers give it as its ally, and does not try the work again',
+        [array_values(array_unique(array_column(array_column($moves($runs, 'ally'), 1), 'target'))), $count($runs, 'work')], [[2], 0]);
+    // enemies: it names them in the order of their strength, the strongest first, and the next is the one after those it has named
+    $hard = static fn (array $extra): array => computerSweep($strategy, $god(500, 3, 100, 1, $extra), computerRivals([800, 700, 600, 500]),
+        ['personalities' => ['raider'], 'difficulties' => ['hard'], 'acts' => true]);
+    $first = array_count_values(array_column(array_column($moves($hard([]), 'enemy'), 1), 'target'));
+    $second = array_count_values(array_column(array_column($moves($hard(['enemies' => [51]]), 'enemy'), 1), 'target'));
+    check('a god with no enemy names the strongest god that is not its ally (god 3), one that has named one names the next (god 4)',
+        [array_search(max($first), $first), array_search(max($second), $second)], [3, 4]);
+    check('a god that has named as many enemies as there are gods to name (three, besides its ally) names no more',
+        $count($hard(['enemies' => [51, 52, 53]]), 'enemy'), 0);
+    // respect: not to the gods it has named an enemy (the strongest, as it goes), and not to those it has shown it already
+    $bows = static fn (array $extra): array => array_values(array_unique(array_column(array_column($moves(computerSweep($strategy, $god(300, 2, 100, 1, $extra),
+        computerRivals([800, 700, 600, 500]), ['personalities' => ['trader'], 'difficulties' => ['hard'], 'acts' => true]), 'respect'), 1), 'target')));
+    check('a god shows respect to the strongest god that is not its enemy, and the next once it has shown it to one',
+        [in_array(3, $bows(['enemies' => [51]]), true), in_array(2, $bows([]), true), in_array(2, $bows(['shield' => [91 => $now + 3600]]), true)], [false, true, false]);
+    // a god that was ended for good has nothing to try: it may not start again; one that was struck down starts again
+    $fallen = static fn (string $fall): array => $strategy->decide(new \RealmForge\Core\ComputerContext(1, 'trader', 'normal', ['empire' => ['status' => Empire::DEAD,
+        'empire_id' => 1, 'turns' => 10, 'resources' => ['followers' => 0, 'energy' => 100, 'respect' => 1], 'restart' => ['allowed' => true, 'at' => 0]]],
+        ['restart' => ['choices'], 'act' => ['action', 'target', 'item', 'amount']], 1_800_000_000, 10, 0, [], new SeededRandom(), computerRivals([800]),
+        ['uid' => 41, 'fall' => $fall]));
+    check('a god struck down starts again; one that was ended for good plays nothing, so the game is not asked again and again',
+        [array_map(static fn (\RealmForge\Core\ComputerMove $m): string => $m->action, $fallen('slain')), $fallen('ended')], [['restart'], []]);
+    // the final battle: the rankings carry each god's day of it, and the game refuses a miracle, banishing or ending between a god in it and
+    // one outside it, so the gods do not play those. Gods 3 and 4 are the two fighting it here; god 1 looks on; god 2 is its ally.
+    $battle = [[], ['final' => 1], ['final' => 1], []];
+    $aimed = static fn (array $runs, string $action): array => array_values(array_unique(array_column(array_column($moves($runs, $action), 1), 'target')));
+    $named = ['enemies' => [51, 52, 53]];
+    $look = $sweep($god(600, 3, 100, 1, $named), [800, 700, 650, 400], ['builder', 'raider', 'trader', 'turtle'], null, [2, 3, 4, 5], $battle);
+    $calm = $sweep($god(600, 3, 100, 1, $named), [800, 700, 650, 400], ['builder', 'raider', 'trader', 'turtle'], null, [2, 3, 4, 5]);
+    check('a god outside the battle works its miracles on the god outside it (5), never on the two in it (3 and 4); with no battle it strikes them',
+        [$aimed($look, 'miracle'), array_intersect($aimed($calm, 'miracle'), [3, 4]) !== []], [[5], true]);
+    $weak = [500, 40, 30, 0];
+    $lookers = $sweep($god(900, 3), $weak, ['raider', 'trader'], null, [2, 3, 4, 5], [[], ['final' => 1], [], ['final' => 1]]);
+    $quiet = $sweep($god(900, 3), $weak, ['raider', 'trader'], null, [2, 3, 4, 5]);
+    check('and it neither banishes nor ends a god in it (god 3 has 40 followers, god 5 none; god 4, with 30, is outside it and is banished), though it does when there is no battle',
+        [$aimed($lookers, 'banish'), $count($lookers, 'end'), $count($quiet, 'banish') > 0, $count($quiet, 'end') > 0], [[4], 0, true, true]);
+    // a god in the battle: its own day is in its state, and the other god in it is the one it may act on
+    $in = ['final' => 2] + $named;
+    $fights = $sweep($god(600, 3, 100, 1, $in), [800, 700, 650, 400], ['builder', 'raider', 'trader', 'turtle'], null, [2, 3, 4, 5], [[], ['final' => 2], [], []]);
+    check('a god in the battle works its miracles only on the other god in it (3), and does work them',
+        [$aimed($fights, 'miracle'), $count($fights, 'miracle') > 0], [[3], true]);
+    $beaten = $sweep($god(900, 3, 100, 1, ['final' => 2]), $weak, ['raider', 'trader'], null, [2, 3, 4, 5], [[], ['final' => 2], [], []]);
+    check('...and banishes only that god too (3, with 40 followers: not god 4 with 30, and it does not end god 5 with none)',
+        [$aimed($beaten, 'banish'), $count($beaten, 'end')], [[3], 0]);
+    check('with no battle on (nobody has a day of it) play is as it was, whether the columns say 0 or say nothing',
+        [$sweep($god(600, 3, 100, 1, $named), [800, 700, 650, 400], ['builder', 'raider', 'trader', 'turtle'], null, [2, 3, 4, 5], array_fill(0, 4, ['final' => 0])) == $calm,
+            $sweep($god(900, 3), $weak, ['raider', 'trader'], null, [2, 3, 4, 5], array_fill(0, 4, ['final' => 0])) == $quiet], [true, true]);
     // what a session spends: its share of the day's actions
     $runs = $sweep($god(500, 3), [800, 600, 400, 200], ['builder', 'raider', 'trader', 'turtle'], 3);
     check('a session plays no more than its share of actions', max(array_map('count', $runs)) <= 3, true);

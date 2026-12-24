@@ -30,6 +30,8 @@ return [
     'resource.respect' => 'Respect',
     'ranking.respect' => 'Respect',
     'ranking.miracles' => 'Miracles',
+    'ranking.final' => 'Final battle day',
+    'note.finalist' => 'Finalist',
     'ranking.score' => 'Followers',
     'status.dead' => 'Struck down',
     'status.out' => 'In Hell',
@@ -100,7 +102,7 @@ return [
     'show.since' => 'Since your last visit',
     'show.report' => 'Report',
     'show.final' => 'The final battle',
-    'show.final_text' => 'Only two gods are left, and you are one of them: this is day {day} of {days}. Each day both of you lose followers, the weaker more. When one of you has none, or the days run out, the god with more followers left wins the round.',
+    'show.final_text' => 'You are one of the two gods fighting the final battle: this is day {day} of {days}. Each day both of you lose followers, the weaker more. When one of you has none, or the days run out, the god with more followers left wins the round. No other god can work a miracle on you, banish you or end you meanwhile, and you cannot do those to them.',
     'show.today' => 'Today',
     'show.actions' => 'Actions left',
     'show.of' => 'of',
@@ -199,10 +201,10 @@ return [
     'news.god_banished' => '{empire} banished a god to nothing.',
 
     // the final battle: told to the world when it begins, to each of the two gods each day, and to the winner
-    'news.final_begins' => 'Only two gods are left, so the final battle begins. It lasts {days} days.',
+    'news.final_begins' => 'The final battle begins between {first} and {second}. It lasts {days} days.',
     'news.final_day' => 'Final battle, day {day} of {days}: you lost {lost} followers and have {left} left.',
     'news.final_won' => '{empire} wins the final battle, after {days} days, and is the god the world worships.',
-    'news.final_off' => 'The final battle is called off, because another god has returned.',
+    'news.final_off' => 'The final battle is called off, because the two gods in it are no longer the two to fight it.',
 
     // refusals
     'error.devise_done' => 'You have devised every miracle there is.',
@@ -224,4 +226,5 @@ return [
     'error.banish_strong' => 'Only a god with fewer than {below} followers can be banished.',
     'error.banish_none' => 'That god has no followers left, so end it instead.',
     'error.end_alive' => 'That god still has followers, so banish it first.',
+    'error.final_on' => 'The final battle is on. A god in it cannot be touched by a god outside it, nor touch one, with a miracle, a banishing or an ending.',
 ];

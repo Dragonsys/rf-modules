@@ -4,29 +4,44 @@ declare(strict_types=1);
 
 namespace RealmForge\Rulesets\Glassfalcon;
 
+use RealmForge\Core\Random;
+use RealmForge\Engine\ActionContext;
+use RealmForge\Engine\ActionResult;
 use RealmForge\Engine\EmpireState;
+use RealmForge\Engine\Limits;
 use RealmForge\Engine\TickContext;
 use RealmForge\Engine\TickReport;
+use RealmForge\Engine\World;
 use RealmForge\Rulesets\ConfigRuleset;
 use RealmForge\Rulesets\InvalidRulesetException;
 
 /**
- * The Glass Falcon: the config ruleset plus the county's own rules, each set in its own config section.
+ * The Glass Falcon: the config ruleset plus the county's own rules, each set in its own config section. The engine
+ * carries the rest: the workers, hired and laid off at will (`jobs`, with their skill and wages), the one improvement
+ * at a time (`construction`), the debt that may wait (`upkeep`), the spell books and the day's limits (`op_groups`,
+ * `op_limits`), the meters (approval and the army's quality) and the Falcon's title (`daily_titles`).
  *
- * - `labour`: every person works in one of the trades. The split (`extra.mix`) starts at `labour.mix`; a hiring
- *   action moves `hire_share` of the people into one trade, and they bring the trade's skill down toward
- *   `hire_skill`. Skill (`extra.skill`, per trade) rises `skill_per_month` up to `max_skill`. A trade makes
- *     workers x its job output x skill / 10 x the people's trade factor x improvement bonuses x production modifier
- *   and each worker costs `wage` silver a month (times the people's wage).
- * - `peoples`: each people's trade factors and wage, plus what the engine can't apply yet (attacks, spells, books,
- *   turns: docs/ENGINE_CHANGES.md items 16 and 22). Dwarves build for nothing; wolfkin build nothing; the fey start
- *   with their glade and wellspring.
- * - `approval` (`extra.approval`, 0-100): drifts toward `drift_to` plus lasting bonuses, gains monthly bonuses,
- *   loses points for hunger and unpaid upkeep (`softens` halves the losses), sets the step on the unrest ladder and
- *   scales the room people have: room x (0.5 + approval / 100).
+ * - `labour`: what a worker makes besides its skill: `bonuses` (improvements that help a trade), the discontent
+ *   that slows work below `discontent.below` approval, and the academy, whose hires start at `trained.skill`. The
+ *   trade's `peoples` factor and the Falcon's gaze (+work, +scholars) come in too. A trade makes
+ *     workers x its job output x skill / max x the people's trade factor x improvement bonuses x production modifier
+ * - `peoples`: each people's trade factors, plus the troops and buildings they have. Dwarves build for nothing;
+ *   wolfkin build nothing; the fey start with their glade and wellspring. A people's wage, attacks, spells, books and
+ *   turns are modifiers of its race.
+ * - `approval` (the approval meter, 0-100): drifts toward `drift_to` plus lasting bonuses, gains monthly bonuses
+ *   and the +approval bonus, loses points for hunger and unpaid upkeep (`softens` halves the losses), sets the step
+ *   on the unrest ladder and scales the room people have: room x (0.5 + approval / 100). The acres under improvements
+ *   house no one.
  * - `research`: each point of lore per acre cuts every upkeep by `per_point`, up to `max_cut`.
- * - `storage`, `training`, `bank`, `mine`, `walls`, `skyhold`: improvements that stop decay, train troops a month,
- *   pay interest, find silver, shield goods from capture, and hide people from capture.
+ * - `storage`, `training`, `bank_interest`, `walls`, `skyhold`: improvements that stop decay, train troops a month,
+ *   pay interest, shield goods from capture, and hide people from capture.
+ * - `army_quality`: the quality meter scales how hard troops fight; every attack wears it down, an infirmary
+ *   halves the wear, and it mends at home (the meter's own drift).
+ * - `transit`: goods lost on the way in a deal or aid (unless the sender keeps wagons), and the quality troops bring
+ *   when they come by trade.
+ * - `pacts`: the uneven terms of open markets (the larger county's wages fall) and kinship (it grows with time
+ *   and with the partner's size).
+ * - `mercenaries`: the sellswords' hall and the share of days its county is offered a company.
  */
 class FalconRuleset extends ConfigRuleset
 {
@@ -44,43 +59,24 @@ class FalconRuleset extends ConfigRuleset
     public function newEmpire(array $choices): EmpireState
     {
         $s = parent::newEmpire($choices);
-        $l = $this->config['labour'];
-        $skill = array_fill_keys(array_keys($l['mix']), (float)$l['start_skill']);
         $buildings = $s->buildings;
         foreach ($this->trait($s, 'start_buildings') ?? [] as $b) {
             $buildings[$b] = 1;
         }
-        $s = $s->with([
-            'buildings' => $buildings,
-            'extra' => ['mix' => $l['mix'], 'skill' => $skill, 'approval' => (float)$this->config['approval']['start']]
-                + $s->extra,
-        ]);
-        return $s->with(['workers' => $this->workers($s), 'unrest' => $this->step($this->approval($s))]);
+        $s = $s->with(['buildings' => $buildings]);
+        return $s->with(['unrest' => $this->step($this->approval($s))]);
     }
 
     /** The step on the unrest ladder for an approval rating. */
     public function step(float $approval): string
     {
         $levels = $this->unrestLevels();
-        foreach ($this->config['approval']['steps'] as $i => $min) {
+        foreach ($this->config['unrest']['thresholds'] as $i => $min) {
             if ($approval >= $min) {
                 return $levels[$i];
             }
         }
         return $levels[count($levels) - 1];
-    }
-
-    /** How many people work each trade: the population split by the county's mix (the rest to the largest trade). */
-    public function workers(EmpireState $s): array
-    {
-        $mix = $s->extra['mix'] ?? $this->config['labour']['mix'];
-        $out = [];
-        foreach ($mix as $job => $share) {
-            $out[$job] = (int)floor($s->population * $share);
-        }
-        arsort($mix);
-        $out[array_key_first($mix)] += $s->population - array_sum($out);
-        return $out;
     }
 
     // ---------------------------------------------------------------- what may be built
@@ -130,16 +126,20 @@ class FalconRuleset extends ConfigRuleset
     }
 
     /**
-     * Every resource some land, building or unit costs in upkeep.
+     * Every resource some land, building or unit costs in upkeep, and every wage.
      * @return list<string>
      */
     private function upkeepResources(): array
     {
         $out = [];
-        $defs = [...array_values($this->landTypes()), ...array_values($this->buildings()),
-            ...array_values($this->units())];
-        foreach ($defs as $def) {
+        foreach ([...array_values($this->landTypes()), ...array_values($this->buildings()),
+            ...array_values($this->units())] as $def) {
             foreach (array_keys($def['upkeep'] ?? []) as $resource) {
+                $out[] = (string)$resource;
+            }
+        }
+        foreach ($this->jobs() as $def) {
+            foreach (array_keys($def['wage'] ?? []) as $resource) {
                 $out[] = (string)$resource;
             }
         }
@@ -156,79 +156,66 @@ class FalconRuleset extends ConfigRuleset
 
     public function approval(EmpireState $s): float
     {
-        return (float)($s->extra['approval'] ?? $this->config['approval']['start']);
+        return $s->meter('approval');
     }
 
-    /** Housing: the engine's room, times 0.5 + approval / 100. */
+    /**
+     * Housing: the engine's room, less the acres improvements stand on (finished or being raised), times 0.5 +
+     * approval / 100.
+     */
     public function capacity(EmpireState $s): int
     {
-        return (int)round(parent::capacity($s) * (0.5 + $this->approval($s) / 100));
+        $room = (float)parent::capacity($s);
+        $used = Limits::used($this, $s)['types'];
+        foreach ($used as $type => $acres) {
+            $room -= $acres * (float)($this->landTypes()[$type]['housing'] ?? 0) * $this->modifier($s, 'housing');
+        }
+        return (int)round(max(0.0, $room) * (0.5 + $this->approval($s) / 100));
+    }
+
+    // ---------------------------------------------------------------- the workers
+
+    /** An academy lets a new hire start with the starting workers' skill; any other starts at the job's own. */
+    public function onHire(EmpireState $state, string $job, int $count): float
+    {
+        $l = $this->config['labour']['trained'];
+        return ($state->buildings[$l['building']] ?? 0) > 0 ? (float)$l['skill'] : parent::onHire($state, $job, $count);
+    }
+
+    /** What a worker of the trade makes as a share of the job's output: see jobFactor(). */
+    protected function skillShare(EmpireState $s, string $job): float
+    {
+        return isset($this->jobs()[$job]['skill']) ? $this->jobFactor($s, $job) : parent::skillShare($s, $job);
+    }
+
+    /** Skill, people, improvements, approval and the Falcon's gaze: what one worker of a trade makes, as a share. */
+    public function jobFactor(EmpireState $s, string $job): float
+    {
+        $l = $this->config['labour'];
+        $f = parent::skillShare($s, $job);
+        $f *= (float)($this->trait($s, 'jobs')[$job] ?? 1.0);
+        foreach ($l['bonuses'] as $building => $bonus) {
+            if (($s->buildings[$building] ?? 0) > 0) {
+                $f *= (float)($bonus[$job] ?? 1.0) * (float)($bonus['all'] ?? 1.0);
+            }
+        }
+        $approval = $this->approval($s);
+        $d = $l['discontent'];
+        if ($approval < $d['below']) {
+            $f *= $d['floor'] + (1 - $d['floor']) * $approval / $d['below'];
+        }
+        $gaze = $this->bonus($s, '+work') + ($job === 'scientist' ? $this->bonus($s, '+scholars') : 0.0);
+        return $f * (1 + $gaze);
     }
 
     // ---------------------------------------------------------------- the month
 
-    /** First step of the month: a hiring action moves people into a trade; then everyone is put to work. */
-    protected function explore(EmpireState $s, TickContext $c, TickReport $r): EmpireState
-    {
-        $l = $this->config['labour'];
-        $job = $c->action !== null ? ($l['hire_actions'][$c->action] ?? null) : null;
-        if ($job !== null) {
-            $mix = $s->extra['mix'] ?? $l['mix'];
-            $skill = $s->extra['skill'] ?? [];
-            $move = min((float)$l['hire_share'], 1 - $mix[$job]);
-            $others = 1 - $mix[$job];
-            if ($move > 0 && $others > 0) {
-                foreach ($mix as $k => $share) {
-                    $mix[$k] = $k === $job ? $share + $move : $share * (1 - $move / $others);
-                }
-                $hire = $this->hireSkill($s);
-                $old = (float)($skill[$job] ?? $l['start_skill']);
-                $skill[$job] = round(($old * ($mix[$job] - $move) + $hire * $move) / $mix[$job], 2);
-                $s = $s->with(['extra' => ['mix' => $mix, 'skill' => $skill] + $s->extra]);
-                $r->add('hired', ['job' => $job, 'people' => (int)round($s->population * $move)]);
-            }
-        }
-        return parent::explore($s->with(['workers' => $this->workers($s)]), $c, $r);
-    }
-
-    private function hireSkill(EmpireState $s): float
-    {
-        $l = $this->config['labour'];
-        return ($s->buildings['academy'] ?? 0) > 0 ? (float)$l['start_skill'] : (float)$l['hire_skill'];
-    }
-
-    /** The trades' output, skill and bonuses included, plus improvements, training, the bank and the mine. */
+    /** The engine's output, then what the county trains, and the counting house's interest. */
     protected function produce(EmpireState $s, TickContext $c, TickReport $r): EmpireState
     {
-        $gain = [];
-        foreach ([[$this->landTypes(), $s->land], [$this->buildings(), $s->buildings]] as [$defs, $owned]) {
-            foreach ($owned as $k => $n) {
-                foreach ($defs[$k]['produces'] ?? [] as $target => $amount) {
-                    $gain[$target] = ($gain[$target] ?? 0) + $n * $amount;
-                }
-            }
-        }
-        foreach ($s->workers as $job => $n) {
-            $f = $this->jobFactor($s, $job);
-            foreach ($this->jobs()[$job]['produces'] ?? [] as $target => $amount) {
-                $gain[$target] = ($gain[$target] ?? 0) + $n * $amount * $f;
-            }
-        }
-        $mine = $this->config['mine'];
-        if (($s->buildings[$mine['building']] ?? 0) > 0) {
-            $gain['silver'] = ($gain['silver'] ?? 0) + (float)$mine['silver'];
-        }
-        // The month's output goes to the stores, or to the troops for what is a unit
-        $into = ['resources' => $s->resources, 'units' => $s->units];
-        foreach ($gain as $target => $amount) {
-            $made = (int)round($amount * $c->scale * $this->modifier($s, "production.$target", $c->action));
-            if ($made > 0) {
-                $pool = isset($this->resources()[$target]) ? 'resources' : 'units';
-                $into[$pool][$target] = ($into[$pool][$target] ?? 0) + $made;
-                $r->add('produced', ['target' => $target, 'amount' => $made]);
-            }
-        }
-        ['resources' => $resources, 'units' => $units] = $into;
+        $s = parent::produce($s, $c, $r);
+        $resources = $s->resources;
+        $units = $s->units;
 
         $troops = $this->trait($s, 'troops') ?? [];
         foreach ($this->config['training'] as $building => $t) {
@@ -256,39 +243,6 @@ class FalconRuleset extends ConfigRuleset
         return $s->with(['resources' => $resources, 'units' => $units]);
     }
 
-    /** What one worker of a trade makes, as a share of the job's output: skill, people, improvements, approval. */
-    public function jobFactor(EmpireState $s, string $job): float
-    {
-        $l = $this->config['labour'];
-        $f = (float)($s->extra['skill'][$job] ?? $l['start_skill']) / 10;
-        $f *= (float)($this->trait($s, 'jobs')[$job] ?? 1.0);
-        foreach ($l['bonuses'] as $building => $bonus) {
-            if (($s->buildings[$building] ?? 0) > 0) {
-                $f *= (float)($bonus[$job] ?? 1.0) * (float)($bonus['all'] ?? 1.0);
-            }
-        }
-        $approval = $this->approval($s);
-        return $approval < 40 ? $f * (0.5 + $approval / 80) : $f;
-    }
-
-    /** Wages first, then the engine's upkeep. */
-    protected function payUpkeep(EmpireState $s, TickContext $c, TickReport $r, array &$flags): EmpireState
-    {
-        $wage = (float)$this->config['labour']['wage'] * (float)($this->trait($s, 'wage') ?? 1.0);
-        $due = (int)round(array_sum($s->workers) * $wage * $c->scale * $this->modifier($s, 'upkeep.silver', $c->action));
-        if ($due > 0) {
-            $have = $s->resource('silver');
-            $paid = min($have, $due);
-            $s = $s->with(['resources' => ['silver' => $have - $paid] + $s->resources]);
-            $r->add('wages', ['amount' => $paid]);
-            if ($paid < $due) {
-                $flags['unpaid'] = true;
-                $r->add('unpaid', ['resource' => 'silver', 'short' => $due - $paid]);
-            }
-        }
-        return parent::payUpkeep($s, $c, $r, $flags);
-    }
-
     /** The engine's decay, except for stores an improvement keeps. */
     protected function decay(EmpireState $s, TickContext $c, TickReport $r): EmpireState
     {
@@ -302,9 +256,10 @@ class FalconRuleset extends ConfigRuleset
         return $kept === [] ? $after : $after->with(['resources' => $kept + $after->resources]);
     }
 
-    /** Approval moves, skill rises, and approval sets the step on the ladder. */
-    protected function unrest(EmpireState $s, TickContext $c, TickReport $r, array &$flags): EmpireState
+    /** The engine's meters (the army's quality mends), then approval, which moves by the county's own rules. */
+    protected function moveMeters(EmpireState $s, TickContext $c, TickReport $r, array &$flags): EmpireState
     {
+        $s = parent::moveMeters($s, $c, $r, $flags);
         $a = $this->config['approval'];
         $owned = static fn(string $b): bool => ($s->buildings[$b] ?? 0) > 0;
         $target = (float)$a['drift_to'];
@@ -316,35 +271,32 @@ class FalconRuleset extends ConfigRuleset
         foreach ($a['monthly'] as $b => $points) {
             $change += $owned($b) ? (float)$points : 0;
         }
+        $change += $this->bonus($s, '+approval');
         $loss = ($flags['hungry'] ? (float)$a['hungry'] : 0) + ($flags['unpaid'] ? (float)$a['unpaid'] : 0);
         foreach ($a['softens'] as $b => $share) {
             $loss *= $owned($b) ? (float)$share : 1;
         }
-        $change = ($change - $loss) * $c->scale;
-        $approval = round(max(0.0, min(100.0, $now + $change)), 2);
-
-        $l = $this->config['labour'];
-        $skill = $s->extra['skill'] ?? [];
-        foreach ($l['mix'] as $job => $_) {
-            $skill[$job] = round(min((float)$l['max_skill'],
-                (float)($skill[$job] ?? $l['start_skill']) + (float)$l['skill_per_month'] * $c->scale), 2);
+        $def = $this->meters()['approval'];
+        $value = round(max((float)$def['min'], min((float)$def['max'], $now + ($change - $loss) * $c->scale)), 2);
+        if (abs($value - $now) >= 0.00005) {
+            $r->add('meter', ['meter' => 'approval', 'change' => round($value - $now, 4), 'value' => $value]);
         }
-        $s = $s->with(['extra' => ['approval' => $approval, 'skill' => $skill] + $s->extra]);
-
-        $levels = $this->unrestLevels();
-        $next = $this->step($approval);
-        if ($next === $s->unrest) {
-            return $s;
-        }
-        $was = array_search($s->unrest, $levels, true);
-        $worse = $was !== false && array_search($next, $levels, true) > $was;
-        $r->add($worse ? 'unrest_worse' : 'unrest_better', ['level' => $next]);
-        return $s->with(['unrest' => $next]);
+        return $s->with(['meters' => ['approval' => $value] + $s->meters]);
     }
 
     // ---------------------------------------------------------------- war
 
-    /** Walls shield a share of what is taken; the sky hold hides most people from capture. */
+    /** The army fights as well as its quality, over the ladder's morale: from `floor` of it at 0 to all of it at 100. */
+    public function battleMorale(EmpireState $state): float
+    {
+        $floor = (float)$this->config['army_quality']['floor'];
+        return parent::battleMorale($state) * ($floor + (1 - $floor) * $state->meter('quality') / 100);
+    }
+
+    /**
+     * Walls shield a share of what is taken; the sky hold hides most people from capture. Every attack wears the
+     * attacker's army down, the more so for crushing a weak defence, and an infirmary halves it.
+     */
     public function battleOutcome(string $type, array $battle, float $share, EmpireState $attacker, EmpireState $defender): array
     {
         $takes = $this->attackTypes()[$type]['takes'] ?? null;
@@ -356,7 +308,112 @@ class FalconRuleset extends ConfigRuleset
         if ($takes === 'people' && ($defender->buildings[$sky['building']] ?? 0) > 0) {
             $share *= (float)$sky['people'];
         }
-        return parent::battleOutcome($type, $battle, $share, $attacker, $defender);
+        $out = parent::battleOutcome($type, $battle, $share, $attacker, $defender);
+        $q = $this->config['army_quality'];
+        $wear = (float)$q['wear'];
+        $ratio = (float)($battle['attack'] ?? 0) / max(1.0, (float)($battle['defence'] ?? 0));
+        if (($battle['won'] ?? false) && $ratio > (float)$q['overkill']) {
+            $wear += min((float)$q['overkill_max'], ($ratio - (float)$q['overkill']) * (float)$q['overkill_wear']);
+        }
+        if (($attacker->buildings[$q['infirmary']['building']] ?? 0) > 0) {
+            $wear *= (float)$q['infirmary']['share'];
+        }
+        $now = $out['attacker'];
+        $def = $this->meters()['quality'];
+        $left = round(max((float)$def['min'], $now->meter('quality') - $wear), 4);
+        $out['attacker'] = $now->with(['meters' => ['quality' => $left] + $now->meters]);
+        return $out;
+    }
+
+    // ---------------------------------------------------------------- magic
+
+    /** Far sight never fails for a county that holds the Falcon's gaze (+sight). */
+    public function opChance(string $op, float $ratio, EmpireState $caster, EmpireState $target): array
+    {
+        $out = parent::opChance($op, $ratio, $caster, $target);
+        if ($op === 'scry' && $this->bonus($caster, '+sight') > 0) {
+            $out['chance'] = 1.0;
+        }
+        return $out;
+    }
+
+    // ---------------------------------------------------------------- treaties and trade
+
+    /**
+     * What the uneven pacts give one side: open markets cut the wages of the county with more land (and of neither
+     * when they are as large), and kinship makes people grow faster the nearer the partner's size is to double,
+     * and the longer the pact has lasted.
+     */
+    public function treatyModifiers(string $type, string $role, array $me, array $partner, int $hoursHeld): array
+    {
+        $t = $this->config['pacts'];
+        if ($type === 'freetrade' && $me['land'] > $partner['land']) {
+            return ['wage' => (float)$t['freetrade']['larger_wage']];
+        }
+        if ($type === 'kinship') {
+            $k = $t['kinship'];
+            $ratio = max((float)$k['ratio_min'], min((float)$k['ratio_max'], $partner['land'] / max(1, $me['land'])));
+            $days = min((int)$k['max_days'], intdiv($hoursHeld, 24));
+            return ['growth' => 1 + (float)$k['per_ratio'] * $ratio + (float)$k['per_day'] * $days];
+        }
+        return [];
+    }
+
+    /**
+     * Food, weapons and runes lose some on the way unless the sender keeps wagons; troops that come by trade or aid
+     * bring the quality `transit.traded_quality` and bring the receiver's army down toward it.
+     */
+    public function onTransfer(array $goods, EmpireState $from, EmpireState $to, string $kind): array
+    {
+        $t = $this->config['transit'];
+        $kept = ($from->buildings[$t['carried_by']] ?? 0) > 0;
+        $arriving = 0;
+        foreach ($goods as $item => $n) {
+            if (isset($t['spoils'][$item]) && !$kept) {
+                $goods[$item] = (int)floor($n * (1 - (float)$t['spoils'][$item]) + 1e-9);
+            } elseif (isset($this->units()[$item])) {
+                $arriving += $n;
+            }
+        }
+        $goods = array_filter($goods);
+        if ($arriving > 0) {
+            $have = 0;
+            foreach ($to->units as $unit => $n) {
+                $have += ($this->units()[$unit]['role'] ?? 'military') === 'military' ? $n : 0;
+            }
+            $quality = ($to->meter('quality') * $have + (float)$t['traded_quality'] * $arriving) / ($have + $arriving);
+            $to = $to->with(['meters' => ['quality' => round(min($to->meter('quality'), $quality), 4)] + $to->meters]);
+        }
+        return ['goods' => $goods, 'to' => $to];
+    }
+
+    // ---------------------------------------------------------------- the sellswords
+
+    /** A county with a sellswords' hall is offered a company on some days (the rest get the offer's own chance). */
+    public function offersFor(World $world, array $empires, Random $random): array
+    {
+        $m = $this->config['mercenaries'];
+        $out = [];
+        foreach ($empires as $id => $e) {
+            if (($e['state']->buildings[$m['building']] ?? 0) > 0 && $random->between(0, 1) < (float)$m['chance']) {
+                $out[] = ['empire' => $id, 'kind' => 'sellswords', 'params' => ['amount' => (int)$m['company']]];
+            }
+        }
+        return $out;
+    }
+
+    /** Hiring sellswords (the action, or an offer that runs it): the company joins the army as it is. */
+    public function perform(string $key, EmpireState $self, ?EmpireState $target, array $params, ActionContext $context): ActionResult
+    {
+        if ($key !== 'hire_sellswords') {
+            return parent::perform($key, $self, $target, $params, $context);
+        }
+        $n = max(1, (int)($params['amount'] ?? 1));
+        $unit = (string)$this->config['mercenaries']['unit'];
+        $out = new ActionResult($self->with(['units' => [$unit => ($self->units[$unit] ?? 0) + $n] + $self->units]), $target);
+        $out->notify('self', 'sellswords_hired', ['amount' => $n]);
+        $out->result = ['sellswords' => $n];
+        return $out;
     }
 
     // ---------------------------------------------------------------- the county's own config
@@ -373,28 +430,20 @@ class FalconRuleset extends ConfigRuleset
         $p = [];
         $jobs = array_keys($c['jobs'] ?? []);
         $buildings = array_keys($c['buildings'] ?? []);
+        $units = array_keys($c['units'] ?? []);
+        $number = static fn(mixed $v): bool => is_int($v) || is_float($v);
+
         $l = $c['labour'] ?? null;
         if (!is_array($l)) {
             return ['labour is missing'];
         }
-        $mix = $l['mix'] ?? null;
-        if (!is_array($mix) || array_keys($mix) !== $jobs) {
-            $p[] = 'labour.mix must give a share for every job, in the order of jobs';
-        } elseif (abs(array_sum($mix) - 1) > 1e-9 || min($mix) < 0) {
-            $p[] = 'labour.mix must be shares of 0 or more that add up to 1';
+        if (!in_array($l['trained']['building'] ?? null, $buildings, true) || !$number($l['trained']['skill'] ?? null)) {
+            $p[] = 'labour.trained must name a building and the skill its hires start with';
         }
-        foreach (['wage', 'start_skill', 'hire_skill', 'max_skill', 'skill_per_month', 'hire_share'] as $k) {
-            if (!is_int($l[$k] ?? null) && !is_float($l[$k] ?? null) || $l[$k] < 0) {
-                $p[] = "labour.$k must be a number of 0 or more";
-            }
-        }
-        foreach ($l['hire_actions'] ?? [] as $action => $job) {
-            if (!isset($c['actions'][$action])) {
-                $p[] = "labour.hire_actions.$action is not an action";
-            }
-            if (!in_array($job, $jobs, true)) {
-                $p[] = "labour.hire_actions.$action must name a job";
-            }
+        $d = $l['discontent'] ?? null;
+        if (!is_array($d) || !$number($d['below'] ?? null) || $d['below'] <= 0 || !$number($d['floor'] ?? null)
+            || $d['floor'] < 0 || $d['floor'] > 1) {
+            $p[] = 'labour.discontent must give `below` (above 0) and a `floor` from 0 to 1';
         }
         foreach ($l['bonuses'] ?? [] as $b => $bonus) {
             if (!in_array($b, $buildings, true)) {
@@ -411,7 +460,7 @@ class FalconRuleset extends ConfigRuleset
                 $p[] = "peoples.$race is not a race";
             }
             foreach ($t['jobs'] ?? [] as $job => $v) {
-                if ($job !== 'mage' && !in_array($job, $jobs, true)) {
+                if (!in_array($job, $jobs, true)) {
                     $p[] = "peoples.$race.jobs.$job is not a job";
                 }
             }
@@ -425,8 +474,10 @@ class FalconRuleset extends ConfigRuleset
         if (!is_array($a)) {
             $p[] = 'approval is missing';
         } else {
-            if (!is_array($a['steps'] ?? null) || count($a['steps']) !== count($c['unrest']['levels'] ?? []) - 1) {
-                $p[] = 'approval.steps must give one threshold for every unrest level but the last';
+            foreach (['drift_to', 'drift', 'hungry', 'unpaid'] as $k) {
+                if (!$number($a[$k] ?? null) || $a[$k] < 0) {
+                    $p[] = "approval.$k must be a number of 0 or more";
+                }
             }
             foreach (['lasting', 'monthly', 'softens'] as $k) {
                 foreach ($a[$k] ?? [] as $b => $v) {
@@ -436,18 +487,66 @@ class FalconRuleset extends ConfigRuleset
                 }
             }
         }
+        if (!isset($c['meters']['approval']) || ($c['unrest']['meter'] ?? null) !== 'approval') {
+            $p[] = 'meters.approval is needed, and unrest.meter must be approval';
+        }
         foreach ($c['storage'] ?? [] as $b => $res) {
             if (!in_array($b, $buildings, true) || !isset($c['resources'][$res])) {
                 $p[] = "storage.$b must be a building that keeps a resource";
             }
         }
-        foreach (['bank_interest', 'mine', 'walls', 'skyhold'] as $k) {
+        foreach (['bank_interest', 'walls', 'skyhold'] as $k) {
             if (!in_array($c[$k]['building'] ?? null, $buildings, true)) {
                 $p[] = "$k.building is not a building";
             }
         }
         if (!isset($c['resources'][$c['research']['resource'] ?? ''])) {
             $p[] = 'research.resource is not a resource';
+        }
+
+        $q = $c['army_quality'] ?? null;
+        if (!is_array($q) || !isset($c['meters']['quality'])) {
+            $p[] = 'army_quality and meters.quality are needed';
+        } else {
+            foreach (['floor', 'wear', 'overkill', 'overkill_max', 'overkill_wear'] as $k) {
+                if (!$number($q[$k] ?? null) || $q[$k] < 0) {
+                    $p[] = "army_quality.$k must be a number of 0 or more";
+                }
+            }
+            if (($q['floor'] ?? 0) > 1) {
+                $p[] = 'army_quality.floor must be from 0 to 1';
+            }
+            if (!in_array($q['infirmary']['building'] ?? null, $buildings, true) || !$number($q['infirmary']['share'] ?? null)) {
+                $p[] = 'army_quality.infirmary must name a building and the share of the wear it leaves';
+            }
+        }
+        $t = $c['transit'] ?? null;
+        if (!is_array($t) || !in_array($t['carried_by'] ?? null, $buildings, true) || !$number($t['traded_quality'] ?? null)) {
+            $p[] = 'transit must name the building that carries goods safely and the quality traded troops bring';
+        } else {
+            foreach ($t['spoils'] ?? [] as $res => $share) {
+                if (!isset($c['resources'][$res]) || !$number($share) || $share < 0 || $share > 1) {
+                    $p[] = "transit.spoils.$res must be a resource and a share from 0 to 1";
+                }
+            }
+        }
+        $pacts = $c['pacts'] ?? null;
+        if (!is_array($pacts) || !$number($pacts['freetrade']['larger_wage'] ?? null)) {
+            $p[] = 'pacts.freetrade.larger_wage must be a number';
+        }
+        foreach (['ratio_min', 'ratio_max', 'per_ratio', 'per_day', 'max_days'] as $k) {
+            if (!$number($pacts['kinship'][$k] ?? null) || $pacts['kinship'][$k] < 0) {
+                $p[] = "pacts.kinship.$k must be a number of 0 or more";
+            }
+        }
+        $m = $c['mercenaries'] ?? null;
+        if (!is_array($m) || !in_array($m['building'] ?? null, $buildings, true) || !in_array($m['unit'] ?? null, $units, true)
+            || !$number($m['chance'] ?? null) || $m['chance'] < 0 || $m['chance'] > 1
+            || !is_int($m['company'] ?? null) || $m['company'] < 1) {
+            $p[] = 'mercenaries must name the hall, the unit, a chance from 0 to 1 and the size of a company';
+        }
+        if (!isset($c['ruleset_actions']['hire_sellswords']) || !isset($c['offers']['sellswords'])) {
+            $p[] = 'the hire_sellswords action and the sellswords offer are needed';
         }
         return $p;
     }

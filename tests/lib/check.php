@@ -227,7 +227,7 @@ function rankingHeadings(object $ruleset, \RealmForge\Core\View $view, array $co
  * banner and favicon are named, and every unit, op, attack, resource and land type has one. Skipped on an engine with no
  * pictures.
  */
-function pictureChecks(object $ruleset, string $key, string $dir): void
+function pictureChecks(object $ruleset, string $key, string $dir, array $sections = []): void
 {
     if (!class_exists(\RealmForge\Core\Images::class) || !method_exists($ruleset, 'images')) {
         return;
@@ -235,8 +235,8 @@ function pictureChecks(object $ruleset, string $key, string $dir): void
     $img = $ruleset->images();
     check('the pictures are all there, within the limits', \RealmForge\Core\Images::warnings($key, $img, $dir), []);
     check('the logo, banner and favicon', [$img['logo'], $img['banner'], $img['favicon']], ['logo.webp', 'banner.webp', 'favicon.png']);
-    check('a picture for every key', [array_keys($img['units']), array_keys($img['ops']), array_keys($img['attack_types']),
-        array_keys($img['resources']), array_keys($img['land_types'])],
-        [array_keys($ruleset->units()), array_keys($ruleset->ops()), array_keys($ruleset->attackTypes()), array_keys($ruleset->resources()),
-            array_keys($ruleset->landTypes())]);
+    $sections += ['units' => 'units', 'ops' => 'ops', 'attack_types' => 'attackTypes', 'resources' => 'resources',
+        'land_types' => 'landTypes'];
+    check('a picture for every key', array_map(static fn (string $s): array => array_keys($img[$s]), array_keys($sections)),
+        array_map(static fn (string $m): array => array_keys($ruleset->$m()), array_values($sections)));
 }

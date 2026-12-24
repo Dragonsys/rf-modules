@@ -26,15 +26,20 @@ Sources:
 |------|---------------------------|------|
 | `logo` | In the header, before the game's name | `logo` |
 | `banner` | At the top of the front page and the Round page; plays the part of the original's title screen | `banner` |
+| `favicon` | The icon in the browser's tab: the logo, scaled to a 256 px PNG | `favicon.png` |
 | `races` | On the founding form and the overview | `human`, `reaver`, `aerie`, `centaur`, `dwarf`, `elf`, `fey`, `shade`, `ghoul`, `goblin`, `halfling`, `merfolk`, `minotaur`, `ogre`, `orc`, `mannikin`, `sprite`, `troll`, `wolfkin`, `risen` |
 | `land_types` | In the land table and the settle form | `acre` |
 | `buildings` | In the buildings table and the queue | all 58 improvements, from `library` to `wellspring` |
-| `units` | In the forces table, the unit pickers of the War page and the market's goods | `levy`, `mage` and the two troops of each of the 20 peoples (42 keys) |
-| `ops` | In the War page's books, reports and outcomes | the 18 spells, from `scry` to `cinders` |
+| `units` | In the forces table, the unit pickers of the War page and the market's goods | `levy`, `sellsword` and the two troops of each of the 20 peoples (42 keys) |
+| `ops` | In the War page's books, reports and outcomes | the 21 spells, from `scry` to `discord` |
 | `attack_types` | In the War page's reports, outcomes and outgoing attacks | `seize`, `abduct`, `plunder` |
 | `resources` | In the stores, the round pools and the market's goods | `silver`, `food`, `stone`, `weapons`, `runes`, `lore` |
 
 The ruleset has no map, so it uses no `terrain` slot.
+
+One more picture waits in `assets/prize.webp`: the glass falcon perched on an open chest of silver coins and blue
+runes, generated for the daily prize. The engine has no slot for the prize yet, so `images` doesn't list it. It is
+kept ready for when a slot comes.
 
 ## Style
 
@@ -47,11 +52,11 @@ Icons sit on a transparent background, centred, one subject, with a clear silhou
 
 Sizes: I generate icons square (1024 x 1024) and scale them down to 256 x 256, the logo square scaled to 512, and the
 banner at 3:1, scaled to 2400 x 800. The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at most
-300 images. This file has 150 prompts.
+300 images. This file has 153 prompts, and the favicon is the logo scaled to a 256 px PNG.
 
 ## Prompts
 
-### `logo.webp` — Logo (slot `logo`)
+### `logo.webp` — Logo (slot `logo`, and `favicon.png`)
 
 A single emblem of a falcon with spread wings and a faceted glass-clear body, perched above a small heraldic shield
 in gold and navy. Square, centred, on a transparent background.
@@ -145,10 +150,10 @@ Head and shoulders of a wolf-headed person with grey fur, pricked ears and a lea
 Head and shoulders of a risen dead warrior with pale, dry skin, tattered grave cloth and cold blue points of light
 for eyes.
 
-### `land-acre.webp` — Acres (slot `land_types`)
+### `land-acre.webp` — Housing land (slot `land_types`)
 
-A single square plot of green farmland seen from above at a slant, with furrowed fields, a hedge, a small cottage and
-a signpost stake.
+A single square plot of land seen from above at a slant, with a cluster of small timbered cottages, a garden hedge,
+a well and a signpost stake.
 
 ### `building-library.webp` — Library (slot `buildings`)
 
@@ -386,10 +391,6 @@ A pool of clear glowing water bubbling from a spring between mossy rocks and a f
 
 A common levy soldier, a farmer in a padded jerkin and a simple helm holding a short spear and a wooden shield.
 
-### `unit-mage.webp` — Mages (slot `units`)
-
-A robed mage with a pointed hat and a tall staff, holding up a small blue flame in one hand.
-
 ### `unit-sentinel.webp` — Sentinels (slot `units`)
 
 A human sentinel in a chain shirt and open helm, standing watch with a spear and a round shield.
@@ -551,6 +552,11 @@ A risen bonewalker, a shambling skeleton in rusted mail with a chipped sword and
 A risen grave lord, a tall armoured corpse knight in a tattered black cloak, with a rune-etched blade and cold blue
 eyes.
 
+### `unit-sellsword.webp` — Sellswords (slot `units`)
+
+A hard-bitten hired sword in mismatched mail and a travel-stained cloak, a broadsword on the shoulder and a coin
+purse at the belt.
+
 ### `op-scry.webp` — Far sight (slot `ops`)
 
 An open eye reflected in a round crystal ball, with a faint distant landscape of fields and towers inside it.
@@ -566,6 +572,10 @@ A small cursed doll pierced with a pin, ringed by drifting green symbols and a t
 ### `op-focus.webp` — Gather power (slot `ops`)
 
 A mage's open palms cupping a bright blue sphere of gathered energy, with streams of light drawn into it.
+
+### `op-charm.webp` — Lure of the hearth (slot `ops`)
+
+A warm glowing hearth in an open doorway, with soft golden threads of light drifting out to beckon passers-by inside.
 
 ### `op-bounty.webp` — Bountiful harvest (slot `ops`)
 
@@ -595,6 +605,10 @@ A small bright flame held in cupped hands, with warm rays of light spreading out
 
 A golden radiant sun burst with a ring of sparkling gems and short fine rays all around it.
 
+### `op-lift.webp` — Lift the curse (slot `ops`)
+
+A pair of hands breaking a dark iron chain wrapped in purple smoke, with white light bursting from the broken link.
+
 ### `op-blight.webp` — Rot (slot `ops`)
 
 A withered wheat sheaf blackened and drooping, with mould spots and a few flies above it.
@@ -622,6 +636,10 @@ A glowing rune-carved stone with its light being drawn out in a thin spiralling 
 ### `op-cinders.webp` — Silver to cinders (slot `ops`)
 
 A pile of silver coins turning to grey ash and glowing embers, with a few curls of smoke rising.
+
+### `op-discord.webp` — Sow discord (slot `ops`)
+
+A cracked village banner pulled two ways by tangled red threads, with small sparks of anger flying from the tear.
 
 ### `attack-seize.webp` — Seize land (slot `attack_types`)
 

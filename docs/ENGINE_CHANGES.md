@@ -502,8 +502,10 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
 
 - **`baronies`:** taking everything from a defender with no army (an overrun) and the missiles' damage in `battleOutcome`;
   the weather on sun flats in `landOutput`, the army's morale in `battleMorale` and guerrilla strikes through
-  `attackPower` (a RealmForge addition, not in the original). Still its own: win points added to the score, tech measured
-  against land, and tech cutting food spoilage.
+  `attackPower` (a RealmForge addition, not in the original). Its last three rules need nothing more from the engine
+  either: win points are a `wins` resource that `battleOutcome` pays for a win and the score weights count (`onTransfer`
+  keeps them out of aid), tech is counted per land in the modifier hook, and tech cuts food spoilage through the
+  `decay.food` modifier, which the engine applies to the resource's `decay`.
 - **`glassfalcon`:** approval as a meter (item 8) mapped onto the ladder; research build-up and its modifiers; race job
   output; unit-to-unit training buildings; a bank building at 2% a month; race starting buildings, races with no
   buildings and free buildings; capture rules in `battleOutcome`; the award holder's faster score decline; the

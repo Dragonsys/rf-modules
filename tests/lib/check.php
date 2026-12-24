@@ -221,3 +221,22 @@ function rankingHeadings(object $ruleset, \RealmForge\Core\View $view, array $co
     preg_match_all('#<th[^>]*>(.*?)</th>#s', $html, $m);
     return array_map(static fn(string $h): string => html_entity_decode(strip_tags($h)), $m[1]);
 }
+
+/**
+ * The checks of a ruleset's pictures (RealmForge 0.5): the files are all there and keep to the engine's limits, the logo,
+ * banner and favicon are named, and every unit, op, attack, resource and land type has one. Skipped on an engine with no
+ * pictures.
+ */
+function pictureChecks(object $ruleset, string $key, string $dir): void
+{
+    if (!class_exists(\RealmForge\Core\Images::class) || !method_exists($ruleset, 'images')) {
+        return;
+    }
+    $img = $ruleset->images();
+    check('the pictures are all there, within the limits', \RealmForge\Core\Images::warnings($key, $img, $dir), []);
+    check('the logo, banner and favicon', [$img['logo'], $img['banner'], $img['favicon']], ['logo.webp', 'banner.webp', 'favicon.png']);
+    check('a picture for every key', [array_keys($img['units']), array_keys($img['ops']), array_keys($img['attack_types']),
+        array_keys($img['resources']), array_keys($img['land_types'])],
+        [array_keys($ruleset->units()), array_keys($ruleset->ops()), array_keys($ruleset->attackTypes()), array_keys($ruleset->resources()),
+            array_keys($ruleset->landTypes())]);
+}

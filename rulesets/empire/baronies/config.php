@@ -5,8 +5,8 @@ declare(strict_types=1);
 /**
  * Ruleset "baronies": Ashen Baronies. Its identity (key, name, tagline, family, version) is in ruleset.json; this file
  * holds every game number, one section each (RealmForge's docs/RULESETS.md and src/Rulesets/RulesetSchema.php). Its
- * wording is in lang/en.php; its rules of its own (tech level, ridges, coasts, tax drag, overrun, sun flats and
- * weather, army morale, missiles, guerrilla strikes) are in src/BaronyRuleset.php.
+ * wording is in lang/en.php; its rules of its own (tech level, win points, ridges, coasts, tax drag, overrun, sun
+ * flats and weather, army morale, missiles, guerrilla strikes) are in src/BaronyRuleset.php.
  *
  * A turn stands for one year of the barony. The rules and their ratios follow the 1990s door game this remakes, as
  * recorded by playing it; every name and line of text is new. People are counted in tens of thousands. What I could
@@ -35,14 +35,16 @@ return [
         'protection_turns' => 20,
     ],
 
-    // Gold pays for everything; 5% of the rations spoil each year. Tech points raise the barony's tech level
-    // (src/BaronyRuleset.php). Tech and the gold in the bank (deposits) are safe: no attack takes them and no op steals
-    // them.
+    // Gold pays for everything; 5% of the rations spoil each year (tech cuts that, see `tech`). Tech points raise the
+    // barony's tech level (src/BaronyRuleset.php). Win points are what a battle won for land earns (`win_points`) and
+    // count in the score. Tech, win points and the gold in the bank (deposits) are safe: no attack takes them and no op
+    // steals them; win points and deposits stay off the markets and out of trade deals too.
     'resources' => [
         'gold' => ['start' => 2000, 'role' => 'money'],
         'food' => ['start' => 1000, 'role' => 'food', 'decay' => 0.05],
         'tech' => ['start' => 0, 'safe' => true],
         'deposits' => ['start' => 0, 'safe' => true, 'trade' => false],
+        'wins' => ['start' => 0, 'safe' => true, 'trade' => false],
     ],
 
     // What each baron sets for the barony (RealmForge 0.2, docs/RULESETS.md "empire_settings"): whole percents of what
@@ -115,8 +117,15 @@ return [
 
     // Rules of the barony's own (src/BaronyRuleset.php):
     // - ore ridges speed the foundries: +1% troops for each 1% of the land they cover, up to +25%;
-    // - the tech level: each point raises output, tithes, attack and defence by 0.05% and cuts upkeep by 0.025%,
-    //   up to 1,000 points (+50% and -25%);
+    // - the tech level is counted per land, not as a raw total: a barony of `land_basis` regions (50) has a level equal
+    //   to its tech points, a larger one proportionally less and a smaller one more. Each level point raises output,
+    //   tithes, attack and defence by 0.05%, cuts upkeep by 0.025% and cuts the spoilage of the rations by 0.05%, up to
+    //   1,000 points (+50%, -25% and -50%: the most tech does is halve the spoilage). The spoilage cut and the basis of
+    //   50 (the original's is unknown; in a test round 15 left big baronies with almost no tech, 100 capped it) are balance;
+    // - win points: a battle won for land earns the points listed under `win_points` (assault 40, strike 20, siege 50)
+    //   for every `per_regions` (5) regions the target held, so a win adds about two fifths of what its land is worth.
+    //   A repeat on the same target cuts them like the land taken (half, then a quarter); each counts one in the
+    //   score. Balance, not recorded;
     // - salt coasts live on visitors, so their gold falls with support: 100%, 70%, 40%, 10% down the ladder;
     // - a tithe above 15% slows growth by 4% of its rate for each point (none at all from 40%);
     // - sun flats make more or less as the weather runs (the events below): 1.0 is their whole weight on the weather's
@@ -134,7 +143,14 @@ return [
         'resource' => 'tech',
         'per_point' => 0.0005,
         'max_points' => 1000,
-        'modifiers' => ['production' => 1.0, 'income' => 1.0, 'attack' => 1.0, 'defence' => 1.0, 'upkeep' => -0.5],
+        'land_basis' => 50,
+        'modifiers' => ['production' => 1.0, 'income' => 1.0, 'attack' => 1.0, 'defence' => 1.0, 'upkeep' => -0.5,
+            'decay' => -1.0],
+    ],
+    'win_points' => [
+        'resource' => 'wins',
+        'types' => ['assault' => 40, 'strike' => 20, 'siege' => 50],
+        'per_regions' => 5,
     ],
     'support_output' => ['coast' => [1.0, 0.7, 0.4, 0.1]],
     'tax_drag' => ['above' => 15, 'growth_per_point' => 0.04],
@@ -395,10 +411,11 @@ return [
 
     'honours' => ['widest' => 'land', 'mightiest' => 'military', 'most_people' => 'population'],
 
-    // Net worth: regions count most, then people and troops.
+    // Net worth: regions count most, then people and troops; each win point counts one.
     'score' => [
         'land' => 100,
         'population' => 0.01,
+        'resources' => ['wins' => 1],
         'units' => ['infantry' => 1, 'jet' => 2, 'turret' => 2, 'tank' => 8, 'bomber' => 6, 'carrier' => 2],
     ],
 
@@ -414,19 +431,25 @@ return [
     'default_theme' => 'ember',
 
     // pictures (RealmForge 0.5, docs/RULESETS.md#images), generated by Dragonsys from docs/images/baronies.md's prompts,
-    // WebP files in assets/. Each sits beside the thing's name; a thing with no entry shows its name alone.
+    // WebP files in assets/ (the favicon is the logo as a 256 px PNG). Each sits beside the thing's name; a thing
+    // with no entry shows its name alone.
     'images' => [
         'logo' => 'logo.webp',
         'banner' => 'banner.webp',
+        'favicon' => 'favicon.png',
         'land_types' => ['coast' => 'land-coast.webp', 'ridge' => 'land-ridge.webp', 'desert' => 'land-desert.webp',
             'farm' => 'land-farm.webp', 'river' => 'land-river.webp', 'foundry' => 'land-foundry.webp',
-            'city' => 'land-city.webp', 'lab' => 'land-lab.webp'],
+            'city' => 'land-city.webp', 'lab' => 'land-lab.webp', 'waste' => 'land-waste.webp'],
         'units' => ['infantry' => 'unit-infantry.webp', 'jet' => 'unit-jet.webp', 'turret' => 'unit-turret.webp',
-            'tank' => 'unit-tank.webp', 'spy' => 'unit-spy.webp'],
+            'tank' => 'unit-tank.webp', 'spy' => 'unit-spy.webp', 'bomber' => 'unit-bomber.webp',
+            'carrier' => 'unit-carrier.webp', 'cinder_missile' => 'unit-cinder-missile.webp',
+            'venom_missile' => 'unit-venom-missile.webp', 'blight_missile' => 'unit-blight-missile.webp'],
         'ops' => ['scout' => 'op-scout.webp', 'unrest' => 'op-unrest.webp', 'desertion' => 'op-desertion.webp',
-            'dread' => 'op-dread.webp', 'sabotage' => 'op-sabotage.webp'],
+            'dread' => 'op-dread.webp', 'sabotage' => 'op-sabotage.webp', 'scout_camp' => 'op-scout-camp.webp'],
         'attack_types' => ['assault' => 'attack-assault.webp', 'strike' => 'attack-strike.webp',
-            'siege' => 'attack-siege.webp'],
-        'resources' => ['gold' => 'resource-gold.webp', 'food' => 'resource-food.webp', 'tech' => 'resource-tech.webp'],
+            'siege' => 'attack-siege.webp', 'guerrilla' => 'attack-guerrilla.webp', 'hunt' => 'attack-hunt.webp',
+            'cinder' => 'attack-cinder.webp', 'venom' => 'attack-venom.webp', 'blight' => 'attack-blight.webp'],
+        'resources' => ['gold' => 'resource-gold.webp', 'food' => 'resource-food.webp', 'tech' => 'resource-tech.webp',
+            'deposits' => 'resource-deposits.webp', 'wins' => 'resource-wins.webp'],
     ],
 ];

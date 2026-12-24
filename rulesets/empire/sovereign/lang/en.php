@@ -78,7 +78,9 @@ return [
     'name.heavy' => 'Battlecruisers',
     'pool.overseer' => 'Overseer\'s fund',
     'account.savings' => 'Counting-house savings',
+    'holding.note' => 'Treasury note',
     'holding.bond' => 'Sovereign bond',
+    'holding.long_bond' => 'Long bond',
     // what the empire sets
     'setting.shipyard_mix' => 'Shipyard output',
     'setting.draft' => 'Draft rate',

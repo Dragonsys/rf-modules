@@ -46,9 +46,14 @@ world), 40 million people taxed at 23%, 10,000 credits and no food, with protect
 | Scrubber | clears 4 points of pollution |
 | Ruin | nothing: it shelters no one and costs nothing to hold; a bomb makes it, and you can reclaim it |
 
-Every world holds 12 million people. Planets cost 1,409 credits plus 16 for each one you hold (1,841 at 27), from a
-market shared by every empire that opens with 300 and gains 100 a day (a newcomer under protection may always take 100
-more). They can't be sold. Craft cost 0.4% more and every bill 0.2% more for each planet past 27, so a growing empire
+Every world holds 12 million people. Planets cost 1,031 credits plus 30 for each one you hold, from a market shared by
+every empire that opens with 300 and gains 100 a day (a newcomer under protection may always take 100 more). A small
+empire pays what the original asked, 1,841 at 27, but the price climbs faster as you grow: 10,031 at 300 and 25,031 at
+800, where the original's 1,409 plus 16 for each planet came to 14,209. The steeper climb is my balance. In test rounds
+the computer rulers ended up with 25 to 35 million credits each and nothing to spend them on, because the market only
+sells 100 planets a day and the original's price was too low to take a big empire's income. The engine's price is a
+straight line in the planets you hold, so a steeper slope is how a big empire is made to pay more. At 40 for
+each planet a poor empire in one test round spent itself into unpaid bills, so the slope stops at 30. They can't be sold. Craft cost 0.4% more and every bill 0.2% more for each planet past 27, so a growing empire
 pays more for everything. The game's pages use the word planets for land as well, as in the Planets heading, "300 planets for sale" and "Bought 1 planet of
 Mining world".
 
@@ -163,8 +168,12 @@ point a day, from 1% to 6%, into a fund that starts the round with 50,000 credit
 goes back out, shared by how calm each empire is: a calm one counts for 1, and a restless one for less, down to a
 twentieth under a junta. The
 bank turns credits into **deposits** (1% each way), which no attack, pirate or bomb takes, and pays 1% a day on them, up to
-50,000 a payment. A **bond** is a five-day holding that pays 10% at the end, and a half a point more for each 100,000 credits
-in the fund, from 8% to 20%. All the numbers here are my balance.
+50,000 a payment. It also sells three holdings that lock credits away, out of everybody's reach, until their term ends: a
+**treasury note** for three days, a **bond** for five and a **long bond** for seven. They pay little, about a seventh of a
+percent a day, which is 0.4%, 0.7% and 1% at the end of the term, and a little more for each 100,000 credits in the fund
+(up to 0.6%, 1% and 1.5%). They are a safe place to put spare credits and not a way to earn more: a bond that paid
+10% in five days would be a money machine once the computer rulers hold a hundred million credits in bonds. All the
+numbers here are my balance.
 
 ### Net worth and titles
 
@@ -221,10 +230,10 @@ listed in this repository's [docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGE
 - a pact whose two sides set the marines' share and the battlecruisers' share separately: a chosen pact has one share
   for every craft, so the marine pact and the battlecruiser screen stay fixed kinds of their own.
 
-A first test round with computer rulers has set the fuel floor, the supply of planets and of food, the six days of
-protection and the score's weight on craft (the numbers named above). The balance of the rest waits for more rounds: the
-pirate bands, the bombs and their prices, the overseer's tax, the bank and the bonds, the discoveries, the draft and the
-net worth weights are mine, not recorded from the original.
+Test rounds with computer rulers have set the fuel floor, the supply of planets and of food, the six days of
+protection, the score's weight on craft, the steeper price of planets and the three bank holdings (the numbers named
+above). The balance of the rest waits for more rounds: the pirate bands, the bombs and their prices, the overseer's tax,
+the discoveries, the draft and the net worth weights are mine, not recorded from the original.
 
 ## Computer players
 
@@ -233,7 +242,10 @@ From RealmForge 0.6 the server can run computer rulers here (older engines ignor
 agents and attack. Their names are star names. They set the shipyards to the craft that fight and carry (15% to
 strikecraft, 10% each to forts and commanders, 5% to tenders, 20% to battlecruisers and the rest to marines) and the
 draft to a tenth of the people. Nothing here needs more than the engine's own strategy, since attacks need no declared
-war in this game and its agents are the unit the ops name. They hunt the pirate bands without spying on them first
+war in this game and its agents are the unit the ops name. Spare credits go to the bank: the strategy buys each holding
+of seven days or less that it does not hold yet, half of what is spare each time, so a rich computer ruler keeps a note,
+a bond and a long bond running and most of its hoard sits in them, safe from raids, with a reserve of several
+years' bills left in the treasury. It also keeps buying planets, which are dearer as it grows. They hunt the pirate bands without spying on them first
 (the marines and strikecraft that no commander or tender covers stay home, as they do for anyone), and they may take
 what the black market offers. No play in this game ends a round.
 
@@ -253,9 +265,9 @@ Amit Patel.
 ## State
 
 This is the build for the first release, `sovereign-v0.1.0`, on the `feature/sovereign` branch. The game lives in
-`config.php` and its class, and it loads on RealmForge 0.6 and 0.7. It has had one test round with computer rulers,
+`config.php` and its class, and it loads on RealmForge 0.6 and 0.7. It has had test rounds with computer rulers,
 and the numbers may still change. The start, prices, tax, upkeep, yields and the first two years' population follow
-the original, except the fuel floor, which the test round showed had to rise. Combat, covert work, pollution, the
+the original, except the fuel floor and the climb in the price of planets, which the test rounds showed had to change. Combat, covert work, pollution, the
 ladder's effects, the pirate bands, the bombs, the bank, the overseer, the supply of planets and food, the protection
 and the craft in the score are my balance. The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).

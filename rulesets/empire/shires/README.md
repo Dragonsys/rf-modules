@@ -16,7 +16,8 @@
 Steward a shire in the green country of Arcady. Every acre holds one building: cottages for your folk, grain fields,
 silver mines, market stalls or stone keeps. Spend your days scouting the wilds for land, working the fields or the
 mines, rousing your folk or studying, and raise militia, lancers, bowmen and trebuchets to take land from your
-neighbours or wreck what they've built. Informers work in the shadows, and pacts keep friends close.
+neighbours or wreck what they've built. Informers work in the shadows, and pacts keep friends close. Few things in the
+shire come free: a day goes on almost every order you give.
 
 ### A day in the shire
 
@@ -29,15 +30,23 @@ spent for you: on the fields when the grain won't last a day, and in the mines o
 | Work the fields | each grain field yields 25 bushels |
 | Work the mines | each silver mine yields 50 silver |
 | Rouse the folk | 5% more morale than the day brings anyway |
-| Study (husbandry, mining, building, commerce, the armoury) | a point of that learning |
+| Study (husbandry, mining, building, commerce, the armoury) | five points of that learning |
 | An attack | two days |
 | A spy mission | one day |
+| An order to build one kind of building | one day, however many you build |
+| An order to train one kind of troop | one day, however many you train (informers too) |
+| Offering or answering a trade deal, or a pact | one day each |
 
 Fields and mines yield only on their own day. Every day, whatever you do, the reeve gathers taxes, the shire eats a
-twentieth of a bushel a head, the folk grow toward the room in their cottages, and morale comes back 1%.
+twentieth of a bushel a head, the folk grow toward the room in their cottages, and morale comes back a point. Pulling
+a building down takes no time and gives nothing back, but it frees the acre.
+
+The status page shows how the shire stands: its morale, the income each person earns, and the points of each kind of
+learning it has put by, alongside its silver and grain.
 
 A new shire starts with 100 acres (35 of cottages, 15 of fields, 5 of mines, 5 of markets and 40 free), 100 folk taxed
-at 15%, 1,000 silver, 50 bushels of grain, 20 militia and full morale, with protection for its first 60 days.
+at 15%, 1,000 silver, 50 bushels of grain, 20 militia and full morale, with protection for its first 60 days. Until it ends, the
+shire can neither attack nor be attacked, and can neither trade nor use the grain market.
 
 ### Land and buildings
 
@@ -49,38 +58,55 @@ at 15%, 1,000 silver, 50 bushels of grain, 20 militia and full morale, with prot
 | Market stalls | 1,000 | raise the income each person can reach |
 | Stone keeps | 4,000 | strengthen the shire's defence against an assault |
 
-A building needs a free acre; scouting is the only way to get more besides war.
+A building needs a free acre; scouting is the only way to get more besides war. A lord who wants a different building
+can tear one down to free its acre, and rebuild.
 
 ### Folk and silver
 
 Taxes are folk × income per head × the tax rate. Income per head starts at 5 silver and moves 3% of the way each day
-toward a ceiling of 4.5 silver plus 30 for each market per person (6 at the start). Folk grow 3% a day at a 15% tax,
+toward a ceiling of 4.5 silver plus 30 for each market per person (6 at the start), a ceiling that learning in commerce
+lifts. Folk grow 3% a day at a 15% tax,
 4% slower for each point above it (not at all at 40%) and quicker below it. A day of famine loses folk and leaves the
 shire hungry, and hungry troops fight at four fifths, until a day it eats again.
 
+### The grain market
+
+The round has one market, shared by every shire, and it deals in grain alone. A lord who has harvested more than he needs can sell the surplus for silver, and one whose stores are running low can buy grain rather than watch his folk starve. A bushel costs 3 silver when the market is full, and the market pays half the price for one, so a bushel bought and sold straight back loses half its silver. The market starts the round with 60,000 bushels, holds at most 300,000 and gains 25,000 each real day. As its stock runs down, the price climbs, up to twice as much when it is empty. A new shire may not use it while it is protected. The original has no such market: it is my own balance, added to give silver another use and to keep a shire that has misjudged its harvest from starving, and the price and the room are not recorded from anywhere.
+
 ### Learning
 
-Each day of study is a point in one of five kinds of learning, each point worth 1%, up to 50%: husbandry lifts the
-harvest, mining the mines' yield, building the room in cottages, commerce the income ceiling, and the armoury cuts the
-price of troops.
+Each day of study brings five points to one of five kinds of learning. A point is worth a fifth of a percent, so a day is
+worth 1%, up to 50% (250 points): husbandry lifts the harvest, mining the mines' yield, building the room in cottages,
+commerce the income ceiling, and the armoury cuts the price of troops. The points are kept among the shire's stores and
+cannot be traded, and a lord whose scholars have learned all there is in one kind is turned away from studying it, before
+the day is spent.
 
 ### War
 
-| Troop | Price | Attack | Defence |
-|-------|-------|--------|---------|
-| Militia | 30 | 2 | 2 |
-| Lancers | 60 | 6 | 3 |
-| Bowmen | 60 | 3 | 6 |
-| Trebuchets | 100 | 12 | 4 |
-| Informers | 25 | 0 | 0 |
+| Troop | Price | Attack | Defence | Wage a day |
+|-------|-------|--------|---------|------------|
+| Militia | 30 | 2 | 2 | 0.4 |
+| Lancers | 60 | 6 | 3 | 0.8 |
+| Bowmen | 60 | 3 | 6 | 0.8 |
+| Trebuchets | 100 | 12 | 4 | 1.33 |
+| Informers | 25 | 0 | 0 | 0.33 |
 
-Troops eat nothing and cost nothing to keep. You must declare war on a shire before you attack it. Morale multiplies
+Troops eat no grain, but each draws a wage in silver every day, a seventy-fifth of what it cost to train, out of that
+day's taxes. The original keeps its troops for nothing; the wage is my own balance, added so that a large army has a
+price to keep and silver has somewhere to go once the buildings are up. A shire with too little silver to pay its
+wages that day goes hungry, as one with no grain does, until it can pay again.
+
+You must declare war on a shire before you attack it. Morale multiplies
 both sides' strength, and keeps raise defence by five times their share of your acres, up to half again, but only
-against an assault.
+against an assault. Bowmen and trebuchets, who man the walls, gain half as much again from the same keeps: with a tenth
+of your acres under keeps, most of your troops defend half again as well, and bowmen and trebuchets three quarters
+again.
+
+A shire can be attacked twice in a day, and when the same attacker hits it a second time that day the blow takes half as much. Neither limit is in the original, which only ever held back an attacker by the days an attack costs: I added them after a test round, so that a shire that has been beaten gets room to build again.
 
 | Attack | Who fights whom | On a win |
 |--------|-----------------|----------|
-| Open assault | everyone against everyone | a tenth of the land, and a tenth of each building on it is wrecked |
+| Open assault | everyone against everyone | a twentieth of the land, and a twentieth of each building on it is wrecked |
 | Raid the markets and mines | lancers against militia and lancers, 40% harder | a tenth of the markets and mines wrecked |
 | Harry the countryside | bowmen against lancers and bowmen, 40% harder | a tenth of the markets and cottages wrecked |
 | Fire the cottages | militia against militia, 40% harder | a tenth of the cottages burned |
@@ -126,11 +152,19 @@ Informers succeed by how many you have for each acre against the target's. They 
 away, spread dismay (weaker troops for a day), talk folk into leaving (slower growth and less tax for a day), fire its
 granaries, torch its cottages and hunt its informers. Each mission takes a day.
 
+A mission that wins strikes harder the more informers you have, compared with the target's: if you have twice as many for
+each acre, it lands twice over, as if you had made it again, and it can land three times at most, which is what a shire
+with no informers suffers. Scouting is the only one that doesn't grow. A lord may also **incite a revolt**: 20 of your own
+folk are drafted, and lost whether it works or not, and a won revolt kills a twentieth of the target's people.
+
 ### Pacts
 
-There are four kinds: a truce (any number), a fair-day pact (up to 2, 5% more taxes), a shield pact (up to 2, a fifth
-of the ally's army helps defend you) and a pact to stand aside (up to 3). Shires that share a pact may not attack each
-other while it binds, which is a day at least. Shires also trade goods in deals with no fee.
+A truce (any number), a fair-day pact (up to 2, 5% more taxes, and up to 5% more again the bigger your partner: a
+partner no larger than you gives the 5%, one twice your size the most), a scholars' pact (up to 2: each side gets a
+fifth of the points the other puts into learning, which is a point of the five a day brings), a shield pact (up to 2, a
+fifth of the ally's army helps defend you) and a pact to stand aside (up to 3, which also keeps a shield ally of yours
+out of a quarrel with a shire you have stood aside with). None of them may attack each other while it binds, a day at
+least. Shires trade goods in deals with no fee.
 
 ### Colours
 
@@ -141,40 +175,38 @@ and spring green). Players pick one on the Preferences page.
 
 The game has its own pictures, generated by Dragonsys from the prompts in
 [docs/images/shires.md](../../../docs/images/shires.md): a logo, a banner over the front page, and a small picture
-beside the land, each building, troop, informer's mission, attack and store. They sit beside the names and never
-replace them.
+beside the land, each building, troop, informer's mission, attack and store, the five kinds of learning included.
+They sit beside the names and never replace them.
 
 ### Still to come
 
 These need features the engine does not have yet (RealmForge's changes for them are listed in this repository's
 [docs/ENGINE_CHANGES.md](../../../docs/ENGINE_CHANGES.md)):
 
-- building, training, each trade deal, each pact offered and declaring war taking a day, while training informers
-  stays free (item 13);
-- morale, the income per head and learning shown on the status page (item 8);
-- keeps strengthening bowmen and trebuchets most (item 14);
-- inciting revolts with your own drafted folk, and missions whose effect grows with your informers (item 16);
-- the pact that shares a fifth of a partner's learning, fair-day pacts worth more with a bigger partner, and standing
-  aside overriding a shield pact (item 17);
-- protection that also stops a new shire trading (item 18);
-- tearing buildings down to free the acre (item 20);
-- worth, land and worth per acre ranked beside the score (item 24);
+- declaring war taking a day (item 13): the engine has no setting for it;
+- one day paying for a whole session of building or training (item 13): the engine charges a day for each order of one
+  kind of building or troop;
 - league play between servers, each server a nation with its own president (item 30): the fellowships here elect a warden and
   fight group attacks inside one server, and the engine does not yet connect servers.
+
+The numbers for the scholars' pact, what the keeps give bowmen and trebuchets, how hard a mission lands with more informers, the
+revolt and the bigger partner's fair-day bonus are mine, not recorded from the original, and wait for a test round.
 
 ## Computer players
 
 The server can run computer lords here. They build fields and cottages first, train militia and bowmen, trade and attack.
-They spend their days on a harvest (the most), digging, rallying and study, which the game's own rules keep to
-themselves, so `config.php` tells the computer what such a day is worth.
+They spend their days scouting for land, harvesting when the grain runs low, digging, rallying and studying. The game's
+own rules keep what a harvest, a dig or a day of study does to themselves, so `config.php` tells the computer what such
+a day is worth, and an `autoplay` line there tells it when the grain is low enough to need a harvest.
 
 The engine's own strategy declares the war this game requires before an attack and trains informers to cast the ops: a
 scouting of a rival now and then, and what hurts a rival for a lord who likes to fight. That is why the game has no
 strategy class of its own. The same strategy takes a fellowship's part in the newer play. A computer lord joins its
 allies' group attacks on a rival it would attack anyway, and opens one now and then on a stronger rival when enough of
 its fellowship could join. It votes for a warden (a raider or trader who stands votes for itself, a builder or turtle
-for the warden), and as warden it answers pact offers and offers peace or declares war on other fellowships. No play in
-this game ends a round, and the computer lords take their names from a list of shire names.
+for the warden), and as warden it answers pact offers and offers peace or declares war on other fellowships. The lords
+use the grain market too: one whose grain is running low buys some, and one with far more than it needs sells part of
+the surplus. No play in this game ends a round, and the computer lords take their names from a list of shire names.
 
 ## Based on The Arcadian Legends
 
@@ -190,14 +222,27 @@ The Arcadian Legends belongs to its author; this project is not affiliated with 
 
 ## State
 
-This is the build for the first release, `shires-v0.1.0`, on the `feature/shires` branch. The game is in `config.php`
-and its class, and it loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group attacks and
-nations need it). It has not had a test round yet, so the numbers may change.
+This is the build for its first release, `shires-v0.1.0`, on the `feature/shires` branch. The game is in `config.php`
+and its class, and it loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group attacks and nations need
+it). It has had simulated rounds with six computer lords over 42 days on three seeds, which is what set the computer
+lords' hints, the assault's share, the limits on being hit, the troops' wage and the grain market; the simulation itself
+is not part of the repository. The start, the day model, prices, troops' strength, the harvest, the mines, food, taxes,
+and the first three days' growth and income per head follow the original (the engine rounds food up where the original
+rounds down, so a shire eats a bushel more on some days, and the troops' wage takes a few silver more a day than the
+original's first days show).
 
-The start, the day model, prices, troops, the harvest, the mines, food, taxes, and the first three days' growth and
-income per head follow the original. The engine rounds food up where the original rounds down, so a shire eats a bushel
-more on some days. Cottage room, the tax's drag on growth, combat shares, missions, learning and keeps are my balance,
-and so are the group attacks' window, size and share and the warden's term. The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
+The rest is my balance: cottage room, the tax's drag on growth, combat shares, missions, learning and keeps, the group
+attacks' window, size and share and the warden's term. Among the combat shares, an assault takes a twentieth of the land
+rather than a tenth, since a tenth ground a few shires down for good in the test round, and a shire can be hit twice a
+day, the second blow from the same attacker at half strength.
+
+The wage and the grain market are new balance too. In the earlier rounds the top shires ended with one to two million
+silver they could not spend, because nothing cost enough once the buildings stood. With the wage and the market in, the
+silver left at the end is about half as much and the richest shire holds 0.9 to 1.6 million, the computer lords buy grain
+on the market a hundred times or so in a round and starve less often, and the best score is two to four times the worst.
+A lord who builds and does little else still ends with a good deal, since his days run out before his silver does.
+
+The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
@@ -217,10 +262,10 @@ format and every config section.
 | File | What it holds |
 |------|---------------|
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
-| `config.php` | Every game number, the shire's own rules included (`workdays`, `income`, `people`, `morale`, `research`, `forts`, `damage`, `idle`) |
-| `src/ShiresRuleset.php` | The rules of its own: work days, income per head, the tax's drag on growth, morale, learning, building on free acres, keeps, the attacks' damage and the unplayed day |
+| `config.php` | Every game number, the shire's own rules included (`workdays`, `income`, `people`, `morale`, `research`, `forts`, `missions`, `fair_day`, `damage`, `idle`) |
+| `src/ShiresRuleset.php` | The rules of its own: work days, income per head, the tax's drag on growth, what morale and learning do and the days of study, building on free acres, keeps (bowmen and trebuchets most), how hard a mission lands, the fair-day pact's bigger-partner bonus, worth for each acre, the attacks' damage and the unplayed day |
 | `lang/en.php` | The shire's wording |
-| `assets/` | The pictures, WebP: `logo.webp`, `banner.webp` and one icon for each land type, building, unit, op, attack and resource |
+| `assets/` | The pictures, WebP: `logo.webp`, `banner.webp`, `favicon.png` and one icon for each land type, building, unit, op, attack and resource |
 | `README.md` | This page |
 
 ## License

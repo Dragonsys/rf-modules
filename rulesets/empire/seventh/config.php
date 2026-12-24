@@ -62,17 +62,26 @@ return [
     ],
 
     // When two gods are left a final battle is fought (SeventhRuleset::fewRemain() and daily()); a round that began with
-    // fewer than two gods never ends this way. Joining closes once the round has had five gods and fewer than five are
+    // fewer than two gods never ends this way. Computer gods stop at three, and a round does not always get down to two, so
+    // `days_left` (RealmForge 0.7) asks fewRemain() every day in the last four days of a round that has an end date,
+    // however many gods are in play: with three or more it starts the final battle between the two strongest, who fight it
+    // for `seventh.final.days` days (three). The daily run is at midnight UTC, so one day more than the battle's days gives it
+    // room to finish before the end date, and the setting must be above them. The other gods stay in play and play on, but may not work a miracle
+    // on, banish or end a god in the battle. Joining closes once the round has had five gods and fewer than five are
     // left. A god founded after the third day is a late joiner, who starts with the number of followers set in `seventh.late`.
     'round' => [
-        'end' => ['remaining' => 2],
+        'end' => ['remaining' => 2, 'days_left' => 4],
         'join' => ['close_below' => 5, 'late' => ['after_day' => 3]],
     ],
 
     // Computer gods (RealmForge 0.6, docs/RULESETS.md#computer-players). src/SeventhStrategy.php plays every action of the
     // game with a god's judgment, from the god's own state (its miracles and peak, its enemies, its ally and the day it
-    // worked with it, the respect it has shown) and the rankings' respect and miracles: devising, an ally and a day's work
-    // with it, an enemy, respect, miracles and rests, and banishing and ending a god when the odds are good. It never plays what could end the round: banishing, ending and a
+    // worked with it, the respect it has shown) and the rankings' respect, miracles and final-battle day: devising, an ally and a day's work
+    // with it, an enemy, respect, miracles and rests, and banishing and ending a god when the odds are good. Every personality
+    // names an ally (the gods pair off by their numbers, so two computer gods name each other), the enemies go in the order of
+    // their strength and the bows in the same order, so the game is not asked for what it has just refused, and a god that was
+    // ended for good, which may not start again, plays nothing. During the final battle a god outside it aims no miracle, banishing
+    // or ending at the two fighting it, and one in it aims them only at the other. It never plays what could end the round: banishing, ending and a
     // miracle that could strike a god down are played only while enough gods are left that losing one does not bring the
     // round to its last two gods, which go to the final battle.
     // The hints below are for the engine's own strategy, which plays the actions blind and takes over if the class cannot be
@@ -129,7 +138,7 @@ return [
             'respect' => 'resource-respect.webp'],
     ],
 
-    // The rankings (the faiths) show respect, miracles and followers, without the engine's Land and Population: gods
+    // The rankings (the faiths) show respect, miracles, the day of the final battle and followers, without the engine's Land and Population: gods
     // hold neither (RealmForge 0.5.0, docs/RULESETS.md).
     'rankings' => ['hide' => ['land', 'population']],
 

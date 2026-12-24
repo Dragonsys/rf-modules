@@ -7,7 +7,7 @@
 | Key | `seventh` |
 | Version | 0.1.0-dev |
 | Family | empire |
-| Engine | RealmForge `^0.6 \|\| ^0.7` |
+| Engine | RealmForge `^0.7` |
 | Turn model | Daily turns |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -17,7 +17,8 @@ An optional, lighter game. Every player is a young god on a newly made world, an
 your strength and your score. Spend each day's actions resting to gather energy, learning greater miracles as your
 following grows, working miracles on your enemies to win their followers over, making allies and showing respect to gods
 stronger than you. A god with almost no followers can be banished, and a god with none can be ended for good. When only
-two gods remain, a final battle decides which of them the world worships.
+two gods remain, or the round's end date is near, a final battle between two gods decides which of them the world
+worships.
 
 ### A day of a god
 
@@ -35,8 +36,8 @@ starts the day and, when the time comes, fights the final battle. A new god star
 A god's **strength** is its followers, times 1 plus 2% for each respect and 4% for each miracle it has devised. Strength
 decides a banishing and the final battle.
 
-The rankings show respect, miracles and followers, and leave out the engine's Land and Population columns
-(`rankings.hide`, RealmForge 0.5.0).
+The rankings show respect, miracles and followers, plus the day of the final battle a god is on (0 for a god that is
+not in one), and leave out the engine's Land and Population columns (`rankings.hide`, RealmForge 0.5.0).
 
 ### The actions
 
@@ -79,15 +80,27 @@ followers: it works 75% of the time, and the god is struck down for good, never 
 
 A god **struck down** may start again from its page with 100 followers and 1 respect, keeping its energy, its miracles,
 its enemies and its ally. A god **cast into Hell** may start again with 1,000 followers instead. There is no limit to
-how often a god starts again, and no protection after it. A god that was **ended** cannot start again. A god that has
+how often a god starts again, and no protection after it. A god that was **ended** cannot start again (RealmForge 0.7 does not offer it a restart at all). A god that has
 not played for 14 days is struck down.
 
 When only two gods are left in play, a **final battle** begins and runs for 3 days, one day for each daily run. Each day
 both gods lose followers, the weaker more: each loses 25% times 2 times the other's share of both strengths, times a
 roll from 0.9 to 1.1, of its followers (at least one). It ends early if a god runs out of followers. The god with more
 followers left wins the round (then the one with more respect, then the older), and it is announced to the whole round.
+Both gods that fought it are marked **Finalist** in the round's final standings and in the Hall of Fame (RealmForge 0.7
+from dev 48d32c7; an older engine shows no mark).
 If a third god returns while the battle is on, the battle is called off. One god left in play wins at once; if none
 is left, the round ends with no winner.
+
+A round with an end date does not wait for the gods to thin out. In its last 4 days (`round.end.days_left`, RealmForge
+0.7) the engine looks at the round every day, however many gods are in play, and when more than two are the battle
+begins at once between the **two strongest** (by the strength above; the lower id first when they are level). Once begun
+it stays between those two, even if another god grows stronger meanwhile. The other gods are not in it. They keep their
+followers and stay in play, and they may go on as they like, but no god outside the battle can work a miracle on, banish
+or end a god in it, and the two in it cannot do those to anyone outside; the two may still strike each other. The daily
+run is at midnight UTC, so the three days of the battle are over before the end date. If one of the
+two leaves play while it goes on, it begins again between the two strongest that are left. A round with no end date has
+no last days, and only the two-left rule starts the battle there.
 
 A round closes to new gods when fewer than 5 are left. Gods founded after day 3 of the round start with 100 followers
 instead of 250, so a late arrival is not far behind an early one.
@@ -115,23 +128,35 @@ From RealmForge 0.6 the server can run computer gods here (older engines ignore 
 `config.php`). `src/SeventhStrategy.php` plays every action a god has:
 
 - A computer god reads its own state (its miracles and its peak, how many enemies it has named, its ally and the day it
-  last worked with it, and which gods it has shown respect to) and asks the game only for what it allows.
+  last worked with it, and which gods it has shown respect to) and asks the game only for what it allows. It cannot
+  see which god is which of its enemies, so it keeps to a fixed order and does not ask for the same thing twice.
 - It devises the next miracle as soon as its followers pay for it, except while it is so far under its peak that devising
   would make it forget its best one, and rests when its energy is low.
-- Gods pair off by their numbers, so two computer gods name each other ally once and work together once a day. A god
-  with an ally names no other, and does not work with it twice in a day. It bows to each stronger god it has no quarrel
-  with until it has shown respect to all of them, and it names the strongest other god an enemy while it may name more,
-  since a miracle needs one.
+- Gods pair off by their numbers, an odd number with the next (1 and 2, 3 and 4), so two computer gods name each other
+  ally once and work together once a day, whatever their personalities. When a god falls, the one whose twin it was pairs
+  with another god that has lost its twin. A day's work the game refuses means the pairs have changed, and the god names
+  its new partner. A god with an ally names no other, and does not work with it twice in a day.
+- It names the strongest other god that is not its ally an enemy while it may name more, since a miracle needs one, and
+  the next one it names is the next strongest, so it never names the same god twice. It bows to each stronger god it has
+  no quarrel with until it has shown respect to all of them, and it leaves out the gods it has already named enemies or
+  shown respect to, which are the first of the stronger gods, as it goes in the order of their strength.
 - It works its best miracle on an enemy when the strike is worth more than a rest, and holds back when it would waste
-  energy or the enemy is already down to nothing. The rankings do not show a god's number, so a god it has not just named
-  is only a guess, and it tries a miracle on one of those once in a step.
+  energy or the enemy is already down to nothing. A strike on a god far smaller than itself, or one far too big to
+  dent, is worth little, so the strong do not keep striking down the weak, who are left to grow. The rankings do not show
+  a god's number, so an enemy it has not just named is only a guess, from the order it names them in.
 - It banishes a god with few followers when the odds are good, reading the other god's respect and miracles from the
   rankings. It ends a god with none only when a failure, which sends it to Hell with a thousand followers, would cost it
   little.
+- While the final battle is on it leaves alone what the game would refuse. A god outside the battle aims no miracle,
+  banishing or ending at either of the two fighting it, and a god in the battle aims them only at the other. It tells who
+  is fighting from the day shown in the rankings, and the two in the battle keep striking each other. Everything else, such as
+  bowing, naming enemies and allies, and resting, goes on as before.
 
 A computer god never makes a play that could end the round. The round ends when two gods are left, so it plays a
-banishing, an ending or a miracle that could strike a god down only while at least two more gods than that remain. A
-miracle too weak to strike a god down is played whatever the count. Their names are the names of gods.
+banishing, an ending or a miracle that could strike a god down only while at least two more gods than that remain, which
+means that a round of computer gods alone stops at three, and reaches the final battle only through the round's last days,
+when the two strongest fight it. A miracle too weak to strike a god down is played whatever the count. A god that was ended for good may not start again, so its computer
+player plays nothing from then on. Their names are the names of gods.
 
 ## Based on On The Seventh Day
 
@@ -146,21 +171,24 @@ project is not affiliated with or endorsed by Randy Schad or ArenaSoft.
 
 ## State
 
-Playable on `dev`. The game lives in `config.php` and its class, and it loads on RealmForge 0.6 and 0.7. It hasn't had
-a test round yet, so the numbers may still change. It reaches `main` with its first release, tagged `seventh-v<version>`.
+Playable on `dev`. The game lives in `config.php` and its class, and it needs RealmForge 0.7, since the final
+battle in the last days (`round.end.days_left`) is new there and 0.6 refuses a config that has it. Simulated rounds
+of six computer gods tuned the computer players: after 42 days the gods are still level (the best has about a fifth of
+all the followers), and the game refuses about one move in thirty, none of them because of the final battle, which the
+gods outside it leave to the two fighting it. It hasn't had a round with people yet, so the numbers may still change. It reaches `main` with its first release, tagged `seventh-v<version>`.
 
 Where the engine does not reach, the game keeps its own books. An action sees only the two gods' states, never their
 names or the engine's treaties, so enemies, allies, the day's safety and the day of a pair's last work are kept in each
 god's own state, under a number the god is given the first time another god's action needs it. That is why the page
 counts enemies and allies rather than listing them, and why the round's news says that a god named an enemy without
 saying which one (the god it names is told). The final battle follows the engine's order of events: it first asks
-whether two gods are left, then runs the day. The design is in RealmForge's
+the game who is left (after a fall, and every day in the round's last days), then runs the day. The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
+   (`^0.7`: 0.7.x).
 2. Copy this folder to `rulesets/seventh/` on your server.
 3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
    release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested

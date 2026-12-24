@@ -26,7 +26,11 @@ return [
     'page.rankings' => 'Shire roll',
     'page.news' => 'The crier',
     'page.hall_of_fame' => 'Hall of Stewards',
+    // the shire roll: the score is the shire's worth, and worth for each acre sits beside the land
+    'ranking.score' => 'Worth',
+    'ranking.worth_per_acre' => 'Worth an acre',
     // treaty lines: each treaty's name already says what it is, so it isn't followed by the word for a treaty
+    'news.treaty_share' => 'Through your {term.treaty} with {empire}, a share of their {kind} came to you: {gains}.',
     'news.treaty_offered' => '{empire} proposes the {type}.',
     'news.treaty_signed' => '{first} and {second} signed the {type}.',
     'news.treaty_broken' => '{empire} ended the {type} with {other}.',
@@ -45,8 +49,10 @@ return [
     'event.population' => 'The shire\'s folk changed by {change} (cottages for {capacity}).',
     'event.unrest_worse' => 'Empty bellies grumble across the shire: it is now {level}.',
     'event.unrest_better' => 'Bread is back on every table: the shire is now {level}.',
-    'event.rallied' => 'You rode out among your folk and raised their spirits: morale is {morale}%.',
-    'event.studied' => 'Your scholars spent the day on {area}: it now gives {percent}%.',
+    'event.meter' => 'The {meter} of your folk changed by {change}, to {value}.',
+    'news.acted' => 'The day went to your studies: {action}.',
+    'news.mission_weight' => 'Your informers outnumbered theirs, and the {op} landed {times} times as hard.',
+    'error.learning_full' => 'Your scholars have nothing more to learn in {area}. Spend the day on another kind of learning.',
     'news.turns_auto' => 'Days you left unplayed were spent for you on the fields or in the mines: {turns} of them.',
     'news.founded' => 'A new shire takes its place in Arcady: {empire}.',
     'news.famine' => 'Famine: the granaries came up {short} bushels short, and {lost} folk were lost.',
@@ -57,6 +63,15 @@ return [
     // stores
     'resource.silver' => 'Silver',
     'resource.grain' => 'Grain (bushels)',
+    // the five kinds of learning, in points: five for each day of study, each worth a fifth of a percent
+    'resource.husbandry' => 'Learning in husbandry',
+    'resource.mining' => 'Learning in mining',
+    'resource.building' => 'Learning in building',
+    'resource.commerce' => 'Learning in commerce',
+    'resource.armoury' => 'Learning in the armoury',
+    'meter.morale' => 'Morale',
+    'meter.income' => 'Income per head (silver)',
+    'kind.learning' => 'learning',
 
     // land and buildings
     'land_type.acres' => 'Shire land',
@@ -83,11 +98,11 @@ return [
     'action.study_housing' => 'Study building',
     'action.study_trade' => 'Study commerce',
     'action.study_arms' => 'Study the armoury',
-    'area.fields' => 'husbandry',
-    'area.mines' => 'mining',
-    'area.housing' => 'building',
-    'area.trade' => 'commerce',
-    'area.arms' => 'the armoury',
+    'area.husbandry' => 'husbandry',
+    'area.mining' => 'mining',
+    'area.building' => 'building',
+    'area.commerce' => 'commerce',
+    'area.armoury' => 'the armoury',
 
     // war and spies
     'attack_type.assault' => 'Open assault',
@@ -102,10 +117,12 @@ return [
     'op.granary' => 'Fire the granaries',
     'op.torch' => 'Torch the cottages',
     'op.hunt' => 'Hunt their informers',
+    'op.incite' => 'Incite a revolt',
 
     // treaties
     'treaty.truce' => 'Truce',
     'treaty.fairs' => 'Fair-day pact',
+    'treaty.scholars' => 'Scholars\' pact',
     'treaty.shield' => 'Shield pact',
     'treaty.aside' => 'Pact to stand aside',
 
@@ -118,8 +135,8 @@ return [
     'hall.honour.armies' => 'Strongest host',
     'hall.honour.folk' => 'Most folk',
     // the shire's own rules in the Bonuses in force panel
-    'rule.learning:housing' => 'Learning in building',
-    'rule.learning:arms' => 'Learning in the armoury',
+    'rule.learning:building' => 'Learning in building',
+    'rule.learning:armoury' => 'Learning in the armoury',
     'rule.tax' => 'The tax rate',
     'rule.morale' => 'Morale',
     'rule.forts' => 'Keeps',

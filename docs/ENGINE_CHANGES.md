@@ -18,7 +18,8 @@ covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`
 text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics and numbers only, no
 names, text or data). Where two rulesets need the same thing, it is written once, as a general feature.
 
-Item 30 was checked again on 2026-12-21 against RealmForge's `dev` branch at 0.6.0-dev (24df60e).
+Item 30 was checked again on 2026-12-21 against RealmForge's `dev` branch at 0.6.0-dev (24df60e). Items 8, 13, 14, 16, 17, 18, 20
+and 24 were checked for `shires` on 2026-12-22 against `dev` at 0.7.0-dev (bd68aaf), whose engine code is 0.6.0's.
 
 Items 32 to 41 were added on 2026-12-16. They are the map gaps that the ideas in [RULESET_IDEAS.md](RULESET_IDEAS.md) (a
 LORD II-style explorer, Worldkampf '72, Dunewalker) run into, checked against the 0.5.0 plan's map (batches 3 and 4 in
@@ -470,6 +471,31 @@ shared tax, the weather) are balance, not recorded from the original.
 The numbers each of these needed beyond the original's (the pirate bands, the bombs and their prices, the overseer's
 tax, the bank, the discoveries, the draft and the net worth weights) are balance, not recorded from the original.
 
+**Used by `shires`** (checked on 2026-12-22 against RealmForge dev, bd68aaf, 0.7.0-dev; its README's "Still to come" list is
+down to what the engine does not do):
+
+- **8 (output and spending hooks, and meters):** morale and the income per head are `meters`, which the empire page shows;
+  rousing the folk is a focus action that moves the morale meter, which drifts back a point a day.
+- **13 (management that uses up a turn or a day):** `management` has `build`, `train`, `trade` and `treaty` at one day each.
+- **14 (battle detail):** the keeps' lift is a modifier on `defence` and, for bowmen and trebuchets, on `defence.<unit>`, taken
+  back out with `defencePower()` and `attackPower()` against the attacks the keeps do not hold against.
+- **16 (ops):** inciting a revolt is an op that costs `population` (drafted folk) and destroys population, and a won mission lands
+  harder with more informers through `opOutcome()`, which gets the informers' ratio.
+- **17 (treaties):** the scholars' pact is a treaty with `shares` of the `learning` kind (study is a ruleset action of that kind,
+  and each kind of learning a store of points), the fair-day pact's bigger-partner bonus is `treatyModifiers()`, and standing
+  aside has `blocks_defend`.
+- **18 (trade and protection gaps):** `protection.blocks` lists `trade`.
+- **20 (building and demolishing):** the engine's own demolish action, with `construction.refund` at 0.
+- **24 (net worth and extra ranking columns):** a `networth` section and a ranking column for worth an acre from
+  `rankingColumns()`; the shire roll names the score Worth, and the game keeps no separate net worth to repeat it.
+
+What the engine still lacks for `shires` (its README's "Still to come"):
+
+- **13, declaring war:** `management` has no `war` step, so declaring war costs no day.
+- **13, orders:** each order for one kind of building or troop costs its own day, where the original charges one day for a
+  whole session. A session that bundles several orders would close this. Informers take a day to train like any troop,
+  where the original's are free; that's on purpose, so it needs nothing from the engine.
+
 ## What each ruleset does itself
 
 So the engine doesn't build them, these live in the rulesets' own classes, with 0.1's hooks or with the items above:
@@ -489,8 +515,11 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
   deposits in `opOutcome()`; the overseer's calm-empire shares; the black market in `offersFor()`. Still its own:
   battle points in the score and the food market's holdings rule.
 - **`shires`:** farming and mining only on their days through `modifier()`; per-head income climbing toward a ceiling;
-  tax slowing growth and famine crumbling the county; morale (item 8); five research areas; buildings that need a free
-  acre (`cannotBuild()`); the four special attacks' damage in `battleOutcome`; auto-play by days of food.
+  tax slowing growth and famine crumbling the county; what morale and the five kinds of learning do; buildings that need a free
+  acre (`cannotBuild()`); the keeps' lift and what they add for bowmen and trebuchets (`modifier()`, `attackPower()`,
+  `defencePower()`); the four special attacks' damage in `battleOutcome`; how hard a won mission lands (`opOutcome()`); the
+  fair-day pact's bigger-partner bonus (`treatyModifiers()`); worth an acre (`rankingColumns()`); a full kind of learning refused
+  (`perform()`); auto-play by days of food.
 - **`cornerkings`:** cooks and the vendor's state in `extra`; every price and chance in its own config section; daily
   profit as the score; sabotage's poor business as a timed modifier; examining a rival as an item-10 action.
 - **`seventh`:** followers, energy and respect as resources; miracle power from followers against the target's, and
@@ -500,7 +529,7 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
 
 What each ruleset still waits on:
 
-- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play. Offers and events (27) and the
+- **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play (`shires` lacks a day for declaring war, item 13). Offers and events (27) and the
   lottery (29), both built in RealmForge's dev branch, add fidelity. Group attacks and nations (30), also built there, are on in
   `baronies`, `glassfalcon` and `shires`; only play between servers is left.
 - **`cornerkings`:** nothing in the engine; its casino is written, the shared `casino` module (12, 25 and 29 are built in

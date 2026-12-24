@@ -23,12 +23,13 @@ Sources:
 |------|---------------------------|------|
 | `logo` | In the header, before the game's name | (one picture) |
 | `banner` | At the top of the front page and the Round page; plays the part of the original's title screen | (one picture) |
+| `favicon` | The icon in the browser's tab: the logo, scaled to a 256 px PNG | one picture |
 | `land_types` | In the land table and the settle form | `acres` |
 | `buildings` | In the buildings table and the queue | `cottage`, `field`, `mine`, `market`, `keep` |
 | `units` | In the forces table, the unit pickers of the War page and the market's goods | `militia`, `lancer`, `bowman`, `trebuchet`, `informer` |
-| `ops` | In the War page's books, reports and outcomes | `scout`, `desert`, `dishearten`, `unsettle`, `granary`, `torch`, `hunt` |
+| `ops` | In the War page's books, reports and outcomes | `scout`, `desert`, `dishearten`, `unsettle`, `granary`, `torch`, `hunt`, `incite` |
 | `attack_types` | In the War page's reports, outcomes and outgoing attacks | `assault`, `raid`, `harry`, `burn`, `bombard` |
-| `resources` | In the stores, the round pools and the market's goods | `silver`, `grain` |
+| `resources` | In the stores, the round pools and the market's goods | `silver`, `grain`, and the five kinds of learning: `husbandry`, `mining`, `building`, `commerce`, `armoury` |
 
 The ruleset has no races and no map terrain, so `races` and `terrain` stay empty.
 
@@ -49,7 +50,7 @@ and 1024 px a side (2400 for the banner), at most 300 images. All files are WebP
 
 ## Prompts
 
-### `logo.webp` — Logo (slot `logo`)
+### `logo.webp` — Logo (slot `logo`, and `favicon.png`)
 
 A simple emblem: a small round shield in meadow green with a single hawthorn tree on it, and a pale cream hill below
 the tree. Flat, bold shapes that still read at 32 px. Square, transparent background.
@@ -150,6 +151,11 @@ background.
 A lantern held high lighting a hooded figure who is caught crouching behind a barrel, with long shadows. Centred,
 transparent background.
 
+### `op-incite.webp` — Incite a revolt (slot `ops`, key `incite`)
+
+A villager standing on an upturned crate with a pitchfork raised high, and three small villagers with torches and
+hoes gathered below him in front of a cottage. Centred, transparent background.
+
 ### `attack-assault.webp` — Open assault (slot `attack_types`, key `assault`)
 
 Two crossed swords over a small round shield, with a few arrows in the ground below. Bold, centred, transparent
@@ -184,3 +190,28 @@ transparent background.
 
 A burlap sack of grain tied at the neck, with a bound golden sheaf of wheat leaning against it. Centred, transparent
 background.
+
+### `resource-husbandry.webp` — Learning in husbandry (slot `resources`, key `husbandry`)
+
+A closed leather-bound book in meadow green with a plain cord around it, a small golden sheaf of wheat and a spade
+resting on top. No writing on the book. Centred, transparent background.
+
+### `resource-mining.webp` — Learning in mining (slot `resources`, key `mining`)
+
+A closed leather-bound book in meadow green with a plain cord around it, a pickaxe and a lump of silvery ore resting
+on top. No writing on the book. Centred, transparent background.
+
+### `resource-building.webp` — Learning in building (slot `resources`, key `building`)
+
+A closed leather-bound book in meadow green with a plain cord around it, a mason's trowel and a small stack of stone
+blocks resting on top. No writing on the book. Centred, transparent background.
+
+### `resource-commerce.webp` — Learning in commerce (slot `resources`, key `commerce`)
+
+A closed leather-bound book in meadow green with a plain cord around it, a small set of balance scales and a few
+silver coins resting on top. No writing on the book. Centred, transparent background.
+
+### `resource-armoury.webp` — Learning in the armoury (slot `resources`, key `armoury`)
+
+A closed leather-bound book in meadow green with a plain cord around it, a plain iron helm and a short sword resting
+on top. No writing on the book. Centred, transparent background.

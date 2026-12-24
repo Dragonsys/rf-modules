@@ -66,7 +66,7 @@ $s = $r->newEmpire([]);
 $v = $r->vendor($s);
 check('start: cash and permits', [$s->resource('cash'), $s->resource('permits')], [1000, 0]);
 check('start: style, stand, place, cooks, hires', [$v['style'], $v['street'], $r->place($v['at']), $v['cooks'], $v['hires']], [1, 0, '1st & Main', [], 0]);
-check('start: score is the daily profit', $r->score($s), 1000);
+check('start: score is the worth, which is the cash', $r->score($s), 1000);
 check('the ranking column is the cooks, even for nothing', $r->rankingColumns(new EmpireState()), ['cooks' => 0]);
 
 /** Run an action with known dice; returns the result and the dice, which must all be used. */
@@ -112,8 +112,8 @@ check('stand prices', [$r->standPrice(1), $r->standPrice(10), $r->standPrice(99)
 check('streets are named', array_map([$r, 'place'], [1, 2, 3, 4, 11, 12, 13, 14, 21, 22, 23, 99]),
     ['1st & Main', '2nd & Main', '3rd & Main', '4th & Main', '11th & Main', '12th & Main', '13th & Main', '14th & Main', '21st & Main',
         '22nd & Main', '23rd & Main', '99th & Main']);
-// 4,000 x n x n: item 2 is $16,000, item 10 is $400,000
-check('style prices', array_map([$r, 'stylePrice'], [2, 3, 4, 10]), [16000, 36000, 64000, 400000]);
+// 2,000 x n x n: item 2 is $8,000, item 10 is $200,000
+check('style prices', array_map([$r, 'stylePrice'], [2, 3, 4, 10]), [8000, 18000, 32000, 200000]);
 check('ten style items, each named', [count($r->styleItems()), array_filter($r->styleItems(), static fn (string $k): bool => !isset((require "$dir/cornerkings/lang/en.php")["style.$k"]))], [10, []]);
 
 $o = act($r, 'stand', $s, null, ['amount' => 3]);   // 60 x 9 = 540: $1,000 - $540
@@ -134,12 +134,12 @@ check('a vendor with $59 can afford no street', refused($r, 'stand', vendor($r, 
 check('the same street is refused', refused($r, 'stand', $rich, null, ['amount' => 3])[0], 'same_street');
 check('streets run from 1 to 99', [refused($r, 'stand', $rich, null, ['amount' => 0])[0], refused($r, 'stand', $rich, null, ['amount' => 100])[0]], ['bad_count', 'bad_count']);
 
-$o = act($r, 'style', vendor($r, 20000));   // item 2: $16,000
-check('buy style item 2', [$o->self->resource('cash'), $r->vendor($o->self)['style'], $o->result['level'], $o->result['style']], [4000, 2, 2, 'neckerchief']);
+$o = act($r, 'style', vendor($r, 20000));   // item 2: $8,000
+check('buy style item 2', [$o->self->resource('cash'), $r->vendor($o->self)['style'], $o->result['level'], $o->result['style']], [12000, 2, 2, 'neckerchief']);
 check('style costs cash', refused($r, 'style', $s)[0], 'not_enough');
 check('style stops at the last item', refused($r, 'style', vendor($r, 9999999, 10))[0], 'style_maxed');
-$o = act($r, 'style', vendor($r, 500000, 9));   // item 10: $400,000
-check('the last style item', [$o->self->resource('cash'), $r->vendor($o->self)['style']], [100000, 10]);
+$o = act($r, 'style', vendor($r, 250000, 9));   // item 10: $200,000
+check('the last style item', [$o->self->resource('cash'), $r->vendor($o->self)['style']], [50000, 10]);
 
 $o = act($r, 'permits', vendor($r, 100), null, ['amount' => 8]);   // 8 x $12 = $96
 check('buy 8 health permits', [$o->self->resource('cash'), $o->self->resource('permits'), $o->result['sum']], [4, 8, 96]);
@@ -314,14 +314,14 @@ $o = act($r, 'lookup', $me, $s);
 check('look up: a vendor with nothing', [$o->result['did'], $o->result['standing'], $o->result['place'], $o->result['cooks']], ['lookup_nocooks', 'none', '1st & Main', 0]);
 
 // ---------------------------------------------------------------- winning
-$ready = vendor($r, 4000000, 10);
+$ready = vendor($r, 1000000, 10);
 $o = act($r, 'dine', $ready);
 check('buying the diner ends the round with the vendor as its winner', [$o->self->resource('cash'), $o->endRound, $o->news[0]['event']],
     [0, ['winner' => 'self', 'reason' => 'diner_bought'], 'diner_bought']);
-check('the diner needs $4,000,000', refused($r, 'dine', vendor($r, 3999999, 10)), ['diner_cash', ['need' => 4000000, 'have' => 3999999]]);
-check('and the best style item', refused($r, 'dine', vendor($r, 5000000, 9))[0], 'diner_style');
-check('and no cooks', refused($r, 'dine', vendor($r, 5000000, 10, 3, 0, [['Ann', 300, 8]]))[0], 'diner_cooks');
-$o = act($r, 'dine', vendor($r, 4500000, 10, 3));
+check('the diner needs $1,000,000', refused($r, 'dine', vendor($r, 999999, 10)), ['diner_cash', ['need' => 1000000, 'have' => 999999]]);
+check('and the best style item', refused($r, 'dine', vendor($r, 2000000, 9))[0], 'diner_style');
+check('and no cooks', refused($r, 'dine', vendor($r, 2000000, 10, 3, 0, [['Ann', 300, 8]]))[0], 'diner_cooks');
+$o = act($r, 'dine', vendor($r, 1500000, 10, 3));
 check('the stand does not matter, and change stays', [$o->self->resource('cash'), $o->endRound['winner']], [500000, 'self']);
 
 // ---------------------------------------------------------------- going broke
@@ -331,8 +331,26 @@ check('a stand keeps a vendor in', $r->defeated(vendor($r, 0, 1, 1)), null);
 check('so does a cook', $r->defeated(vendor($r, 0, 1, 0, 0, [['Ann', 300, 8]])), null);
 
 // ---------------------------------------------------------------- the score
-// cash 1,000 + 300 x 8 + 400 x 10 = 7,400 (what the cooks ask for their hours, not what they earn)
-check('score is cash plus what the cooks ask', $r->score(vendor($r, 1000, 1, 3, 0, [['Ann', 300, 8], ['Bea', 400, 10]])), 7400);
+// cash 1,000 + 300 x 8 + 400 x 10 = 7,400 (what the cooks ask for their hours, not what they earn), plus what the vendor put
+// into its stand and style: the stand at 3rd & Main is $540, style items 2 and 3 are $8,000 and $18,000
+$cooked = [['Ann', 300, 8], ['Bea', 400, 10]];
+check('score is cash plus what the cooks ask, plus the stand', $r->score(vendor($r, 1000, 1, 3, 0, $cooked)), 7400 + 540);
+check('and the style items bought', $r->score(vendor($r, 1000, 3, 3, 0, $cooked)), 7400 + 540 + 8000 + 18000);
+check('the style item a vendor starts with was never bought, so it adds nothing',
+    [$r->invested($r->vendor(vendor($r, 0, 1, 0))), $r->invested($r->vendor(vendor($r, 0, 2, 0)))], [0, 8000]);
+// buying is a swap of cash for worth, so the score does not drop when a vendor buys an item or a stand late in the round
+$rich = vendor($r, 500000, 4, 20, 0, $cooked);
+$before = $r->score($rich);
+check('buying the next style item leaves the score as it was', $r->score(act($r, 'style', $rich)->self), $before);
+// 60 x 90 x 90 = $486,000, and the old stand ($24,000) sells back for $12,000
+check('moving to a dearer stand costs the score only what the old one does not sell back for',
+    $r->score(act($r, 'stand', $rich, null, ['amount' => 90])->self), $before - 12000);
+check('a stand wrecked by sabotage takes its price off the score', $r->score(act($r, 'sabotage', vendor($r, 5000, 4, 3), $rich, [], [0.3])->target), $before - 24000);
+// the diner is the dearest thing in the game after the style items: it costs more than the last item, and the whole climb
+// (items 2 to 10 and the diner) stays under what a strong vendor with a full stable can have saved in a long round
+$diner = (int)$r->corner()['diner']['price'];
+$climb = $diner + array_sum(array_map([$r, 'stylePrice'], range(2, 10)));
+check('the diner costs more than the last style item, and the climb is 1.5 to 2 million', [$diner > $r->stylePrice(10), $climb >= 1500000 && $climb <= 2000000], [true, true]);
 check('ranking column: the cooks', $r->rankingColumns(vendor($r, 1000, 1, 3, 0, [['Ann', 300, 8], ['Bea', 400, 10]])), ['cooks' => 2]);
 check('which cooks the permits cover', array_map(static fn (int $n): bool => CornerKingsRuleset::covered(2, $n), [1, 2, 3]), [true, true, false]);
 
@@ -437,7 +455,7 @@ check('a look-up is worded', $words->t('did.lookup_nocooks', $lookups[1]->result
 check('the engine\'s own line for a refusal is used', $words->t('error.not_enough', ['resource' => 'cash', 'need' => 6000, 'have' => 1000]),
     'You need 6,000 Cash but have 1,000.');
 check('the wording of the refusals this game adds', array_values(array_filter(array_map(static fn (string $k): string => $words->t("error.$k",
-    ['place' => '3rd & Main', 'max' => 4, 'number' => 4, 'need' => 4000000, 'have' => 1]), ['same_street', 'style_maxed', 'need_stand', 'hire_full',
+    ['place' => '3rd & Main', 'max' => 4, 'number' => 4, 'need' => 1000000, 'have' => 1]), ['same_street', 'style_maxed', 'need_stand', 'hire_full',
     'hire_limit', 'no_such_cook', 'target_no_cooks', 'target_no_stand', 'diner_cash', 'diner_style', 'diner_cooks']),
     static fn (string $l): bool => preg_match('/\{[A-Za-z_.:]+\}/', $l) === 1)), []);
 
@@ -452,7 +470,7 @@ $csrf = new class ($session) extends Csrf {
 $view = new View(['lang' => $words, 'csrf' => $csrf, 'rules' => $r], "$dir/cornerkings/views");
 $heads = rankingHeadings($r, $view, ['cooks' => 2]);
 if ($heads !== null) {
-    check('the rankings show cooks and the daily profit, with no land or population', $heads, ['#', 'Vendor', 'Cooks', 'Daily profit']);
+    check('the rankings show cooks and the worth, with no land or population', $heads, ['#', 'Vendor', 'Cooks', 'Worth']);
 }
 $empire = new Empire(1, 1, 1, 'Tasty Tom', vendor($r, 7700, 4, 12, 2, [['Ann', 300, 8], ['Bea', 310, 10], ['Cy', 320, 10]], 2), turns: 310, score: 9999);
 $shown = [
@@ -464,7 +482,7 @@ $shown = [
 $page = $view->render('empire/show', $shown, null);
 check('the vendor page shows the stand, the style, the permits, the hires and the cooks',
     array_map(static fn (string $t): bool => str_contains($page, $t), ['12th &amp; Main', 'Cook&#039;s cap', '(item 4 of 10)', 'Hires today</dt><dd>2 of 4 (2 left)',
-        'Ann', 'Bea', 'Cy', 'Covered by a permit', 'Not covered', 'Daily profit</dt><dd>$9,999', 'Since your last visit', 'Ann took in $2,000.',
+        'Ann', 'Bea', 'Cy', 'Covered by a permit', 'Not covered', 'Worth</dt><dd>$9,999', 'Since your last visit', 'Ann took in $2,000.',
         'It is 6:10 PM on the street', 'value="cook_3"']),
     array_fill(0, 14, true));
 check('the vendor page names no land, people or buildings', array_map(static fn (string $t): bool => str_contains($page, $t), ['acres', 'Population', 'Buildings', 'Forces']),
@@ -557,7 +575,7 @@ if (method_exists($r, 'editorFields') && class_exists(\RealmForge\Engine\EditorC
     check('editor: one cook\'s name, rate and hours', $r->vendor($one)['cooks'][1], ['name' => "O'Neil", 'rate' => 250, 'hours' => 9]);
     check('editor: the first cook is untouched', $r->vendor($one)['cooks'][0], ['name' => 'Ana', 'rate' => 300, 'hours' => 8]);
     // what the rest of the class expects of the state: the score, the ranking, letting a cook go, a night
-    check('editor: the score and the ranking follow', [$r->score($more), $r->rankingColumns($more)], [5000 + 2400 + 4000 + 2880 + 2880, ['cooks' => 4]]);
+    check('editor: the score and the ranking follow', [$r->score($more), $r->rankingColumns($more)], [5000 + 2400 + 4000 + 2880 + 2880 + 2940 + 8000 + 18000, ['cooks' => 4]]);
     check('editor: a cook added here can be let go', cooks($r, act($r, 'release', $more, null, ['item' => 'cook_4'])->self), ['Ana', 'Bo', 'Rosa']);
     $night = $r->nightly($more, new TickContext(random: new Dice([0.5, 800, 0.5, 800, 0.5, 800, 0.5, 800, 0, 0, 0, 0]), nightly: true));
     check('editor: a night works with the new cooks', [count($r->vendor($night->state)['cooks']), $r->vendor($night->state)['hires']], [4, 0]);
@@ -709,12 +727,12 @@ if (computerEngine($r)) {
         [0, true]);
     check('a vendor with a stand hires in the evening', $count($sweep($cart(30000, 8, 4, 7), [30000], [0], ['builder']), 'hire') > 0, true);
     // style: the next item only when it can be paid, never once it has them all
-    check('style: not with 15,999 (the second item is 16,000), yes with 16,000, none once it owns the last, none with no stand',
-        [$count($sweep($cart(15999, 8, 4, 7), [30000], [0]), 'style'), $count($sweep($cart(16000, 8, 4, 7), [30000], [0]), 'style') > 0,
+    check('style: not with 7,999 (the second item is 8,000), yes with 8,000, none once it owns the last, none with no stand',
+        [$count($sweep($cart(7999, 8, 4, 7), [30000], [0]), 'style'), $count($sweep($cart(8000, 8, 4, 7), [30000], [0]), 'style') > 0,
             $count($sweep($cart(900000, 8, 4, 7, style: 10), [30000], [0]), 'style'), $count($sweep($cart(30, 8, 4, 0), [30000], [0]), 'style')], [0, true, 0, 0]);
-    check('...at most two items in a step, and the next one comes from what it owns (the third, not the second, with two owned and 36,000)',
-        [$busiest($sweep($cart(900000, 8, 4, 7, worth: 1000), [30000], [0]), 'style'), $count($sweep($cart(35999, 8, 4, 7, style: 2, worth: 1000), [30000], [0]), 'style'),
-            $count($sweep($cart(36000, 8, 4, 7, style: 2, worth: 1000), [30000], [0]), 'style') > 0], [2, 0, true]);
+    check('...at most two items in a step, and the next one comes from what it owns (the third, not the second, with two owned and 18,000)',
+        [$busiest($sweep($cart(900000, 8, 4, 7, worth: 1000), [30000], [0]), 'style'), $count($sweep($cart(17999, 8, 4, 7, style: 2, worth: 1000), [30000], [0]), 'style'),
+            $count($sweep($cart(18000, 8, 4, 7, style: 2, worth: 1000), [30000], [0]), 'style') > 0], [2, 0, true]);
     // the round: the diner is never bought, whatever the vendor holds, and no cook is let go
     $runs = [];
     foreach ([[0, 0], [20, 24], [8, 12]] as [$cooks, $permits]) {

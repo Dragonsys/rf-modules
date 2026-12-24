@@ -20,7 +20,8 @@ use RealmForge\Rulesets\RulesetInterface;
  * items, its cooks and the hires it has made today), and the view carries its cash, its permits, its worth and the minutes
  * it has left. It asks the game only for what it can pay and what the game allows, so a move is not refused for a stand it
  * cannot afford, a style item it already owns or a hire it may not make. A rival is read from the rankings: its worth and its
- * number of cooks (a rival's cash is what its worth leaves after its cooks), which is all a vendor can see of another cart.
+ * number of cooks (a rival's cash is what its worth leaves after its cooks, which reads a little high for a vendor that has built
+ * much, since its stand and style count in its worth too), which is all a vendor can see of another cart.
  *
  * What it plays, in this order (the minutes of the evening are what it has):
  * - A stand: the dearest street it can pay for on its first evening (leaving the price of a few permits), a new one after
@@ -197,7 +198,8 @@ final class CornerKingsStrategy implements ComputerStrategy
         if ($targets === [] || $left < 5) {
             return;
         }
-        // a rival's cash is its worth less what its cooks ask, each at what a new cook asks for her hours on average
+        // a rival's cash is taken to be its worth less what its cooks ask, each at what a new cook asks for her hours on average (its stand and
+        // style are in the worth too, which the rankings do not separate, so this reads high for a vendor that has built much)
         $corner = $rules->corner();
         $hire = $corner['cooks'];
         $ask = ((int)$hire['rate'][0] + (int)$hire['rate'][1]) / 2 * (array_sum($hire['hours']) / count($hire['hours']));

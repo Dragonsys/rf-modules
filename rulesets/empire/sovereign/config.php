@@ -134,15 +134,19 @@ return [
             'antipollution' => $planet(0),
             'ruin' => ['start' => 0, 'housing' => 0, 'settle' => false],
         ],
-        // The planet market: 1,409 credits plus 16 for each planet the buyer holds (1,841 at 27, 1,873 at 29).
+        // The planet market: 1,031 credits plus 30 for each planet the buyer holds, so a planet still costs 1,841 at 27 as
+        // in the original (1,409 plus 16 for each planet held) but 10,000 at 300 and 25,000 at 800. The engine's price is a
+        // straight line in the buyer's planets, so the steeper slope is the only way to make a big empire pay more. It is
+        // my balance: with the original's 16 the computer rulers ended a round with 25 to 35 million credits and nothing
+        // to spend them on, while at 40 one poor empire in a test round bought itself into unpaid bills.
         // It opens with 300 and gains 100 a day (balance: at 300 a day the computer rulers outgrew their farms and their
         // upkeep); a protected newcomer may always buy 100 in all.
         'market' => [
             'stock' => 300,
             'max_stock' => 3000,
             'refill_per_day' => 100,
-            'price' => 1409,
-            'price_per_acre' => 16,
+            'price' => 1031,
+            'price_per_acre' => 30,
             'max_per_turn' => 1000,
             'starter_acres' => 100,
         ],
@@ -311,16 +315,28 @@ return [
     // with 50,000 credits and takes 3% on top of every empire's upkeep (the rate drifts between 1% and 6% a day); each
     // day 30% of it is shared out among the empires, a calm empire drawing more than a restless one (`overseer_share`), and it
     // pays the day's Sovereign's Purse. The bank turns credits into safe deposits (1% each way), pays 1% a day on them (up
-    // to 50,000 a payment), and sells a five-day bond paying 10% at the end, rising half a point for each 100,000 in the
-    // overseer's pool (8% to 20%): credits in a bond are out of everybody's reach. Balance, not recorded.
+    // to 50,000 a payment), and sells three holdings: a three-day note, a five-day bond and a seven-day long bond. Credits
+    // in any of them are out of everybody's reach, which is what they are for, so they pay little: about a seventh of a
+    // percent a day, 0.4%, 0.7% and 1% at the end of the term, each rising a little for every 100,000 in the overseer's
+    // pool (up to 0.6%, 1% and 1.5%). Balance, not recorded. A single bond that paid 10% in five days, rising to 20%, would
+    // be a money machine once the computer rulers hold a hundred million credits in bonds. Those rulers (the engine's own
+    // strategy, docs/RULESETS.md#computer-players) put what they have to spare into every holding of seven days or less
+    // that they do not hold yet, half of what is left each time, so three kinds keep most of a hoard in the bank, safe
+    // from raids, until the terms end. Nothing in `computer` is needed for that.
     'pools' => ['overseer' => ['resource' => 'credits', 'start' => 50000]],
     'shared_tax' => ['pool' => 'overseer', 'of' => 'upkeep', 'rate' => 0.03, 'min' => 0.01, 'max' => 0.06, 'drift' => 0.005,
         'payout' => 0.3, 'weight' => 'equal'],
     'bank' => [
         'accounts' => ['savings' => ['from' => 'credits', 'to' => 'deposits', 'rate' => 1, 'fee' => 0.01]],
         'interest' => ['deposits' => ['rate' => 0.01, 'every' => 24, 'cap' => 50000]],
-        'holdings' => ['bond' => ['resource' => 'credits', 'term' => 5, 'rate' => 0.10,
-            'floats' => ['pool' => 'overseer', 'per' => 100000, 'step' => 0.005, 'min' => 0.08, 'max' => 0.2]]],
+        'holdings' => [
+            'note' => ['resource' => 'credits', 'term' => 3, 'rate' => 0.004,
+                'floats' => ['pool' => 'overseer', 'per' => 100000, 'step' => 0.0005, 'min' => 0.003, 'max' => 0.006]],
+            'bond' => ['resource' => 'credits', 'term' => 5, 'rate' => 0.007,
+                'floats' => ['pool' => 'overseer', 'per' => 100000, 'step' => 0.001, 'min' => 0.005, 'max' => 0.01]],
+            'long_bond' => ['resource' => 'credits', 'term' => 7, 'rate' => 0.01,
+                'floats' => ['pool' => 'overseer', 'per' => 100000, 'step' => 0.0015, 'min' => 0.008, 'max' => 0.015]],
+        ],
     ],
 
     // The insurgency ladder, from best to worst (effects in `ladder` below)

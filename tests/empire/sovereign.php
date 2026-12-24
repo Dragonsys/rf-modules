@@ -286,9 +286,21 @@ $prize = $r->daily(new World(), [1 => ['state' => $s, 'score' => 10, 'networth' 
     2 => ['state' => $s, 'score' => 5, 'networth' => 0, 'name' => 'B']], $mid);
 check('the purse comes out of the fund', [count($prize), $prize[0]['empire'], $prize[0]['pools'], $prize[0]['resources']], [1, 1, ['overseer' => -25000], []]);
 $bank = $r->feature('bank');
-check('the bank', [$bank['accounts']['savings'], $bank['interest']['deposits'], $bank['holdings']['bond']],
-    [['from' => 'credits', 'to' => 'deposits', 'rate' => 1, 'fee' => 0.01], ['rate' => 0.01, 'every' => 24, 'cap' => 50000],
-        ['resource' => 'credits', 'term' => 5, 'rate' => 0.1, 'floats' => ['pool' => 'overseer', 'per' => 100000, 'step' => 0.005, 'min' => 0.08, 'max' => 0.2]]]);
+check('the bank', [$bank['accounts']['savings'], $bank['interest']['deposits']],
+    [['from' => 'credits', 'to' => 'deposits', 'rate' => 1, 'fee' => 0.01], ['rate' => 0.01, 'every' => 24, 'cap' => 50000]]);
+// Three holdings (a note, a bond and a long bond) of 3, 5 and 7 days. The computer rulers put spare credits into each holding
+// of 7 days or less that they do not hold yet, so three kinds keep most of a hoard in the bank. They pay little, so the
+// interest cannot feed a hoard: a day's worth stays under a quarter of a percent, at the top of the rate too, and under the
+// 1% a day that deposits pay
+$held = $bank['holdings'];
+check('three holdings', [array_keys($held), array_column($held, 'term'), array_column($held, 'resource')],
+    [['note', 'bond', 'long_bond'], [3, 5, 7], ['credits', 'credits', 'credits']]);
+check('holdings the computer rulers can buy', array_map(static fn(array $h): bool => $h['term'] <= 7, $held), ['note' => true, 'bond' => true, 'long_bond' => true]);
+check('holdings pay little', array_map(static fn(array $h): array => [$h['rate'], $h['floats']['min'], $h['floats']['max']], $held),
+    ['note' => [0.004, 0.003, 0.006], 'bond' => [0.007, 0.005, 0.01], 'long_bond' => [0.01, 0.008, 0.015]]);
+check('no holding pays a quarter of a percent a day', array_filter($held, static fn(array $h): bool => $h['floats']['max'] / $h['term'] >= 0.0025), []);
+check('each rate sits between its bounds and floats with the overseer\'s fund', array_filter($held, static fn(array $h): bool =>
+    $h['floats']['min'] > $h['rate'] || $h['rate'] > $h['floats']['max'] || $h['floats']['pool'] !== 'overseer'), []);
 check('deposits are safe', [$r->resources()['deposits']['safe'], $r->resources()['deposits']['trade']], [true, false]);
 
 // The laboratories' discoveries: one roll of the dice (the chance is 0.4% for each laboratory world a year), a second
@@ -358,6 +370,14 @@ check('score counts the fleets', [$r->score($s), $r->score($s->with(['units' => 
 $cfg = Rulesets::load('sovereign', $dir);
 check('protection and the supply of planets and food', [$cfg['pace']['protection_turns'], $cfg['land']['market']['refill_per_day'],
     $cfg['land']['market']['starter_acres'], $cfg['market']['food']['refill_per_day']], [30, 100, 100, 25000]);
+// The price of a planet is a straight line in the planets the buyer holds (the engine's LandService::price): 1,031 credits
+// plus 30 for each. That is the original's 1,841 at 27, then 10,031 at 300 and 25,031 at 800; the original's 16 a planet
+// left the computer rulers with 25 to 35 million credits and nothing to spend them on
+$planets = $cfg['land']['market'];
+$cost = static fn(int $held): int => (int)ceil($planets['price'] + $planets['price_per_acre'] * $held - 1e-9);
+check('the planet price', [$planets['price'], $planets['price_per_acre'], $cost(27), $cost(300), $cost(800)], [1031, 30, 1841, 10031, 25031]);
+check('a planet costs what it did for a new empire and much more for a big one', [$cost(27) === 1409 + 16 * 27, $cost(800) > 1.5 * (1409 + 16 * 800)],
+    [true, true]);
 // Net worth beside the score (18 a planet, a hundredth of each credit and deposit, each craft at its price over a hundred, a
 // mothership worth 5,000): 27 planets 486 + 10,000 credits 100 = 586; 100 marines add 140, 50,000 deposits 500
 check('net worth', [$r->networth($s), $r->networth($s->with(['units' => ['soldier' => 100]])),

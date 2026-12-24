@@ -196,7 +196,7 @@ final class Casino extends Module
         $open = $db->fetchOne("SELECT game, stake, shown, moves FROM $games WHERE empire_id = :e AND back IS NULL ORDER BY game_id DESC LIMIT 1", ['e' => $empire]);
         if ($open !== null) {
             $actions = array_filter(explode(',', (string)$open['moves']), static fn(string $a): bool => isset(Rules::ACTIONS[$a]));
-            $data['open'] = ['title' => self::titleOf((string)$open['game']), 'stake' => (int)$open['stake'],
+            $data['open'] = ['key' => (string)$open['game'], 'title' => self::titleOf((string)$open['game']), 'stake' => (int)$open['stake'],
                 'shown' => (string)$open['shown'], 'actions' => array_intersect_key(Rules::ACTIONS, array_flip($actions))];
         }
         $data['recent'] = array_map(static fn(array $g): array => ['title' => self::titleOf((string)$g['game']),

@@ -11,6 +11,7 @@
     "class": "Casino",
     "families": ["empire"],
     "rulesets": ["*"],
+    "images": {"banner": "banner.webp", "blackjack": "blackjack.webp", "dicejack": "dicejack.webp", "craps": "craps.webp", "roulette": "roulette.webp", "slots": "slots.webp", "duel": "duel.webp"},
     "hooks": [
         {"hook": "nav.links", "method": "menuLink", "priority": 20}
     ],

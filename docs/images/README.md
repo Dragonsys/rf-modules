@@ -42,6 +42,9 @@ with a few image files.
 
 Each ruleset's file gives the details, what is unverified, and the sources.
 
+The modules have their pictures too, listed in [modules.md](modules.md). Since a module runs in every ruleset of its
+family, they share one neutral style of their own rather than any ruleset's.
+
 ## Making a picture
 
 1. Put the ruleset's style block in front of the picture's prompt, and generate it.

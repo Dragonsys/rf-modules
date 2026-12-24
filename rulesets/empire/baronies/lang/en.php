@@ -66,6 +66,8 @@ return [
     'name.food' => 'Rations',
     'name.tech' => 'Tech points',
     'name.deposits' => 'Bank deposits',
+    // what a battle won for land earns, and counts in the score
+    'name.wins' => 'Win points',
     // what a missile destroys is counted in people too
     'name.population' => 'People',
     // regions
@@ -154,6 +156,8 @@ return [
     'rule.region' => 'Regions',
     'rule.tech' => 'Tech level',
     'rule.tax' => 'The tithe',
+    // the name of the spoilage modifier in that panel (tech lowers it)
+    'modifier.decay' => 'Spoilage',
 
     // falling and starting over
     'reason.overrun' => 'it was overrun, with no army left to hold its regions',

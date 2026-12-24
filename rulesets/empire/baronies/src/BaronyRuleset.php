@@ -17,9 +17,17 @@ use RealmForge\Rulesets\RulesetSchema;
  *     modifier x (1 + weight x min(acres of the type / all acres, max_share))
  *   A weight under `production` applies to every production.<target>, one under `troops` to production.<unit> for
  *   the military units only.
- * - `tech`: the barony's tech level is the amount it holds of one resource, up to `max_points`. Each named modifier is
- *     modifier x (1 + per_point x weight x points)
- *   A weight under `production` or `upkeep` applies to every modifier with that prefix; a negative weight lowers it.
+ * - `tech`: the barony's tech level is the amount it holds of one resource, counted per land and capped at
+ *   `max_points`: with `land_basis` set, the level is points x land_basis / regions, so a barony of that many regions
+ *   has a level equal to its points, a larger one less and a smaller one more (without it, the raw total). Each named
+ *   modifier is
+ *     modifier x (1 + per_point x weight x level)
+ *   A weight under `production`, `upkeep` or `decay` applies to every modifier with that prefix; a negative weight
+ *   lowers it (a negative `decay` weight is tech cutting what a store loses to spoilage).
+ * - `win_points`: a battle won for one of the listed attack types earns the attacker that many points of `resource`
+ *   (which the score counts), or with `per_regions` that many for every `per_regions` regions the target held, cut like the land taken when the hit is a repeat on the same target (the `share` the
+ *   engine passes already carries that cut) and shared like any gain in a group attack. Win points cannot be sent as
+ *   aid: they are earned in battle.
  * - `support_output`: for a land type, its output at each step of the unrest ladder, from best to worst.
  * - `tax_drag`: each point of tithe above `above` cuts growth by `growth_per_point` of its rate (never below none).
  * - `weather_output`: for a land type, the weight of the round's weather (the `+weather` bonus, given by the `events`
@@ -95,6 +103,8 @@ class BaronyRuleset extends ConfigRuleset
             }
         } elseif (str_starts_with($name, 'upkeep.')) {
             $groups[] = 'upkeep';
+        } elseif (str_starts_with($name, 'decay.')) {
+            $groups[] = 'decay';
         }
 
         $out = [];
@@ -113,7 +123,7 @@ class BaronyRuleset extends ConfigRuleset
 
         if (isset($this->config['tech'])) {
             $t = $this->config['tech'];
-            $points = min($state->resource($t['resource']), (int)$t['max_points']);
+            $points = $this->techPoints($state);
             foreach ($groups as $g) {
                 if (isset($t['modifiers'][$g])) {
                     $out['tech'] = ($out['tech'] ?? 1.0)
@@ -132,7 +142,8 @@ class BaronyRuleset extends ConfigRuleset
 
     /**
      * Every modifier name the barony's own rules can touch: the production of whatever its regions and buildings
-     * produce, the upkeep of every resource something costs in upkeep, and income, attack, defence and growth.
+     * produce, the upkeep of every resource something costs in upkeep, the spoilage of every resource that decays, and
+     * income, attack, defence and growth.
      * @return list<string>
      */
     private function ruleNames(): array
@@ -150,14 +161,35 @@ class BaronyRuleset extends ConfigRuleset
                 $names[] = "upkeep.$resource";
             }
         }
+        foreach ($this->resources() as $resource => $def) {
+            if (($def['decay'] ?? 0) > 0) {
+                $names[] = "decay.$resource";
+            }
+        }
         return array_values(array_unique($names));
     }
 
-    /** The tech level shown to the player: the points held, up to the cap. */
+    /** The tech level shown to the player: the points held, per `land_basis` regions of land, up to the cap, rounded down. */
     public function techLevel(EmpireState $state): int
     {
+        return (int)floor($this->techPoints($state));
+    }
+
+    /**
+     * The tech level the modifiers use: the tech held, scaled to the barony's land when `land_basis` is set (a barony
+     * twice the basis counts half its points, one half the basis twice), up to `max_points`.
+     */
+    private function techPoints(EmpireState $state): float
+    {
         $t = $this->config['tech'] ?? null;
-        return $t === null ? 0 : min($state->resource($t['resource']), (int)$t['max_points']);
+        if ($t === null) {
+            return 0.0;
+        }
+        $held = (float)$state->resource($t['resource']);
+        if (isset($t['land_basis'])) {
+            $held = $held * (int)$t['land_basis'] / max(1, $state->totalLand());
+        }
+        return min($held, (float)$t['max_points']);
     }
 
     /** What one acre of a land type yields at the barony's support level (1.0 unless support_output names it). */
@@ -238,7 +270,7 @@ class BaronyRuleset extends ConfigRuleset
     /**
      * What an attack does. A missile (an attack type in `missiles`) does its listed damage; any other that wins a
      * battle for land against a barony with no troops that can defend overruns it: all its land goes, and its
-     * remaining military.
+     * remaining military. A battle won for an attack type in `win_points` also earns the attacker its win points.
      */
     public function battleOutcome(string $type, array $battle, float $share, EmpireState $attacker, EmpireState $defender): array
     {
@@ -246,6 +278,12 @@ class BaronyRuleset extends ConfigRuleset
         if ($missile !== null) {
             return $this->missileOutcome($missile, $battle, $share, $attacker, $defender);
         }
+        return $this->withWinPoints($type, $battle, $share, $defender, $this->conquest($type, $battle, $share, $attacker, $defender));
+    }
+
+    /** The land (or stores) a battle takes, or all of it from a barony with no army left to hold it. */
+    private function conquest(string $type, array $battle, float $share, EmpireState $attacker, EmpireState $defender): array
+    {
         $takesLand = ($this->attackTypes()[$type]['takes'] ?? null) === 'land';
         if (!$takesLand || !$battle['won'] || $this->hasArmy($defender)) {
             return parent::battleOutcome($type, $battle, $share, $attacker, $defender);
@@ -259,6 +297,46 @@ class BaronyRuleset extends ConfigRuleset
             }
         }
         $out['defender'] = $out['defender']->with(['units' => $units]);
+        return $out;
+    }
+
+    /**
+     * What a won battle earns in win points: the attack type's points in `win_points`, cut by the same share as the land
+     * (`$share` is already the type's `share` after the cut for repeats on the same target, so a repeat hit earns
+     * proportionally less). With `per_regions` set, the points are for every that many regions the target held before
+     * the battle, so beating a big barony is worth more than beating a small one. They are not listed among the gains, which the battle report counts as taken.
+     * @param array<string,mixed> $out the outcome so far
+     * @return array<string,mixed>
+     */
+    private function withWinPoints(string $type, array $battle, float $share, EmpireState $defender, array $out): array
+    {
+        $w = $this->config['win_points'] ?? null;
+        $full = (float)($this->attackTypes()[$type]['share'] ?? 0);
+        if ($w === null || !$battle['won'] || !isset($w['types'][$type]) || $full <= 0) {
+            return $out;
+        }
+        $points = (int)$w['types'][$type] * min(1.0, $share / $full);
+        if (isset($w['per_regions'])) {
+            $points *= $defender->totalLand() / (int)$w['per_regions'];
+        }
+        $points = (int)round($points);
+        if ($points < 1) {
+            return $out;
+        }
+        $resources = $out['attacker']->resources;
+        $resources[$w['resource']] = ($resources[$w['resource']] ?? 0) + $points;
+        $out['attacker'] = $out['attacker']->with(['resources' => $resources]);
+        return $out;
+    }
+
+    /** Win points are earned in battle: they never arrive as aid (or in a deal), whatever the sender gave. */
+    public function onTransfer(array $goods, EmpireState $from, EmpireState $to, string $kind): array
+    {
+        $out = parent::onTransfer($goods, $from, $to, $kind);
+        $key = $this->config['win_points']['resource'] ?? null;
+        if ($key !== null) {
+            unset($out['goods'][$key]);
+        }
         return $out;
     }
 
@@ -333,7 +411,7 @@ class BaronyRuleset extends ConfigRuleset
     {
         $problems = [];
         $land = $config['land']['types'] ?? [];
-        $known = array_merge(RulesetSchema::MODIFIERS, ['production', 'troops', 'upkeep']);
+        $known = array_merge(RulesetSchema::MODIFIERS, ['production', 'troops', 'upkeep', 'decay']);
         $num = static fn (mixed $v): bool => is_int($v) || is_float($v);
 
         $bonuses = $config['region_bonuses'] ?? [];
@@ -378,6 +456,9 @@ class BaronyRuleset extends ConfigRuleset
                 if (!is_int($t['max_points'] ?? null) || $t['max_points'] < 1) {
                     $problems[] = 'tech.max_points must be a whole number of 1 or more';
                 }
+                if (array_key_exists('land_basis', $t) && (!is_int($t['land_basis']) || $t['land_basis'] < 1)) {
+                    $problems[] = 'tech.land_basis must be a whole number of regions, 1 or more';
+                }
                 foreach (is_array($t['modifiers'] ?? null) ? $t['modifiers'] : [] as $name => $weight) {
                     if (!in_array($name, $known, true)) {
                         $problems[] = "tech.modifiers.$name is not a known modifier";
@@ -410,7 +491,42 @@ class BaronyRuleset extends ConfigRuleset
                 $problems[] = 'tax_drag.growth_per_point must be a number of 0 or more';
             }
         }
-        return [...$problems, ...self::checkWeather($config), ...self::checkWar($config)];
+        return [...$problems, ...self::checkWeather($config), ...self::checkWar($config),
+            ...self::checkWinPoints($config)];
+    }
+
+    /** @return list<string> what is wrong with `win_points` */
+    private static function checkWinPoints(array $config): array
+    {
+        if (!array_key_exists('win_points', $config)) {
+            return [];
+        }
+        $w = $config['win_points'];
+        if (!is_array($w)) {
+            return ['win_points must be a section'];
+        }
+        $problems = [];
+        $resource = $w['resource'] ?? null;
+        if (!is_string($resource) || !isset($config['resources'][$resource])) {
+            $problems[] = 'win_points.resource is not a known resource';
+        } elseif (!isset($config['score']['resources'][$resource]) || $config['score']['resources'][$resource] <= 0) {
+            $problems[] = 'win_points.resource must have a weight above 0 under score.resources';
+        }
+        if (!is_array($w['types'] ?? null) || $w['types'] === []) {
+            return [...$problems, 'win_points.types must name at least one attack type'];
+        }
+        foreach ($w['types'] as $type => $points) {
+            $attack = $config['attack_types'][$type] ?? null;
+            if ($attack === null || ($attack['takes'] ?? null) !== 'land' || ($attack['battle'] ?? true) === false) {
+                $problems[] = "win_points.types.$type must be an attack type that fights for land";
+            } elseif (!is_int($points) || $points < 1) {
+                $problems[] = "win_points.types.$type must be a whole number of points, 1 or more";
+            }
+        }
+        if (array_key_exists('per_regions', $w) && (!is_int($w['per_regions']) || $w['per_regions'] < 1)) {
+            $problems[] = 'win_points.per_regions must be a whole number of regions, 1 or more';
+        }
+        return $problems;
     }
 
     /** @return list<string> what is wrong with `weather_output` and `army_morale` */

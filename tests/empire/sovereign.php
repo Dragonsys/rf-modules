@@ -548,15 +548,7 @@ $names = namesWork($engine, 'sovereign', "$dir/sovereign/lang/en.php", [
 check('names', $names ?? [], []);
 check('themes', themeProblems($r, "$dir/sovereign/lang/en.php", 'deepspace:system bridge:mono / deepspace'), []);
 // Every planet, craft, operation, attack and store has its picture, and the files keep to the engine's limits
-if (class_exists(\RealmForge\Core\Images::class) && method_exists($r, 'images')) {
-    $img = $r->images();
-    check('the pictures are all there, within the limits', \RealmForge\Core\Images::warnings('sovereign', $img, $dir), []);
-    check('the logo, banner and favicon', [$img['logo'], $img['banner'], $img['favicon']], ['logo.webp', 'banner.webp', 'favicon.png']);
-    check('a picture for every key', [array_keys($img['units']), array_keys($img['ops']), array_keys($img['attack_types']),
-        array_keys($img['resources']), array_keys($img['land_types'])],
-        [array_keys($r->units()), array_keys($r->ops()), array_keys($r->attackTypes()), array_keys($r->resources()),
-            array_keys($r->landTypes())]);
-}
+pictureChecks($r, 'sovereign', $dir);
 
 // Computer rulers (RealmForge 0.6, docs/RULESETS.md#computer-players): the `computer` section is checked by the schema
 // where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names.

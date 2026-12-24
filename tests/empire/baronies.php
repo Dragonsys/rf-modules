@@ -86,8 +86,9 @@ check('ridges cap', $r->modifier($s->with(['land' => ['ridge' => 60, 'foundry' =
 check('ridges leave gold', $r->modifier($s->with(['land' => ['ridge' => 60, 'foundry' => 40]]), 'production.gold'), 1.0);
 check('ridges leave spies', $r->modifier($s->with(['land' => ['ridge' => 60, 'foundry' => 40]]), 'production.spy'), 1.0);
 
-// Tech: 400 points give +20% output, tithes, attack and defence and -10% upkeep; the cap is 1,000 points
-$tech = $s->with(['resources' => ['tech' => 400] + $s->resources]);
+// Tech: a level of 400 (120 points on 15 regions, against a basis of 50) gives +20% output, tithes, attack and defence
+// and -10% upkeep; the cap is a level of 1,000
+$tech = $s->with(['resources' => ['tech' => 120] + $s->resources]);
 check('tech 400 output', $r->modifier($tech, 'production.gold'), 1.2);
 check('tech 400 attack', $r->modifier($tech, 'attack'), 1.2);
 check('tech 400 upkeep', $r->modifier($tech, 'upkeep.gold'), 0.9);
@@ -189,6 +190,19 @@ $c['support_output']['coast'] = [1, 0.5];
 $c['tax_drag']['above'] = -1;
 check('bad tech, support and drag refused', refused($c), ['tech.resource is not a known resource',
     'support_output.coast must give 4 numbers of 0 or more, one per unrest level', 'tax_drag.above must be a whole number of 0 or more']);
+$c = Rulesets::load('baronies', $dir);
+$c['tech']['land_basis'] = 0;
+$c['tech']['modifiers']['luck'] = 1.0;
+$c['win_points'] = ['resource' => 'mana', 'types' => ['guerrilla' => 5, 'cinder' => 5, 'assault' => 0, 'raid' => 5], 'per_regions' => 0];
+check('bad land basis and win points refused', refused($c), ['tech.land_basis must be a whole number of regions, 1 or more',
+    'tech.modifiers.luck is not a known modifier', 'win_points.resource is not a known resource',
+    'win_points.types.guerrilla must be an attack type that fights for land', 'win_points.types.cinder must be an attack type that fights for land',
+    'win_points.types.assault must be a whole number of points, 1 or more', 'win_points.types.raid must be an attack type that fights for land',
+    'win_points.per_regions must be a whole number of regions, 1 or more']);
+$c = Rulesets::load('baronies', $dir);
+$c['win_points'] = ['resource' => 'tech', 'types' => []];
+check('win points that do not count are refused', refused($c), ['win_points.resource must have a weight above 0 under score.resources',
+    'win_points.types must name at least one attack type']);
 
 $c = Rulesets::load('baronies', $dir);
 $c['weather_output']['ruins'] = 1.0;
@@ -291,6 +305,73 @@ $out = $r->battleOutcome('guerrilla', ['won' => true], 0.05, $s, $stores);
 check('guerrilla takes gold and rations only', [$out['gains'], $out['defender']->resources, $out['defender']->totalLand(),
     $out['defender']->units], [['gold' => 100, 'food' => 50], ['gold' => 1900, 'food' => 950, 'tech' => 400, 'deposits' => 5000], 15,
     ['jet' => 5, 'spy' => 3]]);
+
+// Tech is counted per land against a basis of 50 regions, where a level is the points held; twice the land halves it.
+// 400 points on 50 regions are a level of 400: output and tithes +20% (400 x 0.05%), upkeep -10% (400 x 0.025%, so 0.9),
+// and the rations' spoilage -20% (x 0.8). 120 points on 15 regions are a level of 400 too (120 x 50 / 15)
+$wide = static fn (int $regions, int $points): EmpireState => $s->with(['land' => ['coast' => $regions],
+    'resources' => ['tech' => $points] + $s->resources]);
+$rounded = static fn (EmpireState $e, string $name): float => round($r->modifier($e, $name), 6);
+check('tech 120 on 15 regions: level 400', [$r->techLevel($wide(15, 120)), $rounded($wide(15, 120), 'income')], [400, 1.2]);
+check('tech 400 on 50 regions: level 400', [$r->techLevel($wide(50, 400)), $rounded($wide(50, 400), 'income'),
+    $rounded($wide(50, 400), 'production.gold'), $rounded($wide(50, 400), 'upkeep.gold'), $rounded($wide(50, 400), 'decay.food')],
+    [400, 1.2, 1.2, 0.9, 0.8]);
+check('tech 800 on 200 regions: level 200', [$r->techLevel($wide(200, 800)), $rounded($wide(200, 800), 'attack'), $rounded($wide(200, 800), 'defence')],
+    [200, 1.1, 1.1]);
+check('tech 400 on 5 regions: past the cap', [$r->techLevel($wide(5, 400)), $rounded($wide(5, 400), 'income'),
+    $rounded($wide(5, 400), 'upkeep.gold'), $rounded($wide(5, 400), 'decay.food')], [1000, 1.5, 0.75, 0.5]);
+check('tech 1,500 on 300 regions: level 250', [$r->techLevel($wide(300, 1500)), $rounded($wide(300, 1500), 'income')], [250, 1.125]);
+check('tech 0 changes nothing', [$r->techLevel($wide(100, 0)), $r->modifier($wide(100, 0), 'decay.food')], [0, 1.0]);
+// Waste counts as land, so it dilutes tech like any region: 15 regions and 15 of waste are 30
+check('waste dilutes tech', $r->techLevel($s->with(['land' => ['coast' => 15, 'waste' => 15], 'resources' => ['tech' => 120] + $s->resources])), 200);
+
+// Tech cuts what the rations lose to spoilage: 1,000 rations, 151 eaten (10,000 people x 0.015 + 100 infantry x 0.01), 849 left.
+// With no tech 5% spoils, 42.45 -> 42, leaving 807. 120 points on 15 regions, a level of 400, spoil 4% (33.96 -> 34, leaving 815); the
+// cap of 1,000 halves it to 2.5% (21.225 -> 21, leaving 828); 120 points on 100 regions (level 60) spoil 4.85% (41.18 -> 41, leaving 808)
+$dry = static fn (int $regions, int $points): int => $r->tick($s->with(['land' => ['coast' => $regions],
+    'resources' => ['gold' => 1000000, 'food' => 1000, 'tech' => $points, 'deposits' => 0, 'wins' => 0]]),
+    new TickContext())->state->resources['food'];
+check('spoilage with no tech', $dry(15, 0), 807);
+check('spoilage with 120 tech on 15 regions', $dry(15, 120), 815);
+check('spoilage at the tech cap', $dry(15, 1000), 828);
+check('spoilage with 120 tech on 100 regions', $dry(100, 120), 808);
+// the bonuses panel names the tech rule's part in the spoilage as it does for the rest
+$parts = array_values(array_filter($r->modifierSources($wide(100, 120)), static fn (array $p): bool => $p['key'] === 'tech'));
+check('tech lists its spoilage cut', [count($parts), round($parts[0]['modifiers']['decay.food'] ?? 0.0, 6)], [1, 0.97]);
+
+// Win points: a battle won for land earns the attack type's points, the full amount for a first hit and the cut share for a
+// repeat on the same target (the share the engine passes is the type's share, halved for each repeat that day), for every 5
+// regions the target held. Assault 40 (share 0.2), strike 20 (0.1) and siege 50 (0.25), so against a new barony of 15 regions
+// 120, 60 and 150; none for a lost battle, a guerrilla raid or a missile. They are not listed
+// among the gains, which the battle report counts as land or goods taken.
+$earned = static fn (string $type, float $share, bool $won = true, ?EmpireState $from = null): int =>
+    $r->battleOutcome($type, ['won' => $won], $share, $from ?? $s, $s)['attacker']->resources['wins'] ?? 0;
+check('win points: assault, strike, siege', [$earned('assault', 0.2), $earned('strike', 0.1), $earned('siege', 0.25)], [120, 60, 150]);
+check('win points: a repeat hit earns half, then a quarter', [$earned('assault', 0.1), $earned('assault', 0.05), $earned('siege', 0.125),
+    $earned('strike', 0.025)], [60, 30, 75, 15]);
+check('win points: none for a lost battle, a raid or a missile', [$earned('assault', 0.2, false), $earned('guerrilla', 0.05),
+    $r->battleOutcome('venom', ['won' => true, 'roll' => 0.9], 0.15, $s, $s)['attacker']->resources['wins'] ?? 0], [0, 0, 0]);
+$veteran = $s->with(['resources' => ['wins' => 100] + $s->resources]);
+check('win points add up', $earned('assault', 0.2, true, $veteran), 220);
+// a bigger target is worth more: an assault on 150 regions earns 40 x 150 / 5
+$big = $s->with(['land' => ['coast' => 150]]);
+check('win points grow with the target', $r->battleOutcome('assault', ['won' => true], 0.2, $s, $big)['attacker']->resources['wins'] ?? 0, 1200);
+$won = $r->battleOutcome('assault', ['won' => true], 0.2, $s, $s);
+check('win points are not counted as taken', [array_keys($won['gains']), $won['defender']->resources['wins'] ?? 0, $won['attacker']->totalLand()],
+    [['ridge', 'desert'], 0, 17]);
+// the overrun of an army-less barony pays its points as well: 15 regions' worth of land and the assault's 120 points
+$bared = $r->battleOutcome('assault', ['won' => true], 0.2, $s, $bare);
+check('an overrun earns win points too', [$bared['attacker']->resources['wins'] ?? 0, $bared['attacker']->totalLand()], [120, 30]);
+// each win point is a point of score: 1,500 for the regions, 100 for the people, 100 for the infantry, and the points
+check('win points in the score', [$r->score($s), $r->score($veteran), $r->score($s->with(['resources' => ['wins' => 250] + $s->resources]))],
+    [1700, 1800, 1950]);
+// a group's members get each its strength's share, three quarters of it: a 40-point win split 380 to 320 gives 16 and 13
+check('win points shared in a group by strength', groupSplit(['wins' => 40], ['a' => 380.0, 'b' => 320.0], 0.75), ['a' => ['wins' => 16], 'b' => ['wins' => 13]]);
+// they are earned in battle: sent as aid or in a deal they do not arrive, and the rest does
+$sent = $r->onTransfer(['gold' => 500, 'wins' => 30, 'tech' => 5], $veteran, $s, 'aid');
+check('win points cannot be sent as aid', [$sent['goods'], $sent['to']], [['gold' => 500, 'tech' => 5], $s]);
+check('win points are safe and stay off the markets', [$r->resources()['wins']['safe'], $r->resources()['wins']['trade']], [true, false]);
+check('a raid cannot take win points', $r->battleOutcome('guerrilla', ['won' => true], 0.05, $s, $veteran)['defender']->resources['wins'], 100);
 
 // Battles that end at a loss threshold: the dice give their middle number, so a battle is exact. Even strength loses 5% of
 // the troops each round, so 100 against 100 infantry fights to the 15% of an assault in 3 rounds (5, 5 and 5 lost: 4.75 and
@@ -412,6 +493,8 @@ $names = namesWork($engine, 'baronies', "$dir/baronies/lang/en.php", [
 ]);
 check('names', $names ?? [], []);
 check('themes', themeProblems($r, "$dir/baronies/lang/en.php", 'ember:serif charter:serif / ember'), []);
+// Every region, troop, mission, attack and store has its picture, and the files keep to the engine's limits
+pictureChecks($r, 'baronies', $dir);
 
 // Computer barons (RealmForge 0.6, docs/RULESETS.md#computer-players): the `computer` section is checked by the schema
 // where the engine has one (an unknown section, so left alone, where it does not). Its words are valid names.

@@ -29,7 +29,7 @@ return [
         'permits' => ['start' => 0, 'trade' => false],
     ],
 
-    // the real score is the daily profit (CornerKingsRuleset::score()); this weight is cash alone
+    // the real score is a vendor's worth (CornerKingsRuleset::score(): cash, the cooks' daily value and what went into the stand and style); this weight is cash alone
     'score' => ['resources' => ['cash' => 1]],
 
     // Every action costs minutes. Prices and chances are in `corner` below, except the bribe's deposit, which the engine
@@ -115,7 +115,7 @@ return [
         'messages' => 'notes',
     ],
 
-    // The rankings show cooks and the daily profit; a street has no land or population to rank by.
+    // The rankings show cooks and a vendor's worth; a street has no land or population to rank by.
     'rankings' => ['hide' => ['land', 'population']],
 
     // A street-food city has no alliances and no aid; vendors may write to each other.
@@ -147,8 +147,10 @@ return [
         // a stand at street n costs price x n squared; a new one sells the old back for the `refund` share of its price
         'stand' => ['price' => 60, 'streets' => 99, 'refund' => 0.5, 'avenue' => 'Main'],
         // style item n costs price x n squared; the vendor owns item `start` to begin with; items are named in lang as style.<key>
+        // The nine items a vendor buys come to 768,000 together, about two weeks of a full stable's takings (a night brings in
+        // roughly 55,000 with twenty cooks), so the last item and the diner sit within reach of a long round.
         'style' => [
-            'price' => 4000,
+            'price' => 2000,
             'start' => 1,
             'items' => ['apron', 'neckerchief', 'paper_hat', 'cooks_cap', 'checked_trousers', 'embroidered_apron', 'clogs',
                 'double_breasted_jacket', 'silk_scarf', 'gold_chefs_coat'],
@@ -175,17 +177,20 @@ return [
         // theft: `take` of the time the thief takes `share` of the cash, `nothing` finds nothing, `noticed` is chased
         // off; the rest are caught and lose all their own cash
         'theft' => ['take' => 0.40, 'nothing' => 0.25, 'noticed' => 0.25, 'share' => [0.05, 0.15]],
-        // poaching: base + style x (style difference / items) + street x (street difference / streets), within min and max
+        // poaching: base + style x (style difference / items) + street x (street difference / streets), within min and max. Hires
+        // stop at four a day and poaching does not, so at about a third between equals it is the dear way to a cook, not a rival to hiring
         'poach' => ['base' => 0.3, 'style' => 0.4, 'street' => 0.2, 'min' => 0.05, 'max' => 0.8],
-        // the inspector's bribe is rolled between min and max; `max` is the deposit taken when the order is given
+        // the inspector's bribe is rolled between min and max; `max` is the deposit taken when the order is given. It closes
+        // only a cook a health permit does not cover, so it fails against a vendor that bought a permit for every cook
         'bribe' => ['min' => 150, 'max' => 1500],
         // a police tip: `chance` of a fine of `fine` of the target's cash, at least `least`, never more than it has
         'police' => ['chance' => 0.55, 'fine' => 0.08, 'least' => 100],
         // sabotage: `works` of the time the stand is lost and business is poor (income x `poor`) for `hours` hours;
         // `fizzles` of the time nothing happens; the rest backfire and cost the saboteur a style item
         'sabotage' => ['works' => 0.50, 'fizzles' => 0.35, 'poor' => 0.5, 'hours' => 72],
-        // buying the diner: its price (it also needs the last style item and no cooks)
-        'diner' => ['price' => 4000000],
+        // buying the diner: its price (it also needs the last style item and no cooks). With the ten style items (768,000) it
+        // takes about 1.8 million in all, which a strong vendor with a full stable has only in the last week of a long round
+        'diner' => ['price' => 1000000],
         // a vendor with cash under this, no stand and no cooks is out of business
         'broke' => ['cash' => 60],
     ],

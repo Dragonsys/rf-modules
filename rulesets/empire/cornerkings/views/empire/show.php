@@ -53,8 +53,8 @@ $to = isset($paths) ? [$paths, 'url'] : static fn(string $path): string => $path
             <?php if ($clock['shows_at'] !== null): ?>It is <?= e(\RealmForge\Engine\DayClock::storyTime($clock['shows_at'])) ?> on the street.<?php endif; ?></span></dd>
         <?php endif; ?>
         <dt><?= $img->tag('resources', 'cash', 'icon') ?> <?= e($lang->name('cash', 'resource')) ?></dt><dd><?= e($money($s->resource('cash'))) ?></dd>
-        <dt>Daily profit</dt><dd><?= e($money($empire->score)) ?>
-            <br><span class="muted">Your cash plus what each cook asks for her hours. This is your score.</span></dd>
+        <dt>Worth</dt><dd><?= e($money($empire->score)) ?>
+            <br><span class="muted">Your cash, what each cook asks for her hours, and what you have put into your stand and style. This is your score.</span></dd>
         <dt>Cooks</dt><dd><?= e(count($cooks)) ?> of <?= e($config['cooks']['max']) ?></dd>
         <?php if ($poor): ?><dt>Business</dt><dd class="warn">Poor: your takings are cut for a while.</dd><?php endif; ?>
     </dl>

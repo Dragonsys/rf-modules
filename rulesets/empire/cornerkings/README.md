@@ -49,16 +49,20 @@ is no protection and no way to save time: the whole game is how you spend the 54
 A **stand** at street n costs $60 times n squared: $60 at 1st & Main, $6,000 at 10th, $588,060 at 99th. A new stand sells
 the old one back for half its price. A better street helps your cooks earn, and helps you hire.
 
-**Style** is ten items, bought strictly in order; the first you own at the start. Item n costs $4,000 times n squared:
-the second costs $16,000, the tenth $400,000. The best item you own helps you hire and poach, and the last one is part of
-winning.
+**Style** is ten items, bought strictly in order; the first you own at the start. Item n costs $2,000 times n squared:
+the second costs $8,000, the tenth $200,000, and the nine you buy come to $768,000. The best item you own helps you hire
+and poach, and the last one is part of winning.
 
 **Cooks** are hired with a stand, at most 4 a day and 20 in all. The chance that one says yes is 15%, plus 50% times
 your style item over 10, plus 35% times your street over 99, never over 95%. Each cook asks $300 to $420 an hour and
 works 8 or 10 hours. Overnight she earns her rate times her hours times a roll of 40% to 85%, plus $700 to $900 of odd
-jobs if you have a stand; her rate then drifts by up to 4% either way, between $250 and $480. A vendor's **score** is the
-**daily profit**: cash plus what every cook asks for her hours. The rankings show the number of cooks and the daily
-profit, and leave out the engine's Land and Population columns (`rankings.hide`, RealmForge 0.5.0).
+jobs if you have a stand; her rate then drifts by up to 4% either way, between $250 and $480.
+
+A vendor's **score** is its **worth**: cash, plus what every cook asks for her hours, plus the price of the stand and of the
+style items it bought. Buying a stand or an item swaps cash for worth, so a purchase late in the round does not cost you
+your place. Moving to a new stand loses only what the old one does not sell back for, and a stand a rival wrecks takes its
+price with it. The rankings show the number of cooks and the worth, and leave out the engine's Land and Population columns
+(`rankings.hide`, RealmForge 0.5.0).
 
 From RealmForge 0.6 the game's pages have street names (the `paths` section): your cart is at `/cart`, Street work at
 `/cart/street`, starting out at `/cart/open`, giving up at `/cart/pack-up`, and the notes between vendors at `/notes`.
@@ -79,8 +83,10 @@ The other cart pages follow (`/cart/bank`, `/cart/offers`), and the old `/empire
 
 ### Winning, going broke and the round
 
-Buy the diner for $4,000,000 with the tenth style item and no cooks, and the round ends with you as its winner. The round
-also ends on day 28 (never before day 14), and then the best daily profit wins. A vendor with under $60, no stand and no
+Buy the diner for $1,000,000 with the tenth style item and no cooks, and the round ends with you as its winner. With
+the nine style items before it that comes to about $1.8 million, and a vendor with twenty cooks takes in roughly $55,000
+a night, so the diner is a prize for a strong vendor in the last week or two of a long round, not for a short one. The
+round also ends on day 28 (never before day 14), and then the best worth wins. A vendor with under $60, no stand and no
 cooks is out; they may start again once, with protection. A vendor who stays away for 14 days is deleted.
 
 There are no alliances and no aid between vendors; players may write to each other.
@@ -148,10 +154,12 @@ From RealmForge 0.6 the server can run computer vendors here (older engines igno
 - A raider does the most rival tricks and a trader a few; a builder or a turtle only poaches. The others look a rival up,
   then rob it, tip off the police, sabotage its stand or bribe the inspector against one of its cooks, by what each is
   worth. It reads a rival from the rankings, which show its worth and its cooks, so it takes a rival's cash to be its worth
-  less what its cooks ask. It picks a pocket only when it has little to lose, since a thief who is caught loses all its
-  cash. It sabotages only a rival that has cooks, and only when it can afford it. It bribes the inspector against the last
-  cook of the rival with the most cooks, because a rival that kept few permits has probably left her uncovered (the
-  rankings do not show a rival's permits).
+  less what its cooks ask (a little high for a rival that has built much, since its stand and style are in its worth). It
+  picks a pocket only when it has little to lose, since a thief who is caught loses all its cash. It sabotages only a
+  rival that has cooks, and only when it can afford it. It bribes the inspector against the last cook of the rival with
+  the most cooks, because a rival that kept few permits has probably left her uncovered (the rankings do not show a
+  rival's permits). Computer vendors keep a permit for every cook, so a bribe against one of them always fails; it only
+  works on a vendor that skimped.
 - It never dines at The Golden Griddle, so a computer vendor cannot end the round, and it never lets a cook go: a cook
   costs nothing, and only the diner would need her gone.
 
@@ -171,8 +179,10 @@ with or endorsed by Paul J. Martino, Ahpah Software or James Coyle.
 
 ## State
 
-Playable on `dev`. The game lives in `config.php` and its class, and it loads on RealmForge 0.6 and 0.7. It hasn't had
-a test round yet, so the numbers may still change. It reaches `main` with its first release, tagged `cornerkings-v<version>`. The casino of the original is not in this package: it is the shared
+Playable on `dev`. The game lives in `config.php` and its class, and it loads on RealmForge 0.6 and 0.7. Six computer
+vendors have played it through simulated rounds (the prices, the diner and the score were tuned against those), but
+no one has played it with people yet, so the numbers may still change. It reaches `main` with its first release, tagged
+`cornerkings-v<version>`. The casino of the original is not in this package: it is the shared
 `casino` module (`modules/empire/casino`), which this game turns on with its `modules.casino` entry (see "The back-room
 casino"). The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 

@@ -32,7 +32,7 @@ return [
     'resource.cash' => 'Cash',
     'resource.permits' => 'Health permits',
     'ranking.cooks' => 'Cooks',
-    'ranking.score' => 'Daily profit',
+    'ranking.score' => 'Worth',
     'status.dead' => 'Closed for good',
     'status.out' => 'Out of business',
     'reason.broke' => 'it went broke, with no stand and no cooks',

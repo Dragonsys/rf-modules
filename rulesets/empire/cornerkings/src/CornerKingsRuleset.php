@@ -37,7 +37,8 @@ use RealmForge\Rulesets\RulesetSchema;
  *   the change comes back), a police tip, sabotage and looking a vendor up.
  * - Buying the diner needs the price, the last style item and no cooks, and ends the round with the vendor as winner.
  * - A vendor with under `broke.cash`, no stand and no cooks is out of business.
- * - The score is the daily profit: cash plus what each cook asks for her hours; the ranking column is the number of cooks.
+ * - The score is the daily profit: cash plus what each cook asks for her hours, plus the price of the stand and of the style
+ *   items bought (a purchase swaps cash for score, it does not cost any); the ranking column is the number of cooks.
  */
 class CornerKingsRuleset extends ConfigRuleset
 {
@@ -207,11 +208,27 @@ class CornerKingsRuleset extends ConfigRuleset
         return $number <= $permits;
     }
 
-    /** The daily profit: cash plus what each cook asks for her hours. */
+    /**
+     * What a vendor has put into its cart: the price of its stand and of every style item it has bought on top of the one it
+     * began with. Spending on either swaps cash for something the score keeps, so buying a stand or an item late in the round
+     * does not drop a vendor down the ranking. A stand lost to sabotage takes its price with it.
+     * @param array<string,mixed> $vendor
+     */
+    public function invested(array $vendor): int
+    {
+        $total = $this->standPrice((int)$vendor['street']);
+        for ($item = (int)$this->config['corner']['style']['start'] + 1; $item <= (int)$vendor['style']; $item++) {
+            $total += $this->stylePrice($item);
+        }
+        return $total;
+    }
+
+    /** The daily profit: cash plus what each cook asks for her hours, plus what the vendor has put into its stand and style. */
     public function score(EmpireState $state): int
     {
-        $score = $state->resource('cash');
-        foreach ($this->vendor($state)['cooks'] as $cook) {
+        $v = $this->vendor($state);
+        $score = $state->resource('cash') + $this->invested($v);
+        foreach ($v['cooks'] as $cook) {
             $score += self::cookValue($cook);
         }
         return $score;

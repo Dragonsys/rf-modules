@@ -340,28 +340,35 @@ $parts = array_values(array_filter($r->modifierSources($wide(100, 120)), static 
 check('tech lists its spoilage cut', [count($parts), round($parts[0]['modifiers']['decay.food'] ?? 0.0, 6)], [1, 0.97]);
 
 // Win points: a battle won for land earns the attack type's points, the full amount for a first hit and the cut share for a
-// repeat on the same target (the share the engine passes is the type's share, halved for each repeat that day), for every 5
+// repeat on the same target (the share the engine passes is the type's share, halved for each repeat that day), for every 2
 // regions the target held. Assault 40 (share 0.2), strike 20 (0.1) and siege 50 (0.25), so against a new barony of 15 regions
-// 120, 60 and 150; none for a lost battle, a guerrilla raid or a missile. They are not listed
+// 300, 150 and 375; none for a lost battle, a guerrilla raid or a missile. They are not listed
 // among the gains, which the battle report counts as land or goods taken.
 $earned = static fn (string $type, float $share, bool $won = true, ?EmpireState $from = null): int =>
     $r->battleOutcome($type, ['won' => $won], $share, $from ?? $s, $s)['attacker']->resources['wins'] ?? 0;
-check('win points: assault, strike, siege', [$earned('assault', 0.2), $earned('strike', 0.1), $earned('siege', 0.25)], [120, 60, 150]);
+check('win points: assault, strike, siege', [$earned('assault', 0.2), $earned('strike', 0.1), $earned('siege', 0.25)], [300, 150, 375]);
 check('win points: a repeat hit earns half, then a quarter', [$earned('assault', 0.1), $earned('assault', 0.05), $earned('siege', 0.125),
-    $earned('strike', 0.025)], [60, 30, 75, 15]);
+    $earned('strike', 0.025)], [150, 75, 188, 38]);
 check('win points: none for a lost battle, a raid or a missile', [$earned('assault', 0.2, false), $earned('guerrilla', 0.05),
     $r->battleOutcome('venom', ['won' => true, 'roll' => 0.9], 0.15, $s, $s)['attacker']->resources['wins'] ?? 0], [0, 0, 0]);
 $veteran = $s->with(['resources' => ['wins' => 100] + $s->resources]);
-check('win points add up', $earned('assault', 0.2, true, $veteran), 220);
-// a bigger target is worth more: an assault on 150 regions earns 40 x 150 / 5
+check('win points add up', $earned('assault', 0.2, true, $veteran), 400);
+// a bigger target is worth more: an assault on 150 regions earns 40 x 150 / 2
 $big = $s->with(['land' => ['coast' => 150]]);
-check('win points grow with the target', $r->battleOutcome('assault', ['won' => true], 0.2, $s, $big)['attacker']->resources['wins'] ?? 0, 1200);
+check('win points grow with the target', $r->battleOutcome('assault', ['won' => true], 0.2, $s, $big)['attacker']->resources['wins'] ?? 0, 3000);
 $won = $r->battleOutcome('assault', ['won' => true], 0.2, $s, $s);
 check('win points are not counted as taken', [array_keys($won['gains']), $won['defender']->resources['wins'] ?? 0, $won['attacker']->totalLand()],
     [['ridge', 'desert'], 0, 17]);
-// the overrun of an army-less barony pays its points as well: 15 regions' worth of land and the assault's 120 points
+// the overrun of an army-less barony pays its points as well: 15 regions' worth of land and the assault's 300 points
 $bared = $r->battleOutcome('assault', ['won' => true], 0.2, $s, $bare);
-check('an overrun earns win points too', [$bared['attacker']->resources['wins'] ?? 0, $bared['attacker']->totalLand()], [120, 30]);
+check('an overrun earns win points too', [$bared['attacker']->resources['wins'] ?? 0, $bared['attacker']->totalLand()], [300, 30]);
+// a battle won against a barony beneath the score range (30% of the attacker's) takes nothing and earns nothing, even an
+// overrun: the engine lifts the range at war, and every attack here needs a war
+$giant = $s->with(['land' => ['coast' => 500]]);
+$low = $r->battleOutcome('assault', ['won' => true], 0.2, $giant, $s);
+$lowBare = $r->battleOutcome('assault', ['won' => true], 0.2, $giant, $bare);
+check('a won battle beneath the score range takes nothing', [$r->beneath($giant, $s), $r->beneath($s, $giant), $low['attacker']->totalLand(),
+    $low['attacker']->resources['wins'] ?? 0, $lowBare['attacker']->totalLand(), $lowBare['defender']->totalLand()], [true, false, 500, 0, 500, 15]);
 // each win point is a point of score: 1,500 for the regions, 100 for the people, 100 for the infantry, and the points
 check('win points in the score', [$r->score($s), $r->score($veteran), $r->score($s->with(['resources' => ['wins' => 250] + $s->resources]))],
     [1700, 1800, 1950]);
@@ -493,6 +500,11 @@ $names = namesWork($engine, 'baronies', "$dir/baronies/lang/en.php", [
 ]);
 check('names', $names ?? [], []);
 check('themes', themeProblems($r, "$dir/baronies/lang/en.php", 'ember:serif charter:serif / ember'), []);
+// The land market: a daily share for each baron, starting again at midnight UTC, and a refill that covers a dozen barons' shares
+$lm = $r->landMarket();
+check('the land market gives each baron 150 regions a day and refills enough for twelve', [$lm['max_per_turn'], $lm['window_minutes'] ?? null,
+    $lm['refill_per_day'] >= 12 * $lm['max_per_turn'], $lm['stock'] <= $lm['max_stock']], [150, 1440, true, true]);
+
 // Every region, troop, mission, attack and store has its picture, and the files keep to the engine's limits
 pictureChecks($r, 'baronies', $dir);
 
@@ -555,6 +567,13 @@ if (computerEngine($r)) {
     check('...and one with missiles in store may launch them',
         count(array_filter(computerMoves($sweep($stocked, ['personalities' => ['raider', 'builder']]), 'attack'),
             static fn (array $m): bool => in_array($m[1]['type'], $missileTypes, true))) > 0, true);
+    // the score range: the rivals here score about 3,000, under 30% of a baron of 20,000, so no battle for land goes at them
+    $landTypes = array_keys(array_filter($r->attackTypes(), static fn (array $d): bool => ($d['takes'] ?? null) === 'land'));
+    $giant = $baron(['score' => 20000, 'units' => $army['empire']['units'], 'resources' => $army['empire']['resources']]);
+    check('a baron sends no battle for land at rivals beneath the score range, and does at rivals within it', [
+        count(array_filter(computerMoves($sweep($giant, ['personalities' => ['raider', 'builder']]), 'attack'),
+            static fn (array $m): bool => in_array($m[1]['type'], $landTypes, true))),
+        count(array_filter($attacks, static fn (array $m): bool => in_array($m[1]['type'], $landTypes, true))) > 0], [0, true]);
     // the spies: ops are cast with them, never without
     $casts = computerMoves($sweep($army, ['personalities' => ['builder', 'raider']]), 'cast');
     check('a baron with spies casts ops, only ones the game has, with a rival for the ones that need one', [count($casts) > 0,

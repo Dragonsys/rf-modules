@@ -164,8 +164,8 @@ and work one pool's shares by hand with `groupSplit()`.
 - **Pictures** are optional: `images` in `module.json`, the files in `assets/` (PNG, JPEG, WebP or GIF, never SVG; at
   most 512 KB and 1024 px, 2400 px for a banner), shown with `$modImg->tag()` or `$this->module->image()`. They are
   hashed with the module's other files, generated like a ruleset's and never from an original game's art, and the README
-  says the module needs RealmForge 0.5 or later. They keep to the modules' shared neutral style, since a module shows up
-  in every ruleset of its family, and their prompts go in `docs/images/modules.md`.
+  names an engine of at least RealmForge 0.5, when module pictures came in. They keep to the modules' shared neutral
+  style, since a module shows up in every ruleset of its family, and their prompts go in `docs/images/modules.md`.
 - **Checks.** `tests/<family>/<name>.php` runs the manifest through the engine's own checker (no problems), the rules on
   their own, and a module that keeps data in a game on a throw-away database. That part needs
   `RF_TEST_DB_HOST`, `RF_TEST_DB_PORT`, `RF_TEST_DB_USER` and `RF_TEST_DB_PASS` (an account that may create databases named

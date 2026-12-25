@@ -6,10 +6,10 @@ ticket.*
 | | |
 |---|---|
 | Name | `lottery` |
-| Version | 0.1.0-dev |
+| Version | 0.1.0 |
 | Module API | 2 |
 | Category | Economy (the group it sits in on the admin's Modules page) |
-| Engine | RealmForge 0.5 or later |
+| Engine | RealmForge 0.6 or later |
 | Families | empire |
 | Rulesets | all (`*`), but it loads only where the ruleset has a `modules.lottery` entry |
 | License | CC BY-NC-SA 4.0 or later |
@@ -82,21 +82,21 @@ On the admin panel's **Modules** page:
 
 ## State
 
-Version 0.1.0-dev: written and tested, but not released yet. Its checks are in
+This is the first release, 0.1.0, tagged `lottery-v0.1.0`, and it is tested on RealmForge 0.6 and 0.7. Its checks are in
 `tests/empire/lottery.php`: the rules on their own, and the module in a game of `sovereign` on a test database.
 
 ## Installing
 
-1. It needs RealmForge 0.5 or later (module API 2, with its pictures) and a ruleset with a `modules.lottery` entry.
+1. It needs RealmForge 0.6 or later (module API 2, with its pictures) and a ruleset with a `modules.lottery` entry.
 2. Copy this folder to `modules/lottery/` on your server (without the `empire` folder it sits in here).
 3. On the admin panel's **Modules** page, **Install** it, then **Switch on**.
 
-RealmForge installs and switches on only modules whose files match a version listed in `config/modules.php`. The
-entry hashes every file, this README too, so it is printed for each release and listed in the release's notes: to add
-it, copy it into `config/modules.php`. To print the entry for the files you hold, run `php scripts/module_hashes.php
-modules/lottery` in the RealmForge folder, and add it only once you have read the module. Until there is a release, or
-while you try a changed copy, turn off **Install only modules whose files match a tested version** in the admin
-panel's Settings, and turn it back on afterwards.
+RealmForge installs and switches on only modules whose files match a version listed in `config/modules.php`. The entry
+hashes every file, this README too, so it is printed for each release and listed in the release's notes: to add it, copy
+it into `config/modules.php`. To print the entry for the files you hold, run `php scripts/module_hashes.php
+modules/lottery` in the RealmForge folder, and add it only once you have read the module. While you try a changed copy,
+turn off **Install only modules whose files match a tested version** in the admin panel's Settings, and turn it back on
+afterwards.
 
 To upgrade, replace the folder with the new version's files and choose **Upgrade** on the Modules page. Removing the
 module offers to keep its tables (`mod_lottery_...`), so installing it again finds its tickets and draws.

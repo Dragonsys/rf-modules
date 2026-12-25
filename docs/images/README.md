@@ -30,6 +30,7 @@ with a few image files.
 | [Shires of Arcady](shires.md) | The Arcadian Legends | ANSI | the title screen |
 | [Corner Kings](cornerkings.md) | PimpWars | ANSI | the title screen |
 | [Seventh Day](seventh.md) | On The Seventh Day | none found | text only |
+| [Once A Day Dynasty](dynasty.md) | Diplomacy | a board game | a printed map board and pieces, no screens |
 | [Cafeteria Chaos](cafeteria.md) | Food Fight | ANSI | one full-screen picture, shown when a player is caught stealing; a title screen in a later version |
 | [Clanhold](clanhold.md) | The Clans | ANSI and line art | title screens, the welcome banner, the mines, the main menus, and panels beside the market, mail and church menus |
 | [Deckrunner](deckrunner.md) | NetRunner | not known | nothing verified |

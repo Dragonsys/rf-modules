@@ -1,13 +1,13 @@
 # RealmForge add-ons
 
 Rulesets and modules for [RealmForge](https://github.com/Dragonsys/realmforge), a PHP engine for browser games in the
-style of the 1990s BBS door games. It runs families of games: empire games now, with character RPGs (Saga) and space
-trading (Traders) planned. The engine ships with the `demo` ruleset and the example module `chronicle`; the games and
+style of the 1990s BBS door games. It runs families of games: empire games now, with sealed-order games (Orders),
+character RPGs (Saga) and space trading (Traders) planned. The engine ships with the `demo` ruleset and the example module `chronicle`; the games and
 the extra modules live here, each package versioned and released on its own.
 
-Every ruleset of the three families is here. The six empire games are built and released, each as version 0.1.0, and
-they run on RealmForge's current engine. The Saga and Traders rulesets hold only their identity until RealmForge has
-those families. The four modules are released too, each as version 0.1.0.
+Every ruleset of the four families is here. The six empire games are built and released, each as version 0.1.0, and
+they run on RealmForge's current engine. The Orders, Saga and Traders rulesets hold only their identity until RealmForge
+has those families. The four modules are released too, each as version 0.1.0.
 
 ## Rulesets
 
@@ -24,6 +24,12 @@ those families. The four modules are released too, each as version 0.1.0.
 
 Five of the six run on RealmForge 0.6 and 0.7. Seventh Day needs 0.7, which is not out yet, because it uses a few
 things the engine added after 0.6.0 (they are listed in [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md)).
+
+### Orders (sealed-order games)
+
+| Ruleset | Game | Setting | State |
+|---------|------|---------|-------|
+| `dynasty` | Once A Day Dynasty | Rival dynasties sending banners across a kingdom's provinces, one sealed turn a day | Being forged |
 
 ### Saga (character RPGs)
 
@@ -48,6 +54,7 @@ Every package is named after its own game, never after the game it is based on. 
 its identity, and a server running it shows "being forged". Each ruleset is built on its own branch
 (`feature/<key>`) and released once it is built, as the six empire rulesets were. The design of each game is in RealmForge's plans:
 [empire](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md),
+[Orders](https://github.com/Dragonsys/realmforge/blob/dev/docs/ORDERS_PLAN.md),
 [Saga](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md) and
 [Traders](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md).
 
@@ -69,7 +76,7 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 
 ## Layout
 
-Packages are grouped by game family (`empire`, `saga`, `traders`). A package made for one game sits in that game's
+Packages are grouped by game family (`empire`, `orders`, `saga`, `traders`). A package made for one game sits in that game's
 folder inside its family; one that works with every game in the family sits in the family's folder. A module that
 works in every game of every family sits in `all`, which is not a family but the place for such modules.
 
@@ -119,7 +126,7 @@ Every package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 `<key>-v<version>` (`<name>-v<version>` for a module). The six empire rulesets had their first release together, each as
 0.1.0 (`baronies-v0.1.0`, `cornerkings-v0.1.0`, `glassfalcon-v0.1.0`, `seventh-v0.1.0`, `shires-v0.1.0` and
 `sovereign-v0.1.0`). The four modules followed the same day, each as 0.1.0 (`staff-v0.1.0`, `casino-v0.1.0`,
-`lottery-v0.1.0` and `moneylender-v0.1.0`). The Saga and Traders rulesets are still at `0.1.0-dev` and have no release yet.
+`lottery-v0.1.0` and `moneylender-v0.1.0`). The Orders, Saga and Traders rulesets are still at `0.1.0-dev` and have no release yet.
 [CHANGELOG.md](CHANGELOG.md) lists every release.
 A package's manifest names the engine versions it works with, so a breaking engine change shows up as a refused add-on,
 not a broken game.

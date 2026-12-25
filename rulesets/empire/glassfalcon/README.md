@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `glassfalcon` |
-| Version | 0.1.0 |
+| Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Family | empire |
 | Engine | RealmForge `^0.6 \|\| ^0.7` |
 | Turn model | Daily turns (8 a day, each one a month) |

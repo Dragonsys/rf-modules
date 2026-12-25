@@ -7,7 +7,7 @@ the extra modules live here, each package versioned and released on its own.
 
 Every ruleset of the three families is here. The six empire games are built and released, each as version 0.1.0, and
 they run on RealmForge's current engine. The Saga and Traders rulesets hold only their identity until RealmForge has
-those families, and the modules are written and tested but not released yet.
+those families. The four modules are released too, each as version 0.1.0.
 
 ## Rulesets
 
@@ -57,15 +57,15 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
-| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the footer or the top bar, as the admin chooses | RealmForge 0.5 (module API 2) | Written, not released |
+| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the footer or the top bar, as the admin chooses | RealmForge 0.6 (module API 2) | Released, 0.1.0 |
 
 ### Empire
 
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
-| `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.5 (module API 2) | Written, not released |
-| `casino` | Six games against the house, cash only and with a top bet: blackjack, dice blackjack, craps, roulette, slots and a dice duel; a game turns it on with a `modules.casino` entry, as `cornerkings` does | RealmForge 0.5 (module API 2) | Written, not released |
-| `moneylender` | Loans against what an empire is worth, with daily interest and collection, and a vault that attacks and thieves cannot reach; a game turns it on with a `modules.moneylender` entry, as `baronies` does | RealmForge 0.5 (module API 2) | Written, not released |
+| `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.6 (module API 2) | Released, 0.1.0 |
+| `casino` | Six games against the house, cash only and with a top bet: blackjack, dice blackjack, craps, roulette, slots and a dice duel; a game turns it on with a `modules.casino` entry, as `cornerkings` does | RealmForge 0.6 (module API 2) | Released, 0.1.0 |
+| `moneylender` | Loans against what an empire is worth, with daily interest and collection, and a vault that attacks and thieves cannot reach; a game turns it on with a `modules.moneylender` entry, as `baronies` does | RealmForge 0.6 (module API 2) | Released, 0.1.0 |
 
 ## Layout
 
@@ -118,7 +118,8 @@ the modules' pictures.
 Every package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and is released on its own, tagged
 `<key>-v<version>` (`<name>-v<version>` for a module). The six empire rulesets had their first release together, each as
 0.1.0 (`baronies-v0.1.0`, `cornerkings-v0.1.0`, `glassfalcon-v0.1.0`, `seventh-v0.1.0`, `shires-v0.1.0` and
-`sovereign-v0.1.0`). The modules, and the Saga and Traders rulesets, are still at `0.1.0-dev` and have no release yet.
+`sovereign-v0.1.0`). The four modules followed the same day, each as 0.1.0 (`staff-v0.1.0`, `casino-v0.1.0`,
+`lottery-v0.1.0` and `moneylender-v0.1.0`). The Saga and Traders rulesets are still at `0.1.0-dev` and have no release yet.
 [CHANGELOG.md](CHANGELOG.md) lists every release.
 A package's manifest names the engine versions it works with, so a breaking engine change shows up as a refused add-on,
 not a broken game.

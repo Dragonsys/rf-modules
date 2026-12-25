@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `seventh` |
-| Version | 0.1.0 |
+| Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Family | empire |
 | Engine | RealmForge `^0.7` (0.7.x) |
 | Turn model | Daily turns |

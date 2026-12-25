@@ -856,6 +856,41 @@ if (computerEngine($r)) {
         computerRivals([800, 700, 600, 500]), ['personalities' => ['trader'], 'difficulties' => ['hard'], 'acts' => true]), 'respect'), 1), 'target')));
     check('a god shows respect to the strongest god that is not its enemy, and the next once it has shown it to one',
         [in_array(3, $bows(['enemies' => [51]]), true), in_array(2, $bows([]), true), in_array(2, $bows(['shield' => [91 => $now + 3600]]), true)], [false, true, false]);
+    // the gods' numbers in the target list (`god`, RealmForge 0.7 from b9cba25): gods 2 to 5 are numbered 62 to 65, so a god knows
+    // which rival is which of its enemies, its ally and the gods it has shown respect to, whatever order they come in
+    check('the target list carries a god\'s number, and 0 for one no god has acted on yet',
+        [$r->targetFields(new EmpireState(extra: ["uid" => 62])), $r->targetFields(new EmpireState())], [['god' => 62], ['god' => 0]]);
+    $numbered = static fn (array $followers): \Closure => static fn (): array => array_map(static fn (array $row): array => $row + ['god' => 60 + (int)$row['empire_id']],
+        (computerRivals($followers, 'God'))());
+    $known = static fn (array $extra, string $personality = 'raider', int $tier = 3): array => computerSweep($strategy, $god(500, $tier, 100, 1, $extra),
+        $numbered([800, 700, 600, 500]), ['personalities' => [$personality], 'difficulties' => ['hard'], 'acts' => true]);
+    $targetsOf = static fn (array $runs, string $action): array => array_count_values(array_column(array_column($moves($runs, $action), 1), 'target'));
+    $next = $targetsOf($known(['enemies' => [64]]), 'enemy');
+    check('with the numbers, a god that named god 4 an enemy names the strongest of the rest (god 3), never god 4 again',
+        [array_search(max($next), $next), isset($next[4])], [3, false]);
+    // in each run, a miracle goes only at god 4 or at the god the run names an enemy
+    $stray = 0;
+    foreach ($known(['enemies' => [64]]) as $run) {
+        $foes = [4, ...array_map(static fn (array $m): int => (int)$m[1]['target'], $moves([$run], 'enemy'))];
+        $stray += count(array_filter($moves([$run], 'miracle'), static fn (array $m): bool => !in_array((int)$m[1]['target'], $foes, true)));
+    }
+    check('...and works its miracles only on the gods it named (god 4, and one it names in the step), with no guessing',
+        [isset($targetsOf($known(['enemies' => [64]]), 'miracle')[4]), $stray], [true, 0]);
+    check('...it works with the ally it named (god 5) though the numbers would pair it with god 2',
+        array_keys($targetsOf($known(['ally' => 65, 'worked' => [65 => $today - 1]], 'trader'), 'work')), [5]);
+    check('...and names the god the numbers give (god 2) once the ally it named has left play',
+        [array_keys($targetsOf($known(['ally' => 99], 'trader'), 'ally')), $count($known(['ally' => 99], 'trader'), 'work')], [[2], 0]);
+    check('...names no ally when the god the numbers pair it with (god 2) is its enemy, and names no enemy of its ally',
+        [$count($known(['enemies' => [62]], 'trader'), 'ally'), isset($targetsOf($known(['ally' => 65, 'worked' => [65 => $today]]), 'enemy')[5])], [0, false]);
+    $waits = computerSweep($strategy, $god(500, 3, 100, 1, ['ally' => 62, 'worked' => [62 => $today - 1]]), $numbered([800, 700, 600, 500]),
+        ['personalities' => ['trader'], 'difficulties' => ['hard'], 'acts' => true, 'refused' => $workRefused]);
+    check('...and when its work with the ally it named (god 2, its pair) was refused, waits for god 2 rather than naming it again',
+        [$count($waits, 'ally'), $count($waits, 'work')], [0, 0]);
+    $bowed = static fn (array $extra): array => array_keys($targetsOf(computerSweep($strategy, $god(300, 2, 100, 1, $extra), $numbered([800, 700, 600, 500]),
+        ['personalities' => ['trader'], 'difficulties' => ['hard'], 'acts' => true]), 'respect'));
+    check('...and shows respect to the strongest god whose respect does not hold (god 2 with god 3 shown, not god 3), never to one still shown',
+        [in_array(2, $bowed(['shield' => [63 => $now + 3600]]), true), in_array(3, $bowed(['shield' => [63 => $now + 3600]]), true),
+            in_array(2, $bowed(['shield' => [62 => $now + 3600]]), true), in_array(2, $bowed(['shield' => [62 => $now - 1]]), true)], [true, false, false, true]);
     // a god that was ended for good has nothing to try: it may not start again; one that was struck down starts again
     $fallen = static fn (string $fall): array => $strategy->decide(new \RealmForge\Core\ComputerContext(1, 'trader', 'normal', ['empire' => ['status' => Empire::DEAD,
         'empire_id' => 1, 'turns' => 10, 'resources' => ['followers' => 0, 'energy' => 100, 'respect' => 1], 'restart' => ['allowed' => true, 'at' => 0]]],

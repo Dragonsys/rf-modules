@@ -19,10 +19,12 @@ use RealmForge\Rulesets\RulesetInterface;
  * A god reads its own books: the context's `extra` is the state of the god (the miracles it has devised and the most followers
  * it has had, how many enemies it has named, the ally it named and the day it last worked with it, how many gods' miracles
  * it is safe from), and the view carries its followers, energy and respect, the actions left and every rival's followers.
- * The rankings show a rival's respect and its miracles, which banishing weighs. They do not show its number, which is how the
- * god keeps its enemies and its ally, so the god cannot tell which rival is which of them: it names the rival the order of the
- * rankings gives (its enemy the strongest, its ally the one the gods' numbers pair it with) and, for a god it has not named
- * in the step, tries a miracle only once, since a miracle on a god that is not its enemy is refused.
+ * The rankings show a rival's respect and its miracles, which banishing weighs. The target list also carries each god's
+ * number (`god`, SeventhRuleset::targetFields(), RealmForge 0.7 from b9cba25), which is how the god keeps its enemies, its
+ * ally and the gods it has shown respect to, so it knows which rival is which of them. On an older engine the list has no
+ * numbers and the god cannot tell: it names the rival the order of the rankings gives (its enemy the strongest, its ally
+ * the one the gods' numbers pair it with) and, for a god it has not named in the step, tries a miracle only once, since a
+ * miracle on a god that is not its enemy is refused.
  *
  * What it plays, in this order of worth:
  * - Devising the next miracle as soon as the followers pay for it, and not while it is far enough under its peak that
@@ -122,25 +124,59 @@ final class SeventhStrategy implements ComputerStrategy
         // named). The numbers pair off the gods still in play, so when one falls they shift, and the god it named may no longer
         // be the one they give. A day's work the game refused says so: the god then names the one the numbers give now, and that
         // god, which finds the same, names it back
-        $ally = $this->partner($c, (int)($e['empire_id'] ?? 0), $targets);
-        if ($ally !== null) {
-            if ($allied === 0) {
-                $play('ally', ['target' => $ally], 'names an ally');
-            } elseif (!$worked) {
-                $refused = $c->wasRefused(new ComputerMove('act', ['action' => 'work', 'target' => $ally]));
-                $play($refused ? 'ally' : 'work', ['target' => $ally], $refused ? 'names the god the numbers give it now an ally' : 'works with its ally');
+        // With the gods' numbers in the list (`god`), the god it named is known: it works with that one, and names the pair the
+        // numbers give once the one it named has left play.
+        $known = $targets !== [] && array_key_exists('god', $targets[0]);
+        $number = static fn (array $t): int => (int)($t['god'] ?? 0);
+        $pair = $this->partner($c, (int)($e['empire_id'] ?? 0), $targets);
+        $kept = $pair;
+        // the gods it named enemies, by their numbers (none known on an older engine)
+        $mine = array_values(array_map('intval', is_array($extra['enemies'] ?? null) ? $extra['enemies'] : []));
+        $foe = static fn (array $t): bool => in_array($number($t), $mine, true);
+        if ($known) {
+            foreach ($targets as $t) {
+                $pair = (int)$t['empire_id'] === $pair && $foe($t) ? null : $pair;
             }
         }
+        if ($known && $allied > 0) {
+            $kept = null;
+            foreach ($targets as $t) {
+                $kept = $number($t) === $allied ? (int)$t['empire_id'] : $kept;
+            }
+        }
+        if ($pair !== null) {
+            if ($allied === 0 || $kept === null) {
+                $play('ally', ['target' => $pair], $allied === 0 ? 'names an ally' : 'names the god the numbers give it now an ally');
+            } elseif (!$worked) {
+                // a refused day's work means the god it named has not named it back: it names the god the numbers give now,
+                // unless (with the numbers) that is the same god, named already, so the game would refuse it too: it waits instead
+                $refused = $c->wasRefused(new ComputerMove('act', ['action' => 'work', 'target' => $kept]));
+                if (!$refused) {
+                    $play('work', ['target' => $kept], 'works with its ally');
+                } elseif (!$known || $pair !== $kept) {
+                    $play('ally', ['target' => $pair], 'names the god the numbers give it now an ally');
+                }
+            }
+        }
+        $ally = $kept ?? $pair;
+        $partners = array_filter([$kept, $pair]);
         // the enemy: the strongest of the others, other than the ally, once there is a miracle to work on it, and while it may
         // name more. The game shows no god's number, so the god cannot tell the gods it has named from the rest. It names them in
         // the order of their strength, so those it has named are, as a rule, the strongest: the next is the one after them, and it
         // stops when it has named as many as there are gods to name. (A weaker player picks one at random now and then, which may
         // be a god named already; the game refuses that, once.)
-        $enemies = array_values(array_filter($targets, static fn (array $t): bool => (int)$t['empire_id'] !== $ally && (int)$t['score'] > 0));
-        $named = array_map(static fn (array $t): int => (int)$t['empire_id'], array_slice($enemies, 0, $had));
+        // with the numbers, the gods it named are the ones whose numbers it keeps, and the next is the strongest of the rest
+        // (never its ally or the god the numbers pair it with, who would then be refused as an ally)
+        $enemies = array_values(array_filter($targets, static fn (array $t): bool => ($known ? $foe($t) || !in_array((int)$t['empire_id'], $partners, true)
+            : (int)$t['empire_id'] !== $ally) && (int)$t['score'] > 0));
+        $foes = $known ? array_values(array_filter($enemies, $foe)) : array_slice($enemies, 0, $had);
+        $rest = $known ? array_values(array_filter($enemies, static fn (array $t): bool => !$foe($t))) : array_slice($enemies, $had);
+        $named = $known ? array_map(static fn (array $t): int => (int)$t['empire_id'], array_values(array_filter($targets, $foe)))
+            : array_map(static fn (array $t): int => (int)$t['empire_id'], $foes);
         $enemy = null;
-        if ($bold > 0 && $had < count($enemies) && ($tier >= 1 || $followers >= $rules->devisePrice(1)) && $had < (int)$seventh['enemies']['max']) {
-            $enemy = $enemies[$c->random->between(0, 1) < $skill ? $had : (int)floor($c->random->between(0, count($enemies) - 0.001))];
+        if ($bold > 0 && $rest !== [] && ($tier >= 1 || $followers >= $rules->devisePrice(1)) && $had < (int)$seventh['enemies']['max']) {
+            $pool = $known ? $rest : $enemies;
+            $enemy = $c->random->between(0, 1) < $skill ? $rest[0] : $pool[(int)floor($c->random->between(0, count($pool) - 0.001))];
             $play('enemy', ['target' => (int)$enemy['empire_id']], 'names ' . ($enemy['name'] ?? '') . ' an enemy');
         }
         // respect to a god that is stronger, never to one it has named an enemy, and not when every stronger god is already shown
@@ -149,7 +185,11 @@ final class SeventhStrategy implements ComputerStrategy
         if ($friendly > 0) {
             $stronger = array_values(array_filter($targets, static fn (array $t): bool => (int)$t['score'] > $followers
                 && !in_array((int)$t['empire_id'], $named, true) && (int)$t['empire_id'] !== (int)($enemy['empire_id'] ?? 0)));
-            foreach (array_slice($stronger, $safeFrom) as $t) {
+            // with the numbers it leaves out just the gods whose respect still holds; without, as many of the first as it has shown
+            $shield = is_array($extra['shield'] ?? null) ? $extra['shield'] : [];
+            $unshown = $known ? array_values(array_filter($stronger, static fn (array $t): bool => (int)($shield[$number($t)] ?? 0) <= $c->now))
+                : array_slice($stronger, $safeFrom);
+            foreach ($unshown as $t) {
                 if ($play('respect', ['target' => (int)$t['empire_id']], 'shows respect to ' . ($t['name'] ?? ''))) {
                     break;
                 }
@@ -170,8 +210,10 @@ final class SeventhStrategy implements ComputerStrategy
         $guessed = false;
         for ($i = 0, $fill = $slots; $i < $fill; $i++) {
             $strike = $tier >= 1 && $energy >= $rules->miracleCost($tier) && $c->random->between(0, 1) < $bold
-                ? $this->striking($c, $rules, array_slice($enemies, 0, $had), $enemy, $had > 0, $hp, $followers, $tier, $safe, $restValue, $barred) : null;
-            $sure = $strike !== null && $enemy !== null && $strike['empire_id'] === $enemy['empire_id'];
+                ? $this->striking($c, $rules, $foes, $enemy, $foes !== [], $hp, $followers, $tier, $safe, $restValue, $barred) : null;
+            // a god it knows it named is sure; without the numbers only the one it names in this step is
+            $sure = $strike !== null && (($enemy !== null && $strike['empire_id'] === $enemy['empire_id'])
+                || ($known && in_array((int)$strike['empire_id'], $named, true)));
             if ($strike !== null && ($sure || !$guessed)
                 && $play('miracle', ['target' => (int)$strike['empire_id'], 'item' => $rules->miracles()[$tier - 1]], 'works a miracle on ' . ($strike['name'] ?? ''))) {
                 $energy -= $rules->miracleCost($tier);

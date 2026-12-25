@@ -128,22 +128,23 @@ From RealmForge 0.6 the server can run computer gods here (older engines ignore 
 `config.php`). `src/SeventhStrategy.php` plays every action a god has:
 
 - A computer god reads its own state (its miracles and its peak, how many enemies it has named, its ally and the day it
-  last worked with it, and which gods it has shown respect to) and asks the game only for what it allows. It cannot
-  see which god is which of its enemies, so it keeps to a fixed order and does not ask for the same thing twice.
+  last worked with it, and which gods it has shown respect to) and asks the game only for what it allows. The target
+  list carries each god's number, the one the game keeps its enemies and allies by, so it knows which rival is which
+  and does not ask for the same thing twice.
 - It devises the next miracle as soon as its followers pay for it, except while it is so far under its peak that devising
   would make it forget its best one, and rests when its energy is low.
 - Gods pair off by their numbers, an odd number with the next (1 and 2, 3 and 4), so two computer gods name each other
-  ally once and work together once a day, whatever their personalities. When a god falls, the one whose twin it was pairs
-  with another god that has lost its twin. A day's work the game refuses means the pairs have changed, and the god names
-  its new partner. A god with an ally names no other, and does not work with it twice in a day.
+  ally once and work together once a day, whatever their personalities. A god keeps working with the ally it named for
+  as long as that god is in play. Once it has left, the god names the partner the numbers give it now, pairing with
+  another god that has lost its twin. If a day's work is refused, the god it named has not named it back yet, and it
+  waits for it. A god with an ally names no other, and does not work with it twice in a day.
 - It names the strongest other god that is not its ally an enemy while it may name more, since a miracle needs one, and
-  the next one it names is the next strongest, so it never names the same god twice. It bows to each stronger god it has
-  no quarrel with until it has shown respect to all of them, and it leaves out the gods it has already named enemies or
-  shown respect to, which are the first of the stronger gods, as it goes in the order of their strength.
+  the next one it names is the strongest of the gods it has not named yet, so it never names the same god twice. It bows
+  to each stronger god it has no quarrel with, leaving out its enemies and the gods whose respect still holds.
 - It works its best miracle on an enemy when the strike is worth more than a rest, and holds back when it would waste
   energy or the enemy is already down to nothing. A strike on a god far smaller than itself, or one far too big to
-  dent, is worth little, so the strong do not keep striking down the weak, who are left to grow. The rankings do not show
-  a god's number, so an enemy it has not just named is only a guess, from the order it names them in.
+  dent, is worth little, so the strong do not keep striking down the weak, who are left to grow. It works miracles only
+  on the gods it knows it has named.
 - It banishes a god with few followers when the odds are good, reading the other god's respect and miracles from the
   rankings. It ends a god with none only when a failure, which sends it to Hell with a thousand followers, would cost it
   little.
@@ -179,8 +180,10 @@ gods outside it leave to the two fighting it. It hasn't had a round with people 
 
 Where the engine does not reach, the game keeps its own books. An action sees only the two gods' states, never their
 names or the engine's treaties, so enemies, allies, the day's safety and the day of a pair's last work are kept in each
-god's own state, under a number the god is given the first time another god's action needs it. That is why the page
-counts enemies and allies rather than listing them, and why the round's news says that a god named an enemy without
+god's own state, under a number the god is given the first time another god's action needs it. The target list
+carries that number as `god` (RealmForge 0.7 from b9cba25), which is how a computer god tells its enemies and its ally
+apart; it says nothing else about a god. Since the books are kept that way, the page counts enemies and allies
+rather than listing them, and the round's news says that a god named an enemy without
 saying which one (the god it names is told). The final battle follows the engine's order of events: it first asks
 the game who is left (after a fall, and every day in the round's last days), then runs the day. The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).

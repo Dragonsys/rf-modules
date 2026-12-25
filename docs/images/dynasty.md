@@ -1,7 +1,7 @@
 # Once A Day Dynasty: images
 
 What pictures the original had, which RealmForge slots Once A Day Dynasty is likely to use, and prompts to generate
-its own pictures. The ruleset is not built yet (`config.php` holds no numbers yet, and the Orders family is
+its own pictures. The ruleset is not built yet (`config.php` holds no game numbers yet, and the Orders family is
 still being built in the engine), so the prompts use provisional keys taken from its README and the first design on
 issue #182.
 
@@ -104,6 +104,12 @@ together.
 
 A dynasty's lord lifting the golden crown in a hall hung with its banners, rival banners lowered at the edges of the
 room.
+
+## Generated
+
+The logo, banner, banner unit and five terrain tiles were generated on 2026-12-25 and sit in the package's `assets/`,
+with the favicon made from the logo. The config names the logo, banner and favicon now; the unit and terrain pictures
+join it when the game has its unit and its map. The three scenes wait for a page that shows them.
 
 ## Later
 

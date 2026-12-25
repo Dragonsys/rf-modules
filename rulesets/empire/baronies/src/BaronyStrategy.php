@@ -21,6 +21,8 @@ use RealmForge\Rulesets\RulesetInterface;
  *   left first, since a region is dear to buy, holds a feast when the people are not loyal and gold allows, and gives a bounty when
  *   the troops have lost heart and there are troops to fight.
  * - **Scouting a camp.** The engine's strategy raids a raider camp blind. A baron with spies scouts the camp first.
+ * - **Targets in range.** The engine's strategy picks any rival it is at war with, and every attack here needs a war. A baron
+ *   sends no battle for land at a barony beneath the score range, where a win would take nothing.
  * - **Missiles it has.** The engine's strategy picks a missile strike without looking at whether the baron has a missile to
  *   launch, and the launch is refused. A baron with none of that missile sends an assault on the same target instead, with the
  *   troops the engine's strategy would send.
@@ -56,6 +58,7 @@ final class BaronyStrategy implements ComputerStrategy
             }
             if ($move->action === 'attack') {
                 $move = $this->armed($move, $e);
+                $move = $move === null || $this->beneath($move, $c, $e) ? null : $move;
                 if ($move === null) {
                     continue;
                 }
@@ -63,6 +66,26 @@ final class BaronyStrategy implements ComputerStrategy
             $moves[] = $move;
         }
         return $moves;
+    }
+
+    /**
+     * Whether a battle for land would be fought against a barony beneath the score range, where a win takes nothing
+     * (BaronyRuleset::beneath()): the engine's strategy picks targets at war whatever their score.
+     * @param array<string,mixed> $e
+     */
+    private function beneath(ComputerMove $move, ComputerContext $c, array $e): bool
+    {
+        $type = (string)($move->params['type'] ?? '');
+        if (($this->ruleset->attackTypes()[$type]['takes'] ?? null) !== 'land') {
+            return false;
+        }
+        $ratio = (float)($this->ruleset->combat()['min_score_ratio'] ?? 0);
+        foreach ($c->targets() as $t) {
+            if ((int)($t['empire_id'] ?? 0) === (int)($move->params['target'] ?? -1)) {
+                return (int)($t['score'] ?? 0) < $ratio * (int)($e['score'] ?? 0);
+            }
+        }
+        return false;
     }
 
     /**

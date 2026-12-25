@@ -102,15 +102,19 @@ return [
             // or settled, and is cleared back into a kind of region by the clear_waste action
             'waste' => ['start' => 0, 'housing' => 0, 'settle' => false],
         ],
-        // The wasteland market starts empty and gains 1,000 regions a day. A region costs 917 gold plus 33 for each
-        // one the buyer holds (1,412 at 15); up to 500 a turn; a protected newcomer may always buy 300 in all.
+        // The wasteland market opens with 2,000 regions and gains 2,500 a day, up to 10,000. A region costs 917 gold
+        // plus 33 for each one the buyer holds (1,412 at 15). Each baron may buy 150 a day (UTC), so barons who come
+        // once a day get their share as surely as those who come every hour; a protected newcomer may always buy 300
+        // in all. The stock, the refill and the daily share are balance, not recorded: in a played test round a fixed
+        // 1,000 a day went to whoever came back most often, and a baron who played once a day got next to nothing.
         'market' => [
-            'stock' => 0,
-            'max_stock' => 5000,
-            'refill_per_day' => 1000,
+            'stock' => 2000,
+            'max_stock' => 10000,
+            'refill_per_day' => 2500,
             'price' => 917,
             'price_per_acre' => 33,
-            'max_per_turn' => 500,
+            'max_per_turn' => 150,
+            'window_minutes' => 1440,
             'starter_acres' => 300,
         ],
     ],
@@ -123,7 +127,8 @@ return [
     //   1,000 points (+50%, -25% and -50%: the most tech does is halve the spoilage). The spoilage cut and the basis of
     //   50 (the original's is unknown; in a test round 15 left big baronies with almost no tech, 100 capped it) are balance;
     // - win points: a battle won for land earns the points listed under `win_points` (assault 40, strike 20, siege 50)
-    //   for every `per_regions` (5) regions the target held, so a win adds about two fifths of what its land is worth.
+    //   for every `per_regions` (2) regions the target held, so a win counts as much as the regions it takes (in a played test
+    //   round, at 5, the warlord's win points came to under 2% of a score made mostly of troops).
     //   A repeat on the same target cuts them like the land taken (half, then a quarter); each counts one in the
     //   score. Balance, not recorded;
     // - salt coasts live on visitors, so their gold falls with support: 100%, 70%, 40%, 10% down the ladder;
@@ -150,7 +155,7 @@ return [
     'win_points' => [
         'resource' => 'wins',
         'types' => ['assault' => 40, 'strike' => 20, 'siege' => 50],
-        'per_regions' => 5,
+        'per_regions' => 2,
     ],
     'support_output' => ['coast' => [1.0, 0.7, 0.4, 0.1]],
     'tax_drag' => ['above' => 15, 'growth_per_point' => 0.04],
@@ -227,7 +232,8 @@ return [
 
     // A battle goes on, round after round (about 5% of each side's troops a round at even strength), until either side
     // has lost 15% of the troops it started with: 3 rounds at even strength. 10 attacks a day; a barony takes at most
-    // 3 hits a day; repeats on the same target take half as much; the target needs 30% of your score. How the army
+    // 3 hits a day; repeats on the same target take half as much; the target needs 30% of your score, or a won battle takes
+    // nothing (src/BaronyRuleset.php: the engine lifts the range at war, and every attack here needs one). How the army
     // fights is its morale (army_morale), not the ladder.
     //
     // Group attacks (RealmForge 0.6, docs/RULESETS.md#group-attacks): the barons of a compact, up to the five it holds,

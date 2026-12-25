@@ -45,6 +45,10 @@ use RealmForge\Rulesets\RulesetSchema;
  * One battle rule needs no section: a barony left with no troops that can defend (every unit with a defence of 0, or
  * none at all) that loses a battle for its land is overrun. Every region goes to the attacker, what is left of its
  * military (agents aside) is lost, and with no land left it falls (`defeat.when`).
+ *
+ * Another reads `combat.min_score_ratio`: a battle won against a barony whose score is below that share of the
+ * attacker's takes nothing and earns no win points. Every attack here needs a war, and the engine lifts the score range
+ * for barons at war, so without this the range would never hold and a big baron could strip a small one to nothing.
  */
 class BaronyRuleset extends ConfigRuleset
 {
@@ -278,14 +282,27 @@ class BaronyRuleset extends ConfigRuleset
         if ($missile !== null) {
             return $this->missileOutcome($missile, $battle, $share, $attacker, $defender);
         }
+        if ($this->beneath($attacker, $defender)) {
+            $share = 0.0;
+        }
         return $this->withWinPoints($type, $battle, $share, $defender, $this->conquest($type, $battle, $share, $attacker, $defender));
+    }
+
+    /**
+     * Whether the defender's score is below `combat.min_score_ratio` of the attacker's: a battle won for its land then takes
+     * nothing (battleOutcome()). The attacker's score counts the troops it has at home, not those it sent.
+     */
+    public function beneath(EmpireState $attacker, EmpireState $defender): bool
+    {
+        $ratio = (float)($this->combat()['min_score_ratio'] ?? 0);
+        return $ratio > 0 && $this->score($defender) < $ratio * $this->score($attacker);
     }
 
     /** The land (or stores) a battle takes, or all of it from a barony with no army left to hold it. */
     private function conquest(string $type, array $battle, float $share, EmpireState $attacker, EmpireState $defender): array
     {
         $takesLand = ($this->attackTypes()[$type]['takes'] ?? null) === 'land';
-        if (!$takesLand || !$battle['won'] || $this->hasArmy($defender)) {
+        if (!$takesLand || !$battle['won'] || $share <= 0 || $this->hasArmy($defender)) {
             return parent::battleOutcome($type, $battle, $share, $attacker, $defender);
         }
         $out = parent::battleOutcome($type, $battle, 1.0, $attacker, $defender);

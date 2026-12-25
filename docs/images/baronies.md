@@ -180,7 +180,7 @@ A tall dark crow with its wings spread wide on a broken post, one glowing ember-
 A wooden storehouse crate with a lit fuse running from it, a thin curl of smoke at the fuse's end, and a spilled
 handful of grain at its base.
 
-### `op-scout-camp.webp` — Scout a gang (slot `ops`, key `scout_camp`)
+### `op-scout-camp.webp` — Camp scouting (slot `ops`, key `scout_camp`)
 
 A brass spyglass held in a gloved hand, aimed to the upper right, and in its round lens a tiny ring of patched tents
 around a campfire, with a dark rag flying from a pole. A small glint of orange light on the glass.
@@ -204,7 +204,7 @@ cracked stone wall.
 Two hooded raiders slipping low along a broken wall at dusk, one with a short spear and the other with a bulging sack
 over his shoulder, a coin or two spilling from it, a thin trail of dust behind them.
 
-### `attack-hunt.webp` — Hunt the gang (slot `attack_types`, key `hunt`)
+### `attack-hunt.webp` — Gang hunt (slot `attack_types`, key `hunt`)
 
 A lowered iron spear and a coiled rope noose in front of a ragged dark pennant planted in the ash, with a tipped loot
 chest beside it, spilling coins and a cracked loaf.

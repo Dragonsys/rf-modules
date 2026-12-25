@@ -64,9 +64,11 @@ upkeep by 0.025% and cuts the share of the rations that spoil by 0.05%, up to le
 full tech halves the 5% to 2.5%). Since a lab makes a tech point a year, a barony keeps its level up only by
 growing its labs along with its land; 400 points are a level of 400 on 50 regions, but only 40 on 500.
 
-Regions come from the wasteland market, shared by every baron. It opens empty and gains 1,000 regions a day. A region
-costs 917 gold plus 33 for each one you already hold, up to 500 a turn, and a protected newcomer can always buy 300.
-The game's own pages call land regions as well, as in the Regions heading and the "1,000 regions for sale" line.
+Regions come from the wasteland market, shared by every baron. It opens with 2,000 regions and gains 2,500 a day, up to
+10,000. A region costs 917 gold plus 33 for each one you already hold. Each baron may buy 150 a day, which starts again
+at midnight UTC, so a baron who plays once a day gets a fair share beside those who check in every hour; a protected
+newcomer can always buy 300 on top. The game's own pages call land regions as well, as in the Regions heading and the
+"2,000 regions for sale" line.
 
 The tithe is yours to set, up to 50%. Above 15%, each point slows the people's growth by 4% of its rate, and at 40%
 and above no one comes at all.
@@ -89,12 +91,14 @@ quarter and goes on longer. A battle goes on, round after round, until either si
 started with: 15% for an assault, 10% for a strike, 20% for a siege. At even strength each side loses about 5% a round,
 so an assault runs three rounds. Bombers beyond what the carriers can take (5 for each) stay home: 25 bombers with no
 carrier do not fight at all. You may attack 10 times a day after declaring war; a barony takes at most 3 hits a day,
-each repeat on the same target takes half as much, and you may only strike barons with at least 30% of your score.
+each repeat on the same target takes half as much. Every attack needs a war first, and a war lets you pick any rival, but a
+battle won against a barony with less than 30% of your score takes nothing and earns no win points, so the small barons are
+not worth a warlord's while.
 
 Every battle you win for land also earns **win points**, which count one for one in the score beside regions, people and
-troops: 40 for an assault, 20 for a lightning strike and 50 for a siege, for every 5 regions the target held. Beating a
-new barony of 15 regions in an assault earns 120, and beating one of 5,000 earns 40,000, about two fifths of what the
-land itself adds. A repeat on the same target takes what the land is cut to, so it earns half, then a quarter. Guerrilla raids, hunts and missiles earn none, and a battle lost earns
+troops: 40 for an assault, 20 for a lightning strike and 50 for a siege, for every 2 regions the target held. Beating a
+new barony of 15 regions in an assault earns 300, and beating one of 5,000 earns 100,000, as much as the regions it
+takes add. A repeat on the same target takes what the land is cut to, so it earns half, then a quarter. Guerrilla raids, hunts and missiles earn none, and a battle lost earns
 nothing. In a group attack the points are shared like the spoils, by committed strength and at three quarters. Win points
 show on the barony's page, and no attack or spy can take them. They are not tradable, and sending them as aid
 loses them.
@@ -187,11 +191,16 @@ sit beside the names and never replace them. Pictures need RealmForge 0.5 or lat
 ### Still to come
 
 The balance is still open. The numbers for bombers, carriers and missiles, the raider gangs, the bank, the common fund,
-the weather, the new meters, the win points for battles and the share of spoilage that tech cuts are mine, not recorded
+the weather, the new meters, the win points for battles, the land market's stock and daily share, and the share of spoilage that tech cuts are mine, not recorded
 from the original, and they wait for a round played by people to correct them. Simulated rounds with twelve computer
 barons run clean: nobody starves for long or falls into unrest, and the most warlike barons end with 5 to 15% of their
-score in win points. War tends to make one baron pull ahead, holding 30 to 40% of the round's score, and gold piles up
-unspent once there is no more land to buy.
+score in win points. I also played two full rounds through the game's own pages and API, with three barons of my own
+beside nine computer ones. In the first, a fixed 1,000 regions a day went to whoever came back most often, and a warlord
+at war with everyone stripped a small barony from 313 regions down to 21. The daily share and the score range on wins
+fixed both: in the second every barony grew through the round, the smallest ending above 3,000 regions. War still
+makes one baron pull ahead, holding about 40% of the round's score, though he stops gaining once everyone else falls
+out of his range. Gold piles up unspent once the day's regions are bought (hundreds of millions by the end), and support
+and morale stay full all round, so feasts and bounties seldom matter.
 
 ## Computer players
 

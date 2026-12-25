@@ -8,7 +8,7 @@ repeat them. Where this page and the engine's documents differ, the engine's doc
 
 ## Every package
 
-- **Place.** A package sits in its game family's folder (`empire`, `saga`, `traders`), as the README's "Layout" shows:
+- **Place.** A package sits in its game family's folder (`empire`, `orders`, `saga`, `traders`), as the README's "Layout" shows:
   `rulesets/<family>/<key>/`, `modules/<family>/<name>/`, `modules/<family>/<key>/<name>/` for one game, and
   `modules/all/<name>/` for every game of every family. The family and game folders exist only here: on a server the
   package goes straight into the engine's own folder.
@@ -76,7 +76,7 @@ real build then happens on `feature/<key>`, and the game is released once it is 
 - `ruleset.json`: key, name, tagline, version `0.1.0-dev`, family, engine range, author and license (see the engine's
   RULESETS.md, "The manifest"), and `class` only once there is one;
 - `config.php`: no game numbers yet, only the family's turn model if it has one (`'turn_model' => 'DailyTurns'` for the
-  Saga rulesets and `frontier`; `starlane` leaves it out, since the Traders engine will choose it); a server shows such a
+  Saga rulesets and `frontier`; `starlane` leaves it out, since the Traders engine will choose it; an Orders ruleset holds nothing, since `turns` counts as part of its game there); a server shows such a
   game as "being forged";
 - `README.md`, with its State saying "being forged";
 - a row in the README's table of rulesets.
@@ -94,7 +94,7 @@ original's names. Where no original can be studied, the README says it is a new 
 config uses a section that only a later engine knows (group attacks and nations, from 0.6) starts its range at that minor
 instead (`^0.6`), since an older engine would ignore the section and play the game without it; it gains the next minor like
 the rest. `seventh` goes a step further and takes only `^0.7`: its final battle in the last days of a round uses
-`round.end.days_left`, which 0.6 refuses. A caret range before 1.0 takes only its own minor, and `^0.6` takes `0.6.0-dev` as well as 0.6.x. After every
+`round.end.days_left`, which 0.6 refuses. `dynasty` takes only `^0.7` as well, because the Orders family arrives in 0.7. A caret range before 1.0 takes only its own minor, and `^0.6` takes `0.6.0-dev` as well as 0.6.x. After every
 RealmForge release, every ruleset's range gains the next minor (`|| ^0.8` after 0.7.0), in `ruleset.json`, in the README's
 Engine row and in its install step, on `dev` and on every open feature branch. I do this as its own change and then test.
 A range starts at the current minor: I do not support older engines while RealmForge is in development.

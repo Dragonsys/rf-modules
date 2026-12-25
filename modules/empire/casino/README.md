@@ -6,7 +6,7 @@ and a push-your-luck dice duel.*
 | | |
 |---|---|
 | Name | `casino` |
-| Version | 0.1.0 |
+| Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Module API | 2 |
 | Category | Economy (the group it sits in on the admin's Modules page) |
 | Engine | RealmForge 0.6 or later |

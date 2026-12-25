@@ -2,7 +2,7 @@
     "name": "moneylender",
     "title": "Moneylender",
     "description": "A lender and a vault for empire games: borrow against what the empire is worth, with interest every day and collection when a loan is overdue, and keep part of the money in a vault that attacks and thieves cannot reach.",
-    "version": "0.1.0",
+    "version": "0.1.1-dev",
     "author": "Dragonsys",
     "category": "Economy",
     "license": "CC BY-NC-SA 4.0",

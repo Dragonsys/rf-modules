@@ -67,7 +67,7 @@ return [
     // The round ends on the 28th of a month, at least 14 days after it starts, or when a vendor buys the diner.
     'round' => ['ends_on_day' => 28, 'min_days' => 14],
 
-    // The casino (RealmForge 0.5's module API 2; the module is modules/empire/casino in the add-ons): six games of chance paid
+    // The casino (modules/empire/casino in the add-ons, module API 2): six games of chance paid
     // in cash. Every game costs 5 turns, which on this game's clock are 5 minutes (the moves after a game's first cost none),
     // and the top bet is 2.5% of the vendor's cash, rounded down, so a vendor with under 40 cash cannot bet at all. There is
     // no limit on games a day: the minutes are the limit. The casino pays only in cash, so `allow` is left out.

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `cornerkings` |
-| Version | 0.1.0-dev |
+| Version | 0.1.0 |
 | Family | empire |
 | Engine | RealmForge `^0.6 \|\| ^0.7` |
 | Turn model | Daily turns, counted as minutes of the evening |
@@ -66,7 +66,8 @@ price with it. The rankings show the number of cooks and the worth, and leave ou
 
 From RealmForge 0.6 the game's pages have street names (the `paths` section): your cart is at `/cart`, Street work at
 `/cart/street`, starting out at `/cart/open`, giving up at `/cart/pack-up`, and the notes between vendors at `/notes`.
-The other cart pages follow (`/cart/bank`, `/cart/offers`), and the old `/empire` and `/messages` addresses redirect.
+The pages below the cart follow it (Diplomacy is at `/cart/diplomacy`), and the old `/empire` and `/messages` addresses
+redirect.
 
 **Health permits** are never used up. They cover your cooks in the order you hired them: with 3 permits, cooks 1, 2 and
 3 are safe from the inspector.
@@ -86,7 +87,8 @@ The other cart pages follow (`/cart/bank`, `/cart/offers`), and the old `/empire
 Buy the diner for $1,000,000 with the tenth style item and no cooks, and the round ends with you as its winner. With
 the nine style items before it that comes to about $1.8 million, and a vendor with twenty cooks takes in roughly $55,000
 a night, so the diner is a prize for a strong vendor in the last week or two of a long round, not for a short one. The
-round also ends on day 28 (never before day 14), and then the best worth wins. A vendor with under $60, no stand and no
+round also ends at the end of the 28th of a month (UTC), but never before it has run 14 days, and then the best worth
+wins. A vendor with under $60, no stand and no
 cooks is out; they may start again once, with protection. A vendor who stays away for 14 days is deleted.
 
 There are no alliances and no aid between vendors; players may write to each other.
@@ -120,13 +122,12 @@ alone.
 ### In the admin's player editor
 
 A gamemaster or administrator who opens a vendor in the admin's player editor finds the vendor's own state beside the
-standard fields (cash, health permits, turns). It needs RealmForge 0.5.0 with the editor hooks; on an engine without them the
-editor shows only the standard fields. Every field keeps to the `corner` limits, and nothing here changes the cash.
+standard fields (cash, health permits, turns). Every field keeps to the `corner` limits, and nothing here changes the cash.
 
 - **Stand** group: the stand's **street** (0 for no stand, up to the number of streets, 99) and the **style items owned**
   (1 up to the last item, 10). Setting a street also moves where the vendor stands.
 - **Cooks** group: the **cooks hired today** (0 up to the day's limit, 4) and the **number of cooks** (0 up to 20). A higher
-  number adds cooks without dice at the middle rate and hours, each with a name from the list that the vendor does not
+  number adds cooks without dice at the middle rate (360 an hour) and the shorter working day (8 hours), each with a name from the list that the vendor does not
   have yet; a lower number lets the last cooks go. Adding a cook is not a hire.
 - One group for each cook (**Cook 1**, **Cook 2** and so on): her **name** (letters and apostrophes, up to 24), her **rate**
   an hour (within the rate bounds, 250 to 480) and her **hours** a day (within the hours the cooks may work, 8 to 10).
@@ -142,12 +143,13 @@ From RealmForge 0.6 the server can run computer vendors here (older engines igno
   the game only for what it can pay and what the game allows, so it never tries a stand it cannot afford, a style item it
   owns, or a hire without a stand or past the day's four.
 - A new vendor sets up the dearest stand that still leaves the price of a few permits, then starts hiring. After a rival
-  wrecks its stand it sets one up again where it stood, or at the best street it can pay. Once it has a stand it moves
+  wrecks its stand it sets one up again where it stood, or higher if a twelfth of what it is worth buys a better street
+  and its cash reaches. Once it has a stand it moves
   only to a better street, and only when the move costs under a twelfth of what it is worth (less what its old stand
   sells back for) and the cooks it then wins in fewer tries save the minutes of moving within a few evenings. A vendor
   with all twenty cooks stays put.
-- It buys health permits for every cook, plus as many to spare as it may still hire today. It buys the next style item
-  when the cash is there (never once it owns them all) and hires with as many tries as a cook's chance calls for. Once it
+- It buys health permits for every cook, plus as many to spare as it may still hire today. Once it has a stand, it buys
+  the next style item when the cash is there (never once it owns them all) and hires with as many tries as a cook's chance calls for. Once it
   has a stand and room for another cook, it poaches from any rival that has cooks, in the same evening step as its hires.
   It poaches before hiring when a poach is as likely to win a cook as a hire, and after hiring otherwise, since the day's
   hires do not limit poaching.
@@ -179,21 +181,21 @@ with or endorsed by Paul J. Martino, Ahpah Software or James Coyle.
 
 ## State
 
-Playable on `dev`. The game lives in `config.php` and its class, and it loads on RealmForge 0.6 and 0.7. Six computer
-vendors have played it through simulated rounds (the prices, the diner and the score were tuned against those), but
-no one has played it with people yet, so the numbers may still change. It reaches `main` with its first release, tagged
-`cornerkings-v<version>`. The casino of the original is not in this package: it is the shared
-`casino` module (`modules/empire/casino`), which this game turns on with its `modules.casino` entry (see "The back-room
-casino"). The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
+This is the first release, 0.1.0, tagged `cornerkings-v0.1.0`. The game lives in `config.php` and its class, and it
+loads on RealmForge 0.6 and 0.7. Six computer vendors have played it through simulated rounds (the prices, the diner
+and the score were tuned against those), but no one has played it with people yet, so the numbers may still change.
+The casino of the original is not in this package: it is the shared `casino` module (`modules/empire/casino`), which
+this game turns on with its `modules.casino` entry (see "The back-room casino"). The design is in RealmForge's
+[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
    (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
 2. Copy this folder to `rulesets/cornerkings/` on your server.
-3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
-   release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested
-   version** in the admin panel's Settings, and turn it back on afterwards.
+3. Add the tested-version entry for `cornerkings-v0.1.0`, which the release notes list, to `config/rulesets.php`. A copy
+   that does not match a tested version, such as a later `dev`, installs only if you turn off **Install or switch to
+   only rulesets whose files match a tested version** in the admin panel's Settings (turn it back on afterwards).
 4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package

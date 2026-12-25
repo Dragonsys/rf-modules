@@ -57,7 +57,7 @@ the module has no language files.
 
 ## State
 
-Version 0.1.0-dev, in the build for its first release, on `dev`. Its checks are in
+Version 0.1.0-dev: written and tested, but not released yet. Its checks are in
 `tests/all/staff.php`: its rules, its manifest in each game family through the engine's own checker, its migration, and
 the module in a game on a test database, with the admin sign-in and form token checks on every admin page.
 

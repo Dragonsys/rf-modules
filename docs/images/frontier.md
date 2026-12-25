@@ -37,7 +37,7 @@ game mode of Starlane Traders instead of a ruleset of its own, which would move 
 > borders. Icons on a transparent background, centred, one subject, a clear silhouette that still reads at 32-64 px.
 
 No palette is set in the README, so I chose this one to fit uncharted space. Sizes: generate icons square
-(1024 x 1024) and scale them down to 256 x 256; the logo square, scaled to 512; the banner 3:1, scaled to 2400 x 800.
+(1024 x 1024) and scale them down to 256 x 256; the logo square, scaled to 512; the banner 3:1 at the size it comes back (about 2172 x 724).
 The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at most 300 images.
 
 ## Prompts

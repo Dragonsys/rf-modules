@@ -193,9 +193,9 @@ $improvements = [
 $effects = [
     'farmstead' => ['produces' => ['food' => 50]],
     'forge' => ['modifiers' => ['attack' => 1.05]],
-    'towers' => ['modifiers' => ['defence' => 1.05]],      // levies fight 10% better from the towers
+    'towers' => ['modifiers' => ['defence' => 1.05]],      // defence +5%
     'keep' => ['modifiers' => ['defence' => 1.05]],
-    'palace' => ['modifiers' => ['attack' => 1.1]],        // levies attack 15% better
+    'palace' => ['modifiers' => ['attack' => 1.1]],        // attack +10%
     'bastion' => ['modifiers' => ['defence' => 1.03]],
     'citadel' => ['modifiers' => ['defence' => 1.1]],
     'tavern' => ['modifiers' => ['attack' => 0.95, 'defence' => 0.95]],
@@ -510,11 +510,11 @@ return [
         'idle_action' => 'delete',
     ],
 
-    // Computer rulers (RealmForge 0.6, docs/RULESETS.md#computer-players). They build the farmstead, forge and town square
-    // first, then the chain of improvements that ends in the counting house, and train levies, whom every people may. The
-    // engine's strategy does the rest: it hires workers (the `jobs`), learns spell books, pays debt, declares the war this
-    // game requires (diplomacy.require_war) before an attack and takes a league's part in group attacks. These numbers
-    // are all balance, from simulated rounds:
+    // Computer rulers (RealmForge 0.6, docs/RULESETS.md#computer-players). They build the farmstead, granary, forge and
+    // town square first, then the chain of improvements that ends in the counting house, and train levies, whom every
+    // people may. The engine's strategy does the rest: it hires workers (the `jobs`), learns spell books, pays debt,
+    // declares the war this game requires (diplomacy.require_war) before an attack and takes a league's part in group
+    // attacks. These numbers are all balance, from simulated rounds:
     //  - they never lay off a worker, since the strategy judges a trade by what it makes against its wage, finds every
     //    trade but the alchemists' and merchants' a loss and would lay off the farmers, rune-carvers and the rest, and
     //    with them the grain and the runes the spells need;

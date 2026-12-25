@@ -5,8 +5,9 @@ style of the 1990s BBS door games. It runs families of games: empire games now, 
 trading (Traders) planned. The engine ships with the `demo` ruleset and the example module `chronicle`; the games and
 the extra modules live here, each package versioned and released on its own.
 
-Every ruleset of the three families is here. The empire games run on today's engine; the Saga and Traders rulesets
-hold only their identity until RealmForge has those families.
+Every ruleset of the three families is here. The six empire games are built and released, each as version 0.1.0, and
+they run on RealmForge's current engine. The Saga and Traders rulesets hold only their identity until RealmForge has
+those families, and the modules are written and tested but not released yet.
 
 ## Rulesets
 
@@ -14,12 +15,15 @@ hold only their identity until RealmForge has those families.
 
 | Ruleset | Game | Setting | Turn model | State |
 |---------|------|---------|------------|-------|
-| `baronies` | Ashen Baronies | Post-apocalyptic baronies | Daily turns | Built |
-| `glassfalcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns | Built |
-| `sovereign` | Sovereign Stars | Space empires built on planets | Daily turns | Built |
-| `shires` | Shires of Arcady | Medieval shires, where every order costs days of the month | Daily turns | Built |
-| `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns | Built |
-| `seventh` | Seventh Day | Optional: young gods competing for followers | Daily turns | Built |
+| `baronies` | Ashen Baronies | Post-apocalyptic baronies | Daily turns | Released, 0.1.0 |
+| `glassfalcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns | Released, 0.1.0 |
+| `sovereign` | Sovereign Stars | Space empires built on planets | Daily turns | Released, 0.1.0 |
+| `shires` | Shires of Arcady | Medieval shires, where every order costs days of the month | Daily turns | Released, 0.1.0 |
+| `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns | Released, 0.1.0 |
+| `seventh` | Seventh Day | Optional: young gods competing for followers | Daily turns | Released, 0.1.0 |
+
+Five of the six run on RealmForge 0.6 and 0.7. Seventh Day needs 0.7, which is not out yet, because it uses a few
+things the engine added after 0.6.0 (they are listed in [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md)).
 
 ### Saga (character RPGs)
 
@@ -42,7 +46,7 @@ hold only their identity until RealmForge has those families.
 
 Every package is named after its own game, never after the game it is based on. A package not built yet holds only
 its identity, and a server running it shows "being forged". Each ruleset is built on its own branch
-(`feature/<key>`) and comes to `main` with its first release. The design of each game is in RealmForge's plans:
+(`feature/<key>`) and released once it is built, as the six empire rulesets were. The design of each game is in RealmForge's plans:
 [empire](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md),
 [Saga](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md) and
 [Traders](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md).
@@ -53,15 +57,15 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
-| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the footer or the top bar, as the admin chooses | RealmForge 0.5 (module API 2) | Being built |
+| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the footer or the top bar, as the admin chooses | RealmForge 0.5 (module API 2) | Written, not released |
 
 ### Empire
 
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
-| `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.4 (module API 2) | Being built |
-| `casino` | Six games against the house, cash only and with a top bet: blackjack, dice blackjack, craps, roulette, slots and a dice duel; a game turns it on with a `modules.casino` entry, as `cornerkings` does | RealmForge 0.5 (module API 2) | Being built |
-| `moneylender` | Loans against what an empire is worth, with daily interest and collection, and a vault that attacks and thieves cannot reach; a game turns it on with a `modules.moneylender` entry | RealmForge 0.4 (module API 2) | Being built |
+| `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.5 (module API 2) | Written, not released |
+| `casino` | Six games against the house, cash only and with a top bet: blackjack, dice blackjack, craps, roulette, slots and a dice duel; a game turns it on with a `modules.casino` entry, as `cornerkings` does | RealmForge 0.5 (module API 2) | Written, not released |
+| `moneylender` | Loans against what an empire is worth, with daily interest and collection, and a vault that attacks and thieves cannot reach; a game turns it on with a `modules.moneylender` entry, as `baronies` does | RealmForge 0.5 (module API 2) | Written, not released |
 
 ## Layout
 
@@ -112,22 +116,26 @@ the modules' pictures.
 ## Versions and releases
 
 Every package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and is released on its own, tagged
-`<key>-v<version>` (for example `baronies-v1.0.0`). Its manifest names the engine versions it works with, so a
-breaking engine change shows up as a refused add-on, not a broken game.
+`<key>-v<version>` (`<name>-v<version>` for a module). The six empire rulesets had their first release together, each as
+0.1.0 (`baronies-v0.1.0`, `cornerkings-v0.1.0`, `glassfalcon-v0.1.0`, `seventh-v0.1.0`, `shires-v0.1.0` and
+`sovereign-v0.1.0`). The modules, and the Saga and Traders rulesets, are still at `0.1.0-dev` and have no release yet.
+[CHANGELOG.md](CHANGELOG.md) lists every release.
+A package's manifest names the engine versions it works with, so a breaking engine change shows up as a refused add-on,
+not a broken game.
 
 ## Checks
 
 GitHub Actions ([check.yml](.github/workflows/check.yml)) checks every push to `main` and `dev` and every pull
 request:
 
-- PHP syntax on every supported PHP version, and JSON syntax;
-- each package's checks, `tests/<family>/<key>.php`, against RealmForge's `dev` branch. Run one yourself with
-  `php tests/<family>/<key>.php <path to realmforge>`. The folder `tests/all/` holds the checks of the modules for every
-  family. A check of a module that keeps data (`tests/empire/lottery.php`, `tests/empire/moneylender.php`, `tests/empire/casino.php`,
-  `tests/all/staff.php`) also runs it in a game on a throw-away database: CI starts a MariaDB service for it, and a run
-  of your own needs
-  `RF_TEST_DB_HOST`, `RF_TEST_DB_PORT`, `RF_TEST_DB_USER` and `RF_TEST_DB_PASS` (an account that may create databases
-  named `rf_test_*`); without them that part is skipped;
+- PHP syntax on PHP 8.4, 8.5 and 8.6, and JSON syntax;
+- each package's checks, `tests/<family>/<key>.php`, on PHP 8.4 and 8.6, against RealmForge's `dev` branch. Run one
+  yourself with `php tests/<family>/<key>.php <path to realmforge>`. The folder `tests/all/` holds the checks of the
+  modules for every family. A check of a module that keeps data (`tests/empire/lottery.php`,
+  `tests/empire/moneylender.php`, `tests/empire/casino.php`, `tests/all/staff.php`) also runs it in a game on a
+  throw-away database: CI starts a MariaDB service for it, and a run of your own needs `RF_TEST_DB_HOST`,
+  `RF_TEST_DB_PORT`, `RF_TEST_DB_USER` and `RF_TEST_DB_PASS` (an account that may create databases named `rf_test_*`);
+  without them that part is skipped;
 - a [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Dragonsys_rf-modules) scan, whose quality gate a pull
   request must pass.
 

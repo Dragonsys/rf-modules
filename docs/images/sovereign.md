@@ -49,7 +49,7 @@ The game's second theme, Bridge, uses amber (#ffb347) on near-black brown. I do 
 pictures use the Deep space palette and sit on both themes' dark backgrounds.
 
 Sizes: I generate icons square (1024 x 1024) and scale them down to 256 x 256, the logo square and scaled to 512, and
-the banner 3:1, scaled to 2400 x 800. The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at
+the banner 3:1, scaled to 2172 x 724. The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at
 most 300 images. This set is 44 pictures, and the favicon is the logo scaled to a 256 px PNG.
 
 ## Prompts

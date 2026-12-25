@@ -5,21 +5,18 @@ engine itself. This page records each change, why it is needed, and which packag
 work can pick them up. A change leaves this page once it is in a RealmForge release; a package that needs it then
 raises its `engine` range.
 
-Last checked on 2026-12-15 against RealmForge's `dev` branch at 0.4.0-dev (0eeb535), with the 0.4.0 plan's parts 1 to
-5 built ([#146](https://github.com/Dragonsys/realmforge/pull/146), [#147](https://github.com/Dragonsys/realmforge/pull/147);
-part 3 in [#150](https://github.com/Dragonsys/realmforge/pull/150), [#152](https://github.com/Dragonsys/realmforge/pull/152)
-and [#155](https://github.com/Dragonsys/realmforge/pull/155); part 4 in [#156](https://github.com/Dragonsys/realmforge/pull/156)
-and [#157](https://github.com/Dragonsys/realmforge/pull/157); part 5 in [#158](https://github.com/Dragonsys/realmforge/pull/158)
-and [#159](https://github.com/Dragonsys/realmforge/pull/159)), and the rest of the plan (`docs/ENGINE_PLAN.md` in
-RealmForge, [#139](https://github.com/Dragonsys/realmforge/pull/139) and
-[#145](https://github.com/Dragonsys/realmforge/pull/145)). The list
-covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional `cornerkings` and
-`seventh`. For each ruleset I went back over my notes from playing its original, the original's manuals and help
-text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics and numbers only, no
-names, text or data). Where two rulesets need the same thing, it is written once, as a general feature.
+Last checked on 2026-12-24 against RealmForge's `dev` branch at 0.7.0-dev (b9cba25), and against the latest release,
+v0.6.0. The list covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional
+`cornerkings` and `seventh`. For each ruleset I went back over my notes from playing its original, the original's
+manuals and help text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics and
+numbers only, no names, text or data). Where two rulesets need the same thing, it is written once, as a general
+feature.
 
-Item 30 was checked again on 2026-12-21 against RealmForge's `dev` branch at 0.6.0-dev (24df60e). Items 8, 13, 14, 16, 17, 18, 20
-and 24 were checked for `shires` on 2026-12-22 against `dev` at 0.7.0-dev (bd68aaf), whose engine code is 0.6.0's.
+Items 12, 25, 26, 27 and 29 (the daily clock, rounds that players end, defeat, offers and events, and modules that
+change an empire) are in RealmForge 0.4.0, and the part of item 30 that works inside one server is in 0.6.0. Their text
+has left this page; item 30 keeps what is still open. Items 8, 13, 14, 16,
+17, 18, 20 and 24 were checked for `shires` on 2026-12-22 against `dev` at 0.7.0-dev (bd68aaf), whose engine code is
+0.6.0's.
 
 Items 32 to 41 were added on 2026-12-16. They are the map gaps that the ideas in [RULESET_IDEAS.md](RULESET_IDEAS.md) (a
 LORD II-style explorer, Worldkampf '72, Dunewalker) run into, checked against the 0.5.0 plan's map (batches 3 and 4 in
@@ -35,12 +32,7 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 
 | # | Change | Needed by | Blocks | Engine plan |
 |---|--------|-----------|--------|-------------|
-| 12 | [A daily clock of minutes](#12-a-daily-clock-of-minutes) | `cornerkings` | The whole game's pace | Built in dev for 0.4.0, [#146](https://github.com/Dragonsys/realmforge/pull/146) |
-| 25 | [Rounds that players end](#25-rounds-that-players-end) | `cornerkings`, `seventh` | Buying the diner; the last god standing and the final battle | Built in dev for 0.4.0, [#150](https://github.com/Dragonsys/realmforge/pull/150) |
-| 26 | [Defeat, death, abdication and idle empires](#26-defeat-death-abdication-and-idle-empires) | `seventh`, `baronies`, `shires`, `glassfalcon` | Banishing and killing gods, dead baronies, starting over | Built in dev for 0.4.0, [#147](https://github.com/Dragonsys/realmforge/pull/147) |
-| 27 | [Offers a player answers, and random events](#27-offers-a-player-answers-and-random-events) | `sovereign`, `glassfalcon` (optional) | Black-market superweapons, mercenary offers, yearly events | Built in dev for 0.4.0, [#156](https://github.com/Dragonsys/realmforge/pull/156) and [#157](https://github.com/Dragonsys/realmforge/pull/157) |
-| 29 | [Modules that change an empire](#29-modules-that-change-an-empire) | `cornerkings`, `sovereign`, `baronies` | A casino, a lottery, a bank as a module | Built in dev for 0.4.0, [#158](https://github.com/Dragonsys/realmforge/pull/158) and [#159](https://github.com/Dragonsys/realmforge/pull/159) |
-| 30 | [Group attacks and nations](#30-group-attacks-and-nations) | `shires`, `glassfalcon`, `baronies` (optional) | Joint attacks; nations with an elected leader; league play between servers | Built in dev for 0.6.0, [#229](https://github.com/Dragonsys/realmforge/issues/229) and [#228](https://github.com/Dragonsys/realmforge/issues/228); play between servers later |
+| 30 | [Group attacks and nations](#30-group-attacks-and-nations) | `shires`, `glassfalcon`, `baronies` (optional) | Joint attacks; nations with an elected leader; league play between servers | In 0.6.0 ([#229](https://github.com/Dragonsys/realmforge/issues/229) and [#228](https://github.com/Dragonsys/realmforge/issues/228)); play between servers later |
 | 31 | [Smaller things](#31-smaller-things) | several (optional) | Convenience and flavour | Later, each when its code is touched |
 | 32 | [Map size](#32-map-size) | LORD II-style explorer, Worldkampf '72, Vampires! The Dark Alleyway | Worlds of more than 2,500 cells | Not planned: 0.5.0 limits a map to 2,500 cells |
 | 33 | [Several maps per round, with warps](#33-several-maps-per-round-with-warps) | LORD II-style explorer | A world of linked screens | Not planned: one map per round |
@@ -53,171 +45,9 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 | 40 | [Games that score against each other](#40-games-that-score-against-each-other) | MetalDerby and DBWorld (a game war) | Two games on one server | Not planned; likely a non-goal |
 | 41 | [Things that move on the map by themselves](#41-things-that-move-on-the-map-by-themselves) | Dunewalker | Caravans and raider bands that travel; weather | Not planned: occupants stand still |
 
-Items 1-11, 13-24 and 28 are done: see [Done in RealmForge releases](#done-in-realmforge-releases).
+Items 1 to 29 are done, and so is item 30 inside one server: see [Done in RealmForge releases](#done-in-realmforge-releases).
 [What each ruleset does itself](#what-each-ruleset-does-itself) lists what the rulesets build in their own classes, so
 the engine doesn't need to; [A suggested order](#a-suggested-order) says what each ruleset still waits on.
-
-## 12. A daily clock of minutes
-
-*Required for `cornerkings`.* **Why.** A vendor's day runs on a clock from about 1 PM to about 10 PM (about 540
-minutes). Actions cost minutes: 5 to look or walk, 5 a casino game, 25 for permits, 35 for a theft, 40 for a police
-tip, 40-50 to ask a cook, 65 to sabotage, 80 to set up a stand. At nightfall the vendor is done until tomorrow, and
-unused minutes are not kept. In DailyTurns turns trickle in and every turn spent runs `tick()`, so the economy would
-run on every minute.
-
-**What I need.** A `DailyClock` turn model, or new pace options on DailyTurns: `refill: daily` at a `reset_hour` (the
-whole amount at once, nothing banked), `tick_on_spend: false` (the economy runs in item 11's nightly run instead),
-costs as a fixed number or a range, a clock display (start time plus minutes used), and a "come back tomorrow" page
-once the minutes are gone. The same shape suits Saga's daily fights.
-
-**In the 0.4.0 plan** (part 1, [#134](https://github.com/Dragonsys/realmforge/issues/134)): pace options on DailyTurns,
-not a new turn model. A `pace.clock` section: `refill_hour` (when the day's turns arrive), `bank: false` (nothing
-kept, the day is exactly `turns_per_day`), `tick: false` (no economy tick on spending; it runs in the nightly run, so
-`nightly.hour` is needed), `unit: minutes` (costs and what is left shown as hours and minutes) and `shows_from` (the
-story time the day starts at). An attack type's, op's or ruleset action's `turns` may be a number or `[low, high]`.
-The empire page shows used and left today and the time to the next refill. Nothing left out: the refill time on the
-empire page does what my "come back tomorrow" page would.
-
-**Built in RealmForge's dev branch** ([#146](https://github.com/Dragonsys/realmforge/pull/146)), so it leaves this
-page with the 0.4.0 release. `pace.clock` is documented in RealmForge's `docs/RULESETS.md` ("The daily clock"). With
-it, DailyTurns plays turns that would be lost with the ruleset's `autoAction()`, which `shires`' unplayed days needed.
-
-## 25. Rounds that players end
-
-*Required.* **Why.**
-
-- `cornerkings`: a vendor wins by holding about $5,000,000, owning the top style item, having no cooks and eating at
-  the diner; the owner sells, everyone is told, and the round ends then, with that vendor first whatever the rankings
-  say. The original resets monthly.
-- `seventh`: the last god with followers wins. When two remain, a final battle runs for some days, both sides losing
-  followers each day weighted by followers, respect and best miracle; joining closes when few gods remain, and late
-  joiners start small.
-
-`RoundService::end()` is reached only by time or by the admin, and ranks by score.
-
-**What I need.** `endRound($winner, $reason)` from an action result (item 10), ending the round in the same
-transaction, putting the winner first in the standings and the Hall of Fame with the reason, and telling every player;
-a round hook that runs when N or fewer active empires remain, which can start a final phase with its own daily step;
-a setting that closes joining below N empires, with start values for late joiners; optional rounds that end on a set
-day of each month.
-
-**In the 0.4.0 plan** (part 3, [#136](https://github.com/Dragonsys/realmforge/issues/136)):
-`ActionResult::endRound(?int $winner, string $reason)` (also `end_round` on a `daily()` item or an outcome), which
-closes the round at once and puts the winner first in the standings and in the Hall of Fame (category `winner`);
-`round.end.remaining` with a hook `fewRemain(array $live, World $world, Random $random)` that may end the round or
-start a final phase, which ends it later from `daily()`; `round.join.close_below` and `round.join.close_days_left`;
-`round.ends_on_day` with `round.min_days`. Round modifiers, goals, seasons and tournaments came in the same part
-([#152](https://github.com/Dragonsys/realmforge/pull/152) and [#155](https://github.com/Dragonsys/realmforge/pull/155)).
-
-**Added to the plan since** ([#144](https://github.com/Dragonsys/realmforge/issues/144)):
-
-- **Start values for late joiners** (`seventh`: a god founded late in the round starts small): `round.join.late`
-  (`after_day`, and a `scale` per resource, unit or building with a `floor`), and a hook `lateStart(EmpireState $s,
-  int $day)` run after `newEmpire()`.
-- **Telling every player** that the round has ended: a `round_ended` notice to every player, however the round ends.
-
-**Built in RealmForge's dev branch** ([#150](https://github.com/Dragonsys/realmforge/pull/150)), so it leaves this
-page with the 0.4.0 release; the `round` section and the hooks `fewRemain()` and `lateStart()` are documented in
-RealmForge's `docs/RULESETS.md` ("Rounds that end from play"). `cornerkings` (buying the diner) and `seventh` (the last
-god standing, the final battle, joining closed and late gods starting small) will use it when they are built.
-
-## 26. Defeat, death, abdication and idle empires
-
-*Required for `seventh`, optional for the others.* **Why.**
-
-- `seventh` (from my play): a god a miracle takes to 0 followers is killed by the caster; at its next login it may
-  start again with 100 followers (keeping energy, miracles and enemy, with respect down to 1) or wait for the reset. A
-  god whose banishment fails is banished to Hell instead: it drops out of the lists of faiths and of banish targets,
-  and comes back at its next login with about 1,000 followers and respect down to 1. Nothing told the winner.
-- `baronies`: an empire with no army that loses an attack gives up all its land and what is left of its military,
-  and is marked dead in the scores; abdicating lets a baron start again the next day.
-- `shires` and `glassfalcon`: abdicating and starting over, and idle counties deleted after 7 days.
-
-**What I need.** Empire states beyond alive: `dead` and a ruleset-named `out` (in Hell), each hidden from target lists
-and shown in the scores, with a ruleset hook that decides what the empire comes back with and when; a restart in the
-same round (abdicate, or come back after death) with a ruleset-set start; an idle-deletion task with a configurable
-number of days; and notices to the empires involved.
-
-**In the 0.4.0 plan** (part 2, [#135](https://github.com/Dragonsys/realmforge/issues/135)): `empires.status` with the
-states `dead` and `out` (named by the ruleset as `status.out`); a `defeat` section (`defeat.when` conditions on land,
-population, score, a resource, unit or building), a hook `defeated(EmpireState $s)`, and `defeat => [side, state,
-reason]` on an action, battle or op outcome for a kill; an `out` empire returns through an action result's `restore`
-flag. A fall posts the news `empire_fell` and fires the module hook `empire.defeated`. `defeat.restart` (`allowed`,
-`max`, `cooldown_hours`, `keeps`, `protection`) with a hook `restartState(EmpireState $old, array $choices, int
-$restarts)`; `defeat.abdicate`; `defeat.idle_days` with `defeat.idle_action` (`dead` or `delete`). `seventh`'s return
-from Hell becomes a ruleset action with `restore`, and its killed god's restart keeps energy, miracles and enemy
-through `restartState()`; `baronies`' "start again the next day" is `cooldown_hours: 24`.
-
-**Added to the plan since** ([#144](https://github.com/Dragonsys/realmforge/issues/144)): a private `you_fell` notice
-to the empire that fell, saying who brought it down, why, and whether and when it may start again.
-
-**Built in RealmForge's dev branch** ([#147](https://github.com/Dragonsys/realmforge/pull/147)), so it leaves this
-page with the 0.4.0 release; the `defeat` section is documented in RealmForge's `docs/RULESETS.md` ("Defeat and
-starting over"). `baronies` (overrun, abdicating, starting again the next day), `shires` and `glassfalcon`
-(abdicating, starting over, idle empires cleared after 7 days) use it; `seventh` will when it is built.
-
-## 27. Offers a player answers, and random events
-
-*Optional.* **Why.** `sovereign`: agents (with more agents than planets) sometimes find a black-market superweapon
-for sale, and travelling traders offer goods. `glassfalcon`: random events for the whole round once a game year, and
-per-empire offers to accept or decline, such as cheap mercenaries.
-
-**What I need.** A pending offer the tick, the daily run or a task posts to an empire, with a price and an expiry,
-accepted on a page (paying) or left to lapse; and a hook for round-wide events once a game year.
-
-**In the 0.4.0 plan** (part 4, [#137](https://github.com/Dragonsys/realmforge/issues/137)): two shared features. An
-`offers` section (kind => `price`, `gives`, `hours`, `max_open`, `chance`), offers posted by the daily roll,
-`ActionResult::offer()`, an event or the hook `offersFor(World $world, array $empires, Random $random)`, and an Offers
-tab to accept or decline. An `events` section (`year_days`, `per_year`, `list` with `weight`, `scope` and what each
-gives or takes), with `hook: true` events handed to `worldEvent(string $key, World $world, array $empires, Random
-$random)`. `sovereign`'s black-market superweapon for empires with more agents than planets is an `offersFor()` hook;
-`glassfalcon`'s yearly events are an `events` section with `year_days` to match its calendar. Nothing left out.
-
-**Built in RealmForge's dev branch** (offers in [#156](https://github.com/Dragonsys/realmforge/pull/156), round-wide
-events in [#157](https://github.com/Dragonsys/realmforge/pull/157)), so it leaves this page with the 0.4.0 release; the
-`offers` and `events` sections and the hooks `offersFor()` and `worldEvent()` are documented in RealmForge's
-`docs/RULESETS.md`. `sovereign` uses offers for its passing freighters and, through `offersFor()`, for its black-market
-bombs. `glassfalcon` uses offers for its passing sellswords; its yearly events are not written yet.
-
-## 29. Modules that change an empire
-
-*Built for `cornerkings`' casino and the lotteries; optional for the others.* **Why.** `cornerkings` has six casino games
-(blackjack, dice blackjack, craps, roulette with eight bet types paying 1:1 to 36:1 where 0 and 00 always lose, slots,
-and a push-your-luck dice duel), the top bet cash ÷ 40, 5 minutes a game, cash only, closed to a broke player. They
-would make a good shared `casino` module, also usable by a Saga inn. `sovereign` has a pick-five lottery and a daily
-jackpot (growing by less than each ticket costs, the overseer paying 12% of the prize). (`baronies` has its bank in the
-engine's own `bank` section, so it needs no module.)
-Today modules write only their own tables and have no turn-end or daily hook points, so they can't take
-or pay a bet.
-
-**What I need.** A host API a module calls: the stake resource, the bet cap, the turn or minute cost and whether the
-player may play now (each with a ruleset filter); `settle($empireId, $stake, $payout)` inside the empire's
-transaction; server-side state between moves (blackjack hits and stands); the random source; a log; and module hook
-points `empire.turn_ended` and `round.daily`.
-
-**In the 0.4.0 plan** (part 5, [#138](https://github.com/Dragonsys/realmforge/issues/138)): module API 2.
-`$this->module->host()->play(int $userId, string $kind, callable $move, array $options)` runs a move in one
-transaction, with a `turns` cost (a number or a range) and a `stake`. `Play` gives `stake()`, `resource()`,
-`balance()`, `random()`, `state()` and `keep()` (a `module_state` table, kept between moves), and `settle(int $net,
-array $notice)`, the one way to pay or take. Limits sit in the ruleset's `modules` section (`resource`, `max_stake`,
-`max_stake_share`, `daily`, `turns`, `allow`), with the refusals `module_off`, `stake_too_high` and `daily_limit`. New
-hook points: `empire.turn_ended` (each turn, economy tick, calendar slot or nightly step, with an `EmpireChange`) and
-`round.daily` (changes through `host()->forEmpire()`), plus `empire.defeated`, `offer.posted` and `offer.accepted`.
-`cornerkings`' "top bet cash ÷ 40" is `max_stake_share: 0.025`, and a broke player's cap of 0 closes the casino.
-
-**Added to the plan since** ([#144](https://github.com/Dragonsys/realmforge/issues/144)): `sovereign`'s lottery has
-the overseer pay 12% of each prize from its round pool (item 9). A module pays into or out of a round pool with
-`Play::pool(string $key, int $amount)`, for the pools its `modules.<name>.allow` names as `pool.<key>`.
-
-**Built in RealmForge's dev branch** (the host and `Play` in [#158](https://github.com/Dragonsys/realmforge/pull/158),
-the hook points `empire.turn_ended` and `round.daily` with `EmpireChange` in
-[#159](https://github.com/Dragonsys/realmforge/pull/159)), so it leaves this page with the 0.4.0 release.
-`sovereign`'s lottery is written, in `modules/empire/lottery`, and so is `cornerkings`' casino, the shared `casino`
-module in `modules/empire/casino`, turned on by a `modules.casino` entry (cash, `max_stake_share` 0.025, `turns` 5, which
-are 5 minutes on that game's clock). Two small gaps turned up while writing it, neither blocking: a ruleset's `daily`
-limit counts every `play()` call, so the hits and rolls that follow a game's first move count against it too (the casino's
-entry sets none and leaves the minutes as the limit); and a module can't read what it kept with `Play::keep()` from its own
-page, so the casino mirrors what a player may see in its own table.
 
 ## 30. Group attacks and nations
 
@@ -229,14 +59,14 @@ with other nations. `glassfalcon` and `baronies` have group attacks too (also be
 later, an alliance leader chosen by vote and relations set between alliances. Full value comes only with play between
 servers.
 
-**Built in RealmForge's dev branch** (group attacks in [#229](https://github.com/Dragonsys/realmforge/issues/229), nations in
-[#228](https://github.com/Dragonsys/realmforge/issues/228)), so the part that works inside one server leaves this page with
-the 0.6.0 release. `combat.group` lets the members of an alliance pool their armies against one empire or, with nations, a
-whole alliance, and `diplomacy.nations` gives each alliance a leader the members elect and lets the leaders set wars and
-treaties between alliances. `baronies`, `shires` and `glassfalcon` turn group attacks on, and `shires` turns nations on (its
-alliances are the nations), so all three start their range at `^0.6` (now `^0.6 || ^0.7`). What stays here is play *between* servers, with each server a nation
-that elects a president and sets relations with the others: the engine only reserves a nullable `home_server` on alliances
-and `server` on groups for it, unused for now.
+**In RealmForge 0.6.0** (group attacks in [#229](https://github.com/Dragonsys/realmforge/issues/229), nations in
+[#228](https://github.com/Dragonsys/realmforge/issues/228)), which covers everything that works inside one server.
+`combat.group` lets the members of an alliance pool their armies against one empire or, with nations, a whole alliance,
+and `diplomacy.nations` gives each alliance a leader the members elect and lets the leaders set wars and treaties between
+alliances. `baronies`, `shires` and `glassfalcon` turn group attacks on, and `shires` turns nations on (its alliances are
+the nations), so all three start their range at `^0.6` (now `^0.6 || ^0.7`). What stays here is play *between* servers,
+with each server a nation that elects a president and sets relations with the others: the engine only reserves a
+nullable `home_server` on alliances and `server` on groups for it, unused for now.
 
 ## 31. Smaller things
 
@@ -262,6 +92,10 @@ and `server` on groups for it, unused for now.
   (`glassfalcon`).
 - A turn cost for looking at pages (`cornerkings`' original charges 5 minutes to look); I'd rather drop it than build
   it.
+- A module's `daily` limit counts every `play()` call, so the hits and rolls that follow a game's first move count
+  against it too. The `casino` entry sets no limit and leaves the minutes as the limit.
+- A module can't read what it kept with `Play::keep()` from its own page, so the `casino` mirrors what a player may see
+  in its own table.
 
 **In the engine's plan:** "since your last visit" came in 0.2.0 with the daily and nightly runs, and those runs can set
 timed effects, which covers `sovereign`'s temporary research bonuses. The rest is planned for later, each when its code
@@ -422,8 +256,37 @@ These items were open here and are now in a RealmForge release; their text left 
 - **23.** Daily titles and an award with powers.
 - **24.** Net worth and extra ranking columns.
 
+**RealmForge 0.4.0** (the daily clock, rounds, defeat, offers and modules):
+
+- **12.** A daily clock of minutes (`pace.clock`), for `cornerkings`' evening of 5-minute actions.
+- **25.** Rounds that players end: `endRound()`, the `round` section, `fewRemain()` and late joiners (`cornerkings`' diner
+  and `seventh`'s last god standing).
+- **26.** Defeat, death, abdication and idle empires (the `defeat` section), used by `baronies`, `shires`, `glassfalcon` and
+  `seventh`.
+- **27.** Offers a player answers, and round-wide random events (`offers`, `events`), used by `sovereign`, `glassfalcon` and
+  `baronies`.
+- **29.** Modules that change an empire: module API 2, the host and `Play`, and the hook points `empire.turn_ended` and
+  `round.daily`. The `lottery`, the `casino` and the `moneylender` here are written on it.
+
+**RealmForge 0.6.0** (play inside one server):
+
+- **30.** Group attacks (`combat.group`) and nations (`diplomacy.nations`). Play between servers is still open above.
+
+**Built in RealmForge's dev branch for 0.7.0** (not released yet, so the packages that use them wait for 0.7.0):
+
+- **The target list names each rival's player** (`uid` in each row, #290, 6ab6930), and a ruleset can add public fields of
+  its own to a row with `RulesetInterface::targetFields()` (#291, b9cba25). `seventh`'s computer gods keep their enemies
+  and allies by number, and now know which row is which.
+- **`round.end.days_left`** (#299): in the last days of a round with an end date the engine asks `fewRemain()` every day,
+  however many empires are in play. `seventh` uses it to start its final battle near the end date, and it is why its range
+  is `^0.7`.
+- **`RulesetInterface::mayRestart()`** (#300): a ruleset can refuse a fallen empire's restart for a reason the
+  `defeat.restart` settings cannot express. `seventh` uses it for a god that was ended for good.
+- **`RulesetInterface::resultNote()`** (#303): a note beside an empire in a finished round's results. `seventh` marks the two
+  finalists.
+
 **Used by `baronies`** (checked on 2026-12-16 against RealmForge dev, ac177f2, 0.5.0-dev; its README's "Still to come" list has
-nothing left that waits on the engine, group attacks (30) being on now):
+nothing left that waits on the engine, group attacks (30) being on now; its use of 27, 29 and 30 was added on 2026-12-24):
 
 - **5 (settings a player sets):** the foundry output and the river valley harvest are `shares` settings (`foundry_mix`,
   `river_mix`) that the land types read through `mix`, in place of the old yearly focus actions.
@@ -437,6 +300,11 @@ nothing left that waits on the engine, group attacks (30) being on now):
   op, the `commons` pool with `shared_tax`, and the `bank` (savings deposits, their interest and a bond that floats with
   the pool).
 - **15 (attacks without a battle):** the missiles are attack types with `battle: false` and `consumes`.
+- **27 (events):** the weather is an `events` section: a few times a week it turns for every baron at once, as a timed
+  `+weather` bonus that only the sun flats read.
+- **29 (modules):** a `modules.moneylender` entry (gold, at most 100,000 owed, ten moves a day) lets the `moneylender` module
+  work in it.
+- **30 (group attacks):** `combat.group` for the assault, the strike and the siege.
 
 The numbers each of these needed beyond the original's (the bombers, carriers and missiles, the gangs, the bank, the
 shared tax, the weather) are balance, not recorded from the original.
@@ -576,14 +444,15 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
 What each ruleset still waits on:
 
 - **`baronies`, `glassfalcon`, `sovereign` and `shires`:** nothing that blocks play (`shires` lacks a day for declaring war,
-  item 13). Offers and events (27) and the lottery (29), both built in RealmForge's dev branch, add fidelity (`glassfalcon`
-  uses the offers and has not written its yearly events). Group attacks and nations (30), also built there, are on in
-  `baronies`, `glassfalcon` and `shires`; only play between servers is left.
-- **`cornerkings`:** nothing in the engine; its casino is written, the shared `casino` module (12, 25 and 29 are built in
-  RealmForge's dev branch).
-- **`seventh`:** nothing that blocks play (25 and 26 are built in RealmForge's dev branch).
+  item 13). Offers and events (27) and the modules (29), both in RealmForge 0.4.0, add fidelity (`glassfalcon` uses the
+  offers and has not written its yearly events). Group attacks and nations (30), in 0.6.0, are on in `baronies`,
+  `glassfalcon` and `shires`; only play between servers is left.
+- **`cornerkings`:** nothing in the engine; its casino is the shared `casino` module, on the daily clock, the rounds that
+  end from play and the module host (12, 25 and 29, all in 0.4.0).
+- **`seventh`:** nothing that blocks play (25 and 26 are in 0.4.0), but it needs what the dev branch added for 0.7.0, above,
+  so it waits for that release.
 - **A LORD II-style explorer and Worldkampf '72** (ideas, not yet planned as rulesets): the map items 32 to 39. A
   smaller Worldkampf could run on the 0.5.0 map with only items 34 and 35.
 
-Items 12, 25, 26, 27, 29 and 30 are built in RealmForge's dev branch, which makes `seventh` and `cornerkings`
-playable, the latter with its casino module.
+Items 12, 25, 26, 27, 29 and 30 are all in RealmForge releases (0.4.0 and 0.6.0), which makes `cornerkings` playable with
+its casino module. `seventh` plays only on 0.7.0, which is not out yet.

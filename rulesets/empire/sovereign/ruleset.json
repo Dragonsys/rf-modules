@@ -2,7 +2,7 @@
     "key": "sovereign",
     "name": "Sovereign Stars",
     "tagline": "Settle planets, run a star empire and send fleets across the void.",
-    "version": "0.1.0-dev",
+    "version": "0.1.0",
     "family": "empire",
     "engine": "^0.6 || ^0.7",
     "author": "Dragonsys",

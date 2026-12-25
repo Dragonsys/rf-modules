@@ -49,9 +49,10 @@ family, they share one neutral style of their own rather than any ruleset's.
 
 1. Put the ruleset's style block in front of the picture's prompt, and generate it.
 2. Icons: generate them square (1024 x 1024) on a transparent background, and scale them down to 256 x 256. The logo is
-   square and scaled to 512. The banner is 3:1, scaled to 2400 x 800.
+   square and scaled to 512, and the favicon is the logo scaled to a 256 px PNG. The banner is generated wide and cut to
+   3:1 at its full width (about 2172 x 724 when generated), and never wider than 2400.
 3. Save it as WebP under the file name the prompt gives (`logo.webp`, `banner.webp`, `<kind>-<key>.webp`) in the
-   ruleset's `assets/` folder.
+   ruleset's `assets/` folder; the favicon is `favicon.png`.
 4. Name it in the `images` section of the ruleset's `config.php`.
 
 The engine warns about a file over 512 KB or 1024 pixels a side (2400 for the banner and, from RealmForge 0.5.0, the

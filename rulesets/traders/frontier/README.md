@@ -31,7 +31,7 @@ project is not affiliated with or endorsed by Seth Robinson.
 
 Being forged. For now the package holds only its identity (`ruleset.json`) and a `config.php` that sets just the turn
 model. It belongs to the Traders family, which RealmForge doesn't have yet, so no server lists it until the engine
-gains that family. I'll build it on its own `feature/frontier` branch, and it reaches `main` with its first release,
+gains that family. I'll build it on its own `feature/frontier` branch, and its first release will be
 tagged `frontier-v<version>`. The design is in RealmForge's
 [TRADERS_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md), and the numbers will come
 with the build.

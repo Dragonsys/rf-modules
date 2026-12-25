@@ -5,7 +5,7 @@ can look at another framework for them. The games I still think could become rul
 [RULESET_IDEAS.md](RULESET_IDEAS.md); the engine changes some of them need are in
 [ENGINE_CHANGES.md](ENGINE_CHANGES.md).
 
-Last reviewed 2026-12-18. "Ruled out" is about RealmForge as it is planned: short sessions, a turn or a day at a time,
+Last reviewed 2026-12-24. "Ruled out" is about RealmForge as it is planned: short sessions, a turn or a day at a time,
 one ruleset per install, played in a browser. It says nothing about the quality of a game.
 
 ## Ruled out

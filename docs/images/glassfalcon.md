@@ -51,7 +51,7 @@ Original artwork. No text, lettering, numbers or runes that read as writing, no 
 Icons sit on a transparent background, centred, one subject, with a clear silhouette that still reads at 32-64 px.
 
 Sizes: I generate icons square (1024 x 1024) and scale them down to 256 x 256, the logo square scaled to 512, and the
-banner at 3:1, scaled to 2400 x 800. The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at most
+banner at 3:1, scaled to 2172 x 724. The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at most
 300 images. This file has 153 prompts, and the favicon is the logo scaled to a 256 px PNG.
 
 ## Prompts

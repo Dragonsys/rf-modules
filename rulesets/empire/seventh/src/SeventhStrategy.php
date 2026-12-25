@@ -20,7 +20,7 @@ use RealmForge\Rulesets\RulesetInterface;
  * it has had, how many enemies it has named, the ally it named and the day it last worked with it, how many gods' miracles
  * it is safe from), and the view carries its followers, energy and respect, the actions left and every rival's followers.
  * The rankings show a rival's respect and its miracles, which banishing weighs. The target list also carries each god's
- * number (`god`, SeventhRuleset::targetFields(), RealmForge 0.7 from b9cba25), which is how the god keeps its enemies, its
+ * number (`god`, SeventhRuleset::targetFields(), RealmForge 0.7), which is how the god keeps its enemies, its
  * ally and the gods it has shown respect to, so it knows which rival is which of them. On an older engine the list has no
  * numbers and the god cannot tell: it names the rival the order of the rankings gives (its enemy the strongest, its ally
  * the one the gods' numbers pair it with) and, for a god it has not named in the step, tries a miracle only once, since a
@@ -161,10 +161,10 @@ final class SeventhStrategy implements ComputerStrategy
         $ally = $kept ?? $pair;
         $partners = array_filter([$kept, $pair]);
         // the enemy: the strongest of the others, other than the ally, once there is a miracle to work on it, and while it may
-        // name more. The game shows no god's number, so the god cannot tell the gods it has named from the rest. It names them in
-        // the order of their strength, so those it has named are, as a rule, the strongest: the next is the one after them, and it
-        // stops when it has named as many as there are gods to name. (A weaker player picks one at random now and then, which may
-        // be a god named already; the game refuses that, once.)
+        // name more. Without the gods' numbers in the list (an older engine), the god cannot tell the gods it has named from the
+        // rest. It names them in the order of their strength, so those it has named are, as a rule, the strongest: the next is
+        // the one after them, and it stops when it has named as many as there are gods to name. (A weaker player picks one at
+        // random now and then, which may be a god named already; the game refuses that, once.)
         // with the numbers, the gods it named are the ones whose numbers it keeps, and the next is the strongest of the rest
         // (never its ally or the god the numbers pair it with, who would then be refused as an ally)
         $enemies = array_values(array_filter($targets, static fn (array $t): bool => ($known ? $foe($t) || !in_array((int)$t['empire_id'], $partners, true)

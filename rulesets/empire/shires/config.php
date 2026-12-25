@@ -270,9 +270,9 @@ return [
     // outnumber the target's, from once up to 3 times (a shire with no informers takes the full 3); a revolt, dismay and the
     // rest all grow this way, a scouting does not (balance)
     'missions' => ['cap' => 3.0, 'ops' => ['desert', 'dishearten', 'unsettle', 'granary', 'torch', 'hunt', 'incite']],
-    // the fair-day pact is worth more the bigger your partner: its 5% bonus on taxes is multiplied by 1 plus `per_size` for
-    // each whole measure of your land that the partner has beyond yours (a partner twice your size adds 0.05), up to 1 plus
-    // `max`; a partner no bigger than you leaves it at 5% (balance)
+    // the fair-day pact is worth more the bigger your partner: its 5% bonus on taxes is multiplied again by 1 plus `per_size`
+    // for each whole measure of your land that the partner has beyond yours (a partner twice your size adds 0.05), up to 1
+    // plus `max`; a partner no bigger than you leaves it at 5% (balance)
     'fair_day' => ['treaty' => 'fairs', 'modifier' => 'income', 'per_size' => 0.05, 'max' => 0.05],
     // what the special attacks wreck: raids markets and mines, harrying markets and cottages, burning cottages,
     // bombarding keeps. An assault wrecks the same share of every building on the land it takes.

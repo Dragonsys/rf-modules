@@ -9,7 +9,7 @@ ticket.*
 | Version | 0.1.0-dev |
 | Module API | 2 |
 | Category | Economy (the group it sits in on the admin's Modules page) |
-| Engine | RealmForge 0.4 or later |
+| Engine | RealmForge 0.5 or later |
 | Families | empire |
 | Rulesets | all (`*`), but it loads only where the ruleset has a `modules.lottery` entry |
 | License | CC BY-NC-SA 4.0 or later |
@@ -47,7 +47,7 @@ The module runs only in a game whose ruleset gives it limits, in its `modules` s
 [MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md#the-host)). It sets
 `needs_ruleset_entry`, so where the ruleset has no `modules.lottery` entry it doesn't load at all: no menu link, no
 page and no daily draw (RealmForge's [MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md),
-"Off for this ruleset"; an engine from before that change shows the link and refuses every ticket with `module_off`).
+"Off for this ruleset").
 `sovereign` has one:
 
 ```php
@@ -82,12 +82,12 @@ On the admin panel's **Modules** page:
 
 ## State
 
-Version 0.1.0-dev, in the build for its first release, on `dev`. Its checks are in
+Version 0.1.0-dev: written and tested, but not released yet. Its checks are in
 `tests/empire/lottery.php`: the rules on their own, and the module in a game of `sovereign` on a test database.
 
 ## Installing
 
-1. It needs RealmForge 0.4 or later (module API 2) and a ruleset with a `modules.lottery` entry.
+1. It needs RealmForge 0.5 or later (module API 2, with its pictures) and a ruleset with a `modules.lottery` entry.
 2. Copy this folder to `modules/lottery/` on your server (without the `empire` folder it sits in here).
 3. On the admin panel's **Modules** page, **Install** it, then **Switch on**.
 

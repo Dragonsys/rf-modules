@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `baronies` |
-| Version | 0.1.0-dev |
+| Version | 0.1.0 |
 | Family | empire |
 | Engine | RealmForge `^0.6 \|\| ^0.7` |
 | Turn model | Daily turns (8 a day, each one a year) |
@@ -66,8 +66,8 @@ growing its labs along with its land; 400 points are a level of 400 on 50 region
 
 Regions come from the wasteland market, shared by every baron. It opens with 2,000 regions and gains 2,500 a day, up to
 10,000. A region costs 917 gold plus 33 for each one you already hold. Each baron may buy 150 a day, which starts again
-at midnight UTC, so a baron who plays once a day gets a fair share beside those who check in every hour; a protected
-newcomer can always buy 300 on top. The game's own pages call land regions as well, as in the Regions heading and the
+at midnight UTC, so a baron who plays once a day gets a fair share beside those who check in every hour. A protected
+newcomer may buy up to 300 regions in all even when the market is empty, still 150 a day at most. The game's own pages call land regions as well, as in the Regions heading and the
 "2,000 regions for sale" line.
 
 The tithe is yours to set, up to 50%. Above 15%, each point slows the people's growth by 4% of its rate, and at 40%
@@ -141,8 +141,8 @@ troops fight at 85% for a day) or **sabotage the stores** (100,000: 5% of their 
 when your spies per region outmatch theirs; a failed one loses a tenth of the spies sent and may tell the target who
 sent them.
 
-A barony with no troops left that can defend it (infantry, turrets or tanks) that loses a battle for land is
-**overrun**: every region goes to the attacker and its jets are lost. A barony with no land left falls and is listed
+A barony with no troops left that can defend it (infantry, turrets, tanks or carriers) that loses a battle for land is
+**overrun**: every region goes to the attacker and whatever is left of its army (jets, bombers, missiles) is lost. A barony with no land left falls and is listed
 in ashes below the living in the rankings. A baron may also abdicate; either way, a fresh barony may start the next
 day, once a round.
 
@@ -207,10 +207,11 @@ and morale stay full all round, so feasts and bounties seldom matter.
 The server can run computer barons here. They play through the game's own actions, as a player would: they buy regions,
 train troops, trade, raid the gangs and attack, and they favour infantry and turrets before the dearer troops.
 `src/BaronyStrategy.php` adds what the engine's own strategy cannot do for this game. A baron holds a feast when its
-people are uneasy or rioting (or when its coasts are fading with their support), pays a bounty when its troops have lost
-heart, and clears waste into the kind of region it needs most, each only when the gold allows and never for more than a
-session's share of it. A baron with spies also scouts a camp before it raids it, and a baron out of a kind of missile
-sends an assault on the same target instead of a strike it can't launch.
+people slip from loyal and it either holds salt coasts, which fade with their support, or they have fallen to rioting
+or worse. It pays a bounty when its troops have lost heart, and it clears waste into the kind of region worth most to
+it, each only when the gold allows and never for more than a session's share of it. A baron with spies also scouts a
+camp before it raids it, never sends a battle for land at a barony beneath the score range, where a win would take
+nothing, and sends an assault on the same target when it has no missile left for the strike the engine would pick.
 
 The engine's own strategy declares the war this game requires before an attack, casts the ops with its spies, and takes
 the compact's part in group attacks. A baron joins its allies' group attack on a rival it would attack anyway, opens one
@@ -232,19 +233,19 @@ trademark of its owner; this project is not affiliated with or endorsed by John 
 
 ## State
 
-This is the build for the first release, `baronies-v0.1.0`, on the `feature/baronies` branch. The game is in
-`config.php` and its class, and it loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group
-attacks need it). It has not had a test round yet, so the numbers may change, the newest most of all, the group
-attacks' window and share included. The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
+This is the first release, 0.1.0, tagged `baronies-v0.1.0`. The game is in `config.php` and its class, and it loads on
+RealmForge 0.6 and 0.7 (0.6 is the first with group attacks). No round has been played with people yet, so the numbers
+may change, the newest most of all, the group attacks' window and share included. The design is in RealmForge's
+[plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
    (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
 2. Copy this folder to `rulesets/baronies/` on your server.
-3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
-   release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested
-   version** in the admin panel's Settings, and turn it back on afterwards.
+3. Add the tested-version entry for `baronies-v0.1.0`, which the release notes list, to `config/rulesets.php`. A copy
+   that does not match a tested version, such as a later `dev`, installs only if you turn off **Install or switch to
+   only rulesets whose files match a tested version** in the admin panel's Settings (turn it back on afterwards).
 4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package
@@ -256,8 +257,8 @@ format and every config section.
 |------|---------------|
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number |
-| `src/BaronyRuleset.php` | The rules of its own: ore ridges speeding the foundries (`region_bonuses`), the tech level, counted per land and also cutting the rations' spoilage (`tech`), win points for battles won (`win_points`, counted in the score and never sent as aid), coasts that fade with support (`support_output`), the tax drag on growth (`tax_drag`), sun flats that swing with the weather (`weather_output`), the army's morale (`army_morale`), guerrilla strength (`army_scaling`), the missiles' damage and the turrets that shoot them down (`missiles`, `interception`), and an army-less barony overrun in battle |
-| `src/BaronyStrategy.php` | How a computer baron plays (RealmForge 0.6 and later): the feast, the bounty, clearing waste and scouting a camp before a raid |
+| `src/BaronyRuleset.php` | The rules of its own: ore ridges speeding the foundries (`region_bonuses`), the tech level, counted per land and also cutting the rations' spoilage (`tech`), win points for battles won (`win_points`, counted in the score and never sent as aid), coasts that fade with support (`support_output`), the tax drag on growth (`tax_drag`), sun flats that swing with the weather (`weather_output`), the army's morale (`army_morale`), guerrilla strength (`army_scaling`), the missiles' damage and the turrets that shoot them down (`missiles`, `interception`), an army-less barony overrun in battle, and a won battle taking nothing from a barony beneath the score range (`combat.min_score_ratio`) |
+| `src/BaronyStrategy.php` | How a computer baron plays (RealmForge 0.6 and later): the feast, the bounty, clearing waste, scouting a camp before a raid, no battles for land beneath the score range, and an assault when it has no missile to launch |
 | `lang/en.php` | The barony's wording |
 | `README.md` | This page |
 | `assets/` | The pictures, WebP: `logo.webp`, `banner.webp`, `favicon.png` and one icon for each region, unit, op, attack and resource |

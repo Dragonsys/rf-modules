@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `shires` |
-| Version | 0.1.0-dev |
+| Version | 0.1.0 |
 | Family | empire |
 | Engine | RealmForge `^0.6 \|\| ^0.7` |
 | Turn model | Daily turns (a month of 20 days each real day) |
@@ -29,7 +29,7 @@ spent for you: on the fields when the grain won't last a day, and in the mines o
 | Scout the wilds | 10 new acres, free to build on |
 | Work the fields | each grain field yields 25 bushels |
 | Work the mines | each silver mine yields 50 silver |
-| Rouse the folk | 5% more morale than the day brings anyway |
+| Rouse the folk | 5 points more morale than the day brings anyway |
 | Study (husbandry, mining, building, commerce, the armoury) | five points of that learning |
 | An attack | two days |
 | A spy mission | one day |
@@ -46,7 +46,8 @@ learning it has put by, alongside its silver and grain.
 
 A new shire starts with 100 acres (35 of cottages, 15 of fields, 5 of mines, 5 of markets and 40 free), 100 folk taxed
 at 15%, 1,000 silver, 50 bushels of grain, 20 militia and full morale, with protection for its first 60 days. Until it ends, the
-shire can neither attack nor be attacked, and can neither trade nor use the grain market.
+shire can neither attack nor send informers, can neither be attacked nor spied on, and can neither trade nor use the
+grain market.
 
 ### Land and buildings
 
@@ -140,11 +141,11 @@ for a week, and a new poll opens when the term is up, when the warden leaves or 
 filed a motion of no confidence. The candidate with the most votes wins, and a tie goes to the sitting warden; with no
 votes cast the warden stays on.
 
-The warden speaks for the fellowship to the others: it may declare war on another fellowship, or offer it a truce, a
-fair-day pact, a shield pact or a pact to stand aside, and the other warden answers. A war or pact between fellowships holds
+The warden speaks for the fellowship to the others: it may declare war on another fellowship, or offer it a truce or
+any of the pacts, and the other warden answers. A war or pact between fellowships holds
 for every shire in them at once, so a shire that joins is covered and one that leaves is not. A pact between two shires
-still comes first, and between fellowships only the peace a pact brings counts: the shield pact's help in defence and the
-fair-day pact's silver stay between shires.
+still comes first, and between fellowships only the peace a pact brings counts: the shield pact's help in defence, the
+fair-day pact's silver and the scholars' pact's shared learning stay between shires.
 
 ### Informers
 
@@ -222,10 +223,9 @@ The Arcadian Legends belongs to its author; this project is not affiliated with 
 
 ## State
 
-This is the build for its first release, `shires-v0.1.0`, on the `feature/shires` branch. The game is in `config.php`
-and its class, and it loads on RealmForge 0.6 (checked against its dev branch at 0.6.0-dev, since group attacks and nations need
-it). It has had simulated rounds with six computer lords over 42 days on three seeds, which is what set the computer
-lords' hints, the assault's share, the limits on being hit, the troops' wage and the grain market; the simulation itself
+Released as 0.1.0, tagged `shires-v0.1.0`. The game is in `config.php` and its class, and it runs on RealmForge 0.6 and
+0.7 (group attacks and nations need 0.6 at least, and it is tested against both). It has had simulated rounds with six
+computer lords over 42 days on three seeds, which is what set the computer lords' hints, the assault's share, the limits on being hit, the troops' wage and the grain market; the simulation itself
 is not part of the repository. The start, the day model, prices, troops' strength, the harvest, the mines, food, taxes,
 and the first three days' growth and income per head follow the original (the engine rounds food up where the original
 rounds down, so a shire eats a bushel more on some days, and the troops' wage takes a few silver more a day than the
@@ -249,9 +249,9 @@ The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blo
 1. Check that your RealmForge version is one the manifest's `engine` takes
    (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
 2. Copy this folder to `rulesets/shires/` on your server.
-3. Add the release's tested-version entry, listed in its release notes, to `config/rulesets.php`. Until the first
-   release there is none: to try the package, turn off **Install or switch to only rulesets whose files match a tested
-   version** in the admin panel's Settings, and turn it back on afterwards.
+3. Add the tested-version entry for `shires-v0.1.0`, which the release notes list, to `config/rulesets.php`. A copy
+   that does not match a tested version, such as a later `dev`, installs only if you turn off **Install or switch to
+   only rulesets whose files match a tested version** in the admin panel's Settings (turn it back on afterwards).
 4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package

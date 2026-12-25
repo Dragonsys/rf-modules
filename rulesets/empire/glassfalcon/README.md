@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `glassfalcon` |
-| Version | 0.1.0-dev |
+| Version | 0.1.0 |
 | Family | empire |
 | Engine | RealmForge `^0.6 \|\| ^0.7` |
 | Turn model | Daily turns (8 a day, each one a month) |
@@ -82,7 +82,7 @@ book.
 | People | Strengths | Weaknesses |
 |--------|-----------|------------|
 | Humans | none | none |
-| Reavers | armourers 120%, masons 110%, +1 attack a year | rune-carvers and mages 85%, a book and 2 spells fewer |
+| Reavers | armourers 120%, masons 110%, +1 attack | rune-carvers and mages 85%, a book and 2 spells fewer |
 | Aerie-folk | armourers and masons 110%, +1 attack, a sky hold of their own | rune-carvers 85%, farmers 90%, 2 spells fewer |
 | Centaurs | masons 125%, farmers and armourers 110%, wages 80%, +1 turn | rune-carvers and scholars 85%, mages 90% |
 | Dwarves | farmers 110%, improvements cost no stone | mages 80%, rune-carvers 85%, wages 110%, a spell fewer |
@@ -105,17 +105,18 @@ book.
 ### Improvements
 
 Improvements are paid in hewn stone and each costs a twentieth of its stone in silver a month; you may own one of
-each. Your masons raise one at a time. An improvement takes a month for each 300 stone it costs (at least one), and
-stands on an acre for each 200 stone (at least one) of your housing land, which no one then lives on and no attack can
-take. You may pull one down for good, but nothing comes back: the dwarves, who build for nothing, would otherwise
-raise and raze for profit. They grow in branches, each step needing the one before:
+each. Your masons raise one at a time. An improvement takes a month for each 300 stone it costs, rounded up (at least
+one), and stands on an acre for each 200 stone, rounded to the nearest (at least one), of your housing land, which no
+one then lives on and no attack can take. You may pull one down for good, but nothing comes back: the dwarves, who
+build for nothing, would otherwise raise and raze for profit. They grow in branches, each step needing the one before:
 
 - **Learning:** library (scholars +10%), school (every trade +3%), painters' gallery (+1 approval a month), hall of
   relics (+2 approval), academy (new hires start at 7.0).
 - **Trade:** town square, market fair (merchants +5%), grain exchange, moot hall (+3 approval), marketplace
   (merchants +10%), traders' guild, counting house (2% a month on up to 100,000 silver).
-- **The army:** barracks (arms keep), drill hall (+1 attack a day), gaol (50 levies a month; needs the rune vault), training yard (1% of
-  levies trained to your first troop each month), arena (+2 approval), town walls (a tenth less taken from you),
+- **The army:** barracks (arms keep), drill hall (+1 attack a day), gaol (50 levies a month; needs the rune vault),
+  training yard (1% of levies trained to your first troop each month), arena (+2 approval), town walls (a tenth less
+  taken from you),
   watchtowers, then either a keep and palace or a bastion and citadel, and the war school (1% of your first troop to
   your second each month). The Maze, the tide palace and the sky hold belong to one people each; the sky hold hides
   four people in five from capture.
@@ -139,8 +140,8 @@ which improvement adds to which day's limit.
 | Troop | Cost | Attack | Defence | Upkeep |
 |-------|------|--------|---------|--------|
 | Levies | 4 arms | 2 | 2 | 0.4 silver |
-| A people's first troop | 10 arms | 1-14 | 1-12 | 0.1 silver per point |
-| A people's second troop | 20 arms | | | |
+| A people's first troop | 10 arms | 1-8 | 1-10 | 0.1 silver per point |
+| A people's second troop | 20 arms | 1-14 | 1-12 | 0.1 silver per point |
 
 Each people has its own two troops (the Humans' sentinels at 6/3 and bannerets at 8/8, for one), and every troop eats
 like a person. War must be declared first. After that you may attack 7 times a day, at no cost in turns, to **seize
@@ -164,9 +165,10 @@ again, and the ruler who opened the group may call the whole thing off.
 As the group sets out, every county is checked again as if it were making an attack of its own. A county that is no
 longer at war with the target, is protected, or has used its seven attacks for the day drops out, and its troops go
 home. If fewer than two counties are left, the group is called off. The rest fight as one army under the opener's
-approval ladder. Losses are shared out by how many troops each county committed, and so is what the group takes, with
-each county keeping four fifths of its share. The target loses all of it, so a group takes less than the same armies
-would in one hand, and what it buys is safety in numbers. A group attack counts as one of the day's seven attacks.
+approval ladder. Losses are shared out by the troops each county committed and what the group takes by the strength
+they add up to, with each county keeping four fifths of its share. The target loses all of it, so a group takes less
+than the same armies would in one hand, and what it buys is safety in numbers. A group attack counts as one of the
+day's seven attacks.
 
 A ruler may abdicate and found a new county at once, once a round. A county that nobody has played for 7 days is
 cleared from the round.
@@ -212,7 +214,8 @@ glass and cobalt). Players pick one on the Preferences page. It also has its own
 the prompts in [docs/images/glassfalcon.md](../../../docs/images/glassfalcon.md): a logo, a banner over the front page,
 the browser tab's icon, and a small picture beside each of the twenty peoples, the housing land, every improvement,
 every troop, every spell, the three attacks and the six stores. They sit beside the names and never replace them. The
-workers' trades have no picture, because the engine has no place for one yet. Pictures need RealmForge 0.5 or later.
+workers' trades have no picture, because the engine has no place for one yet, and the picture of the daily prize
+waits in `assets/prize.webp` for the same reason.
 
 ### Still to come
 
@@ -232,14 +235,14 @@ Where I used the engine's features is in [docs/ENGINE_CHANGES.md](../../../docs/
 
 ## Computer players
 
-The server can run computer rulers here, and they play through the game's own actions. They build the farmstead, forge
-and town square first and then work up the chain of improvements to the counting house. They train levies, cast spells,
-trade and attack, and they put their idle people to work in the trades that pay. The engine judges a trade by what it
-makes against its wage, and by that measure every trade but the alchemists' and the merchants' is a loss, so the rulers
-hire no farmers and buy their grain from the common market. Here they never lay anyone off either, because that would
-send the farmers and rune-carvers home and the grain and runes with them. They never pull an improvement down, they buy
-land and cast spells more readily than the engine would by default, and the raiders seek treaties so there are leagues
-for group attacks to draw on. These weights are my own balance.
+The server can run computer rulers here, and they play through the game's own actions. They build the farmstead,
+granary, forge and town square first and then work up the chain of improvements to the counting house. They train
+levies, cast spells, trade and attack, and they put their idle people to work in the trades that pay. The engine judges
+a trade by what it makes against its wage, and by that measure every trade but the alchemists' and the merchants' is a
+loss, so the rulers hire no farmers and buy their grain from the common market. Here they never lay anyone off either,
+because that would send the farmers and rune-carvers home and the grain and runes with them. They never pull an
+improvement down, they buy land and cast spells more readily than the engine would by default, and the raiders seek
+treaties so there are leagues for group attacks to draw on. These weights are my own balance.
 
 The engine's own strategy also declares the war this game requires before an attack, and it takes a league's part in
 group attacks: a ruler joins its allies' group attack on a county it would attack anyway, now and then opens one on a
@@ -260,19 +263,20 @@ Software.
 
 ## State
 
-This is the build for the first release, `glassfalcon-v0.1.0`. The game lives in `config.php` and its class, and it loads
-on RealmForge 0.6 and 0.7 (I checked it against both dev branches, 0.6.0-dev and 0.7.0-dev). It has had simulated rounds
-with computer rulers but no round with real players yet, so the numbers may change, including the group attacks' window,
-size and share.
+This is version 0.1.0, the first release, tagged `glassfalcon-v0.1.0`. The game lives in `config.php` and its class, and
+it loads on RealmForge 0.6 and 0.7 (I checked it against the 0.6.0 release and the 0.7.0-dev branch). It has had
+simulated rounds with computer rulers but no round with real players yet, so the numbers may change, including the group
+attacks' window, size and share.
+
 The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version fits the manifest's `engine` range (`^0.6 || ^0.7`, so 0.6.x or 0.7.x).
 2. Copy this folder to `rulesets/glassfalcon/` on your server.
-3. Add the release's tested-version entry, which its release notes list, to `config/rulesets.php`. Until the first
-   release there is no such entry. To try the package before then, turn off **Install or switch to only rulesets whose
-   files match a tested version** in the admin panel's Settings, and turn it back on afterwards.
+3. Add the tested-version entry for `glassfalcon-v0.1.0`, which the release notes list, to `config/rulesets.php`. A copy
+   that does not match a tested version, such as a later `dev`, installs only if you turn off **Install or switch to
+   only rulesets whose files match a tested version** in the admin panel's Settings (turn it back on afterwards).
 4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package
@@ -286,7 +290,7 @@ format and every config section.
 | `config.php` | Every game number and the pictures, the county's own rules included (`labour`, `peoples`, `approval`, `research`, `storage`, `training`, `bank_interest`, `walls`, `skyhold`, `army_quality`, `transit`, `pacts`, `mercenaries`) |
 | `src/FalconRuleset.php` | The rules of its own: what a trade makes, approval, the room housing leaves, research, storage, training, the counting house, the walls and the sky hold, the army's wear, goods and troops on the road, the pacts' uneven terms, the Falcon's far sight, and the sellswords |
 | `lang/en.php` | The county's wording |
-| `assets/` | The pictures: `logo.webp`, `banner.webp`, `favicon.png` and one WebP for each people, improvement, troop, spell, attack and store |
+| `assets/` | The pictures: `logo.webp`, `banner.webp`, `favicon.png`, `prize.webp` (not shown yet) and one WebP for each people, the housing land, each improvement, troop, spell, attack and store |
 | `README.md` | This page |
 
 ## License

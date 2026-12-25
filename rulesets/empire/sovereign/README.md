@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `sovereign` |
-| Version | 0.1.0-dev |
+| Version | 0.1.0 |
 | Family | empire |
 | Engine | RealmForge `^0.6 \|\| ^0.7` |
 | Turn model | Daily turns (5 a day, each one a year) |
@@ -64,8 +64,8 @@ about 240 planets, however many the galaxy sinks; the original's 700 did, and in
 bankrupt with ruined resorts. Before a round has any numbers a fuel world earns 2,400.
 
 **The shipyards.** An empire has two settings of its own. The *shipyard output* gives each kind of craft but marines a
-whole percent of what a shipyard world makes (the marines get what is left), and starts at 17% for each of the six
-kinds. Put it all on one and 20 shipyard worlds make about 300 marines, 230 strikecraft, 176 orbital forts, 43 commanders,
+whole percent of what a shipyard world makes (the marines get what is left), and starts nearly even: 17% each for
+marines, strikecraft, forts and commanders, and 16% each for tenders and battlecruisers. Put it all on one and 20 shipyard worlds make about 300 marines, 230 strikecraft, 176 orbital forts, 43 commanders,
 32 tenders or 25 battlecruisers a year. A change takes hold next year. The *draft rate* (0 to 30%, starting at 5%)
 is what the people give when you are invaded, below.
 
@@ -194,7 +194,7 @@ balance.
 
 ### Passing freighters
 
-Freighters passing through hail your empire with offers that stay open for a day, on the Offers page. Each day a
+Freighters passing through hail your empire with offers that stay open for a day, on the Passing freighters page. Each day a
 grain freighter has a 1 in 5 chance of turning up to sell you 100 megatons of food for 2,500 credits, half the
 market's price. A food hauler, with a 1 in 10 chance, will pay 3,000 credits for 100 megatons, nearly twice what the
 market pays. A merchant convoy, also at 1 in 10, will lift your tax and your worlds' credits by 5% for a day if you
@@ -264,9 +264,8 @@ Amit Patel.
 
 ## State
 
-This is the build for the first release, `sovereign-v0.1.0`, on the `feature/sovereign` branch. The game lives in
-`config.php` and its class, and it loads on RealmForge 0.6 and 0.7. It has had test rounds with computer rulers,
-and the numbers may still change. The start, prices, tax, upkeep, yields and the first two years' population follow
+This is the first release, 0.1.0, tagged `sovereign-v0.1.0`. The game lives in `config.php` and its class, and it
+loads on RealmForge 0.6 and 0.7. It has had test rounds with computer rulers, and the numbers may still change. The start, prices, tax, upkeep, yields and the first two years' population follow
 the original, except the fuel floor and the climb in the price of planets, which the test rounds showed had to change. Combat, covert work, pollution, the
 ladder's effects, the pirate bands, the bombs, the bank, the overseer, the supply of planets and food, the protection
 and the craft in the score are my balance. The design is in RealmForge's
@@ -276,9 +275,9 @@ and the craft in the score are my balance. The design is in RealmForge's
 
 1. Check that your RealmForge version fits the manifest's `engine` range (`^0.6 || ^0.7`, so 0.6.x or 0.7.x).
 2. Copy this folder to `rulesets/sovereign/` on your server.
-3. Add the release's tested-version entry, which its release notes list, to `config/rulesets.php`. Until the first
-   release there is no such entry. To try the package before then, turn off **Install or switch to only rulesets whose
-   files match a tested version** in the admin panel's Settings, and turn it back on afterwards.
+3. Add the tested-version entry for `sovereign-v0.1.0`, which the release notes list, to `config/rulesets.php`. A copy
+   that does not match a tested version, such as a later `dev`, installs only if you turn off **Install or switch to
+   only rulesets whose files match a tested version** in the admin panel's Settings (turn it back on afterwards).
 4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package

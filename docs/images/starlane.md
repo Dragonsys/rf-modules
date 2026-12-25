@@ -1,8 +1,8 @@
 # Starlane Traders: images
 
 What pictures the originals had, which RealmForge slots Starlane Traders is likely to use, and prompts to generate its
-own pictures. The ruleset is not built yet (`config.php` holds only its turn model, and the Traders family is not in
-the engine), so the prompts use provisional keys taken from its README and RealmForge's Traders plan.
+own pictures. The ruleset is not built yet (its `config.php` is empty, because the turn model comes with the Traders family, which is
+not in the engine), so the prompts use provisional keys taken from its README and RealmForge's Traders plan.
 
 My own bnt-enhanced already has a generated art set, listed in its `docs/ARTWORK.md` (ships, stations, planets and
 space backdrops). It is a related set only. The prompts below are written for Starlane on its own.
@@ -57,7 +57,7 @@ The traders family is not in the engine yet, so its slots may change when it is 
 
 No palette is set in the README, so I chose this one to fit trading in deep space (it is close to the bnt-enhanced
 look, on purpose). Sizes: generate icons square (1024 x 1024) and scale them down to 256 x 256; the logo square,
-scaled to 512; the banner 3:1, scaled to 2400 x 800. The engine's limits are 512 KB and 1024 px a side (2400 for the
+scaled to 512; the banner 3:1 at the size it comes back (about 2172 x 724). The engine's limits are 512 KB and 1024 px a side (2400 for the
 banner), at most 300 images.
 
 ## Prompts

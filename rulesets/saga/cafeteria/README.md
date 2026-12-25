@@ -31,7 +31,7 @@ affiliated with or endorsed by Michael Wilson.
 
 Being forged. For now the package holds only its identity (`ruleset.json`) and a `config.php` that sets just the turn
 model. It belongs to the Saga family, which RealmForge doesn't have yet, so no server lists it until the engine gains
-that family. I'll build it on its own `feature/cafeteria` branch, and it reaches `main` with its first release, tagged
+that family. I'll build it on its own `feature/cafeteria` branch, and its first release will be tagged
 `cafeteria-v<version>`. The design is in RealmForge's
 [SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md), and the numbers will come with the
 build.

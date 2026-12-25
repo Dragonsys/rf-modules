@@ -1,0 +1,30 @@
+# Changelog
+
+Each package here is versioned and released on its own, with a tag of the form `<key>-v<version>`. This file keeps
+every release in one place, newest first, and each GitHub release carries the same notes along with the package's
+tested-version entry.
+
+## 2026-12-24: the six empire rulesets, 0.1.0
+
+The first release of all six empire games. Five of them run on RealmForge 0.6 and 0.7. Seventh Day needs 0.7, which
+is not out yet, so until it is, Seventh Day runs only on an engine built from RealmForge's `dev` branch.
+
+- **Ashen Baronies** (`baronies-v0.1.0`). Rebuild a barony from the ashes of the old world. It has raider gangs,
+  weather, a land market shared out by the day, a moneylender, group attacks, and wars kept within the score range,
+  so a big baron can no longer strip a small one bare.
+- **Corner Kings** (`cornerkings-v0.1.0`). Rival street-food vendors in one city. You hire cooks, buy permits and
+  style, sabotage the stands next door, and try to buy out the famous diner.
+- **The Glass Falcon** (`glassfalcon-v0.1.0`). Fantasy counties, with twenty peoples, spells, books and treaties,
+  and a daily prize for whoever holds the falcon's gaze.
+- **Seventh Day** (`seventh-v0.1.0`). Young gods win followers with miracles, make allies and enemies among the
+  other gods, and fight a final battle at the end of the round. Its computer gods know which rival is which.
+- **Shires of Arcady** (`shires-v0.1.0`). Medieval shires where every order costs days of the month, with
+  fellowships, informers, pacts and a market.
+- **Sovereign Stars** (`sovereign-v0.1.0`). Settle planets, run a star empire and send fleets across the void, with
+  passing freighters to trade with.
+
+Every ruleset comes with its generated pictures, logo and favicon, and with computer players that play by the same
+rules as people do. The numbers come from simulated and played test rounds, but a round with real players may still
+change them; each README says what is still open.
+
+The modules (Casino, Lottery, Moneylender and Staff) and the Saga and Traders rulesets are not part of this release.

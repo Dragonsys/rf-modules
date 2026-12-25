@@ -34,7 +34,7 @@ to its authors; this project is not affiliated with or endorsed by them.
 
 Being forged. For now the package holds only its identity (`ruleset.json`) and an empty `config.php`. It belongs to
 the Traders family, which RealmForge doesn't have yet, so no server lists it until the engine gains that family. I'll
-build it on its own `feature/starlane` branch, and it reaches `main` with its first release, tagged
+build it on its own `feature/starlane` branch, and its first release will be tagged
 `starlane-v<version>`. The design is in RealmForge's
 [TRADERS_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md), and the numbers will come
 with the build.

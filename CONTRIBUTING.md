@@ -21,7 +21,10 @@ repeat them. Where this page and the engine's documents differ, the engine's doc
   new, and nothing is copied from the original game or its files (RealmForge's
   [CLEAN_ROOM.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/CLEAN_ROOM.md)).
 - **Versions.** [Semantic Versioning](https://semver.org/spec/v2.0.0.html). A package that has not had its first release
-  is `0.1.0-dev`. Each package is released on its own and tagged `<key>-v<version>`, with the package's key or name.
+  is `0.1.0-dev`, and its first release is 0.1.0 (the six empire rulesets had theirs together). Each package is released
+  on its own and tagged `<key>-v<version>`, with the package's key or name. After a release, the package's version on
+  `dev` becomes its next `-dev` version. Every release gets a dated entry in [CHANGELOG.md](CHANGELOG.md), newest
+  first.
   Each release lists the package's tested-version entry, which hashes every file, the README too, so a README change
   needs a new version like any other change. The entry comes from `scripts/ruleset_hashes.php` or
   `scripts/module_hashes.php` in the RealmForge folder.
@@ -68,12 +71,13 @@ engine refuses. Check the current list before you choose.
 
 **Base files for a new game.** A new game first comes to `dev` as its base files, through its own pull request, with a
 build issue titled "<Game> (<key>): build the ruleset" (type Feature, label `enhancement`) that lists the work. The
-real build then happens on `feature/<key>`, and the game comes to `main` with its first release. The base files are:
+real build then happens on `feature/<key>`, and the game is released once it is built. The base files are:
 
 - `ruleset.json`: key, name, tagline, version `0.1.0-dev`, family, engine range, author and license (see the engine's
   RULESETS.md, "The manifest"), and `class` only once there is one;
-- `config.php`: no game numbers yet, only the family's turn model if it has one (`'turn_model' => 'DailyTurns'` in Saga);
-  a server shows such a game as "being forged";
+- `config.php`: no game numbers yet, only the family's turn model if it has one (`'turn_model' => 'DailyTurns'` for the
+  Saga rulesets and `frontier`; `starlane` leaves it out, since the Traders engine will choose it); a server shows such a
+  game as "being forged";
 - `README.md`, with its State saying "being forged";
 - a row in the README's table of rulesets.
 
@@ -89,7 +93,8 @@ original's names. Where no original can be studied, the README says it is a new 
 **The engine range.** `engine` in `ruleset.json` is the range the package was tested on, now `^0.6 || ^0.7`. A package whose
 config uses a section that only a later engine knows (group attacks and nations, from 0.6) starts its range at that minor
 instead (`^0.6`), since an older engine would ignore the section and play the game without it; it gains the next minor like
-the rest. A caret range before 1.0 takes only its own minor, and `^0.6` takes `0.6.0-dev` as well as 0.6.x. After every
+the rest. `seventh` goes a step further and takes only `^0.7`: its final battle in the last days of a round uses
+`round.end.days_left`, which 0.6 refuses. A caret range before 1.0 takes only its own minor, and `^0.6` takes `0.6.0-dev` as well as 0.6.x. After every
 RealmForge release, every ruleset's range gains the next minor (`|| ^0.8` after 0.7.0), in `ruleset.json`, in the README's
 Engine row and in its install step, on `dev` and on every open feature branch. I do this as its own change and then test.
 A range starts at the current minor: I do not support older engines while RealmForge is in development.
@@ -97,7 +102,8 @@ A range starts at the current minor: I do not support older engines while RealmF
 **The config.** `config.php` holds the game's numbers in the engine's sections. Every top-level section in the table of
 "The config file" in the engine's RULESETS.md belongs to the engine (`bank`, `pools`, `shared_tax`, `upkeep`,
 `management`, `daily_titles`, `defeat`, `map`, `computer`, `paths`, `images`, `themes` and the rest), and the engine
-rejects a ruleset that uses one for something else: glassfalcon's `bank_interest` was renamed for that reason. A section of
+rejects a ruleset that uses one for something else: glassfalcon keeps its bank building's rate in `bank_interest` because
+`bank` is the engine's. A section of
 the ruleset's own gets a name the engine does not use, with the key as a prefix if in doubt.
 
 **Rules of its own.** Write a class in `src/` (named in the manifest's `class`, extending `ConfigRuleset`) only for a rule
@@ -114,7 +120,7 @@ an original's art, and two colour themes (`themes` and `default_theme`, each wit
 `lang/en.php`). `docs/images/<key>.md` records whether the original had pictures, the engine slots the game really uses
 (a game with only `ruleset_actions` gets a logo, a banner, a favicon and resources), the style block and one prompt for
 each picture. Following `docs/images/README.md`, icons are square and scaled to 256 px, the logo to 512 px, the favicon
-is a 256 px PNG, and the banner is 3:1 at 2400 x 800, all as WebP except the favicon. The `images` section names them.
+is a 256 px PNG, and the banner is 3:1 at the width it was generated (about 2172 x 724, never over 2400), all as WebP except the favicon. The `images` section names them.
 The checks call `themeProblems()` and `\RealmForge\Core\Images::warnings()` and expect no problems: no missing file and no
 limit passed (512 KB, 1024 px a side, 2400 px for a banner or logo, 300 pictures). The README says the pictures are
 generated and links the prompts.

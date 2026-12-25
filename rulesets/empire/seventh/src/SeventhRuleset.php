@@ -192,6 +192,17 @@ class SeventhRuleset extends ConfigRuleset
         return ['respect' => $state->resource('respect'), 'miracles' => $g['tier'], 'final' => $g['final']];
     }
 
+    /**
+     * A god's number in the target list (RealmForge 0.7 from b9cba25 asks; an older engine never does), as `god`, 0 for a
+     * god no other god has acted on yet. A computer god keeps its enemies and its ally by these numbers, so with them it
+     * knows which rival is which. The number says nothing of the god's state: it is only the name the game keeps it by.
+     * @return array<string,int>
+     */
+    public function targetFields(EmpireState $s): array
+    {
+        return ['god' => $this->god($s)['uid']];
+    }
+
     /** A god that fought the final battle is marked "Finalist" in the round's results and the Hall of Fame (RealmForge
      * 0.7 from 48d32c7 asks; an older engine never does). A battle called off sets `final` back to 0, so only the two that
      * fought to the end are marked. */

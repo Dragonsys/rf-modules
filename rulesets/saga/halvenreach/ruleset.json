@@ -1,0 +1,10 @@
+{
+    "key": "halvenreach",
+    "name": "Houses of Halvenreach",
+    "tagline": "Serve the great houses of Halvenreach, take on their quests, and rise in a town full of rivals.",
+    "version": "0.1.0-dev",
+    "family": "saga",
+    "engine": "^0.6 || ^0.7",
+    "author": "Dragonsys",
+    "license": "CC BY-NC-SA 4.0"
+}

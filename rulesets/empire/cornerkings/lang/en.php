@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Corner Kings' wording: a light street-food voice. It overrides lines of RealmForge's lang/engine/en.php, names every
+ * item of the ruleset, and words what the vendors' own actions do (`did.<key>` for the player who acted, `news.<event>`
+ * for the vendor it was done to, `event.<event>` for the morning report). All of it is written new for this game.
+ */
+return [
+    // names for the things and pages the engine names
+    'term.empire' => 'vendor',
+    'term.empires' => 'vendors',
+    'theme.lantern' => 'Lantern',
+    'theme.daylight' => 'Daylight',
+    'page.empire' => 'Vendor',
+    'page.my_empire' => 'My cart',
+    'page.your_empire' => 'Your cart',
+    'page.found' => 'Start vending',
+    'page.actions' => 'Street work',
+    'page.rankings' => 'The street\'s best',
+    'page.news' => 'Street news',
+    'page.messages' => 'Notes',
+    'page.hall_of_fame' => 'Hall of Kings',
+
+    // the casino module's page (modules/empire/casino), which a ruleset may reword: the heading, the opening line and what a game costs
+    'casino.title' => 'The back-room casino',
+    'casino.intro' => 'Behind the noodle shop, six games run all night. Pick one, put down a bet and see whether the street is on your side. The house keeps a small edge in every game, so bet only what the till can spare.',
+    'casino.cost' => '{cost} minutes of your evening',
+
+    // the things a vendor holds
+    'resource.cash' => 'Cash',
+    'resource.permits' => 'Health permits',
+    'ranking.cooks' => 'Cooks',
+    'ranking.score' => 'Worth',
+    'status.dead' => 'Closed for good',
+    'status.out' => 'Out of business',
+    'reason.broke' => 'it went broke, with no stand and no cooks',
+    'reason.diner_bought' => 'the Golden Griddle was bought',
+
+    // the actions
+    'action.stand' => 'Set up a stand',
+    'action.style' => 'Buy the next style item',
+    'action.permits' => 'Buy health permits',
+    'action.hire' => 'Hire a cook',
+    'action.release' => 'Let a cook go',
+    'action.theft' => 'Pick a pocket',
+    'action.poach' => 'Poach a cook',
+    'action.bribe' => 'Bribe the inspector',
+    'action.police' => 'Tip off the police',
+    'action.sabotage' => 'Sabotage a stand',
+    'action.lookup' => 'Look up a rival',
+    'action.dine' => 'Dine at The Golden Griddle',
+    'hint.stand' => 'Pick the street for your stand. A better street costs more and wins you better cooks; moving sells your old stand back for half its price.',
+    'hint.style' => 'The ten style items are bought strictly in order. The best you own decides who will work for you.',
+    'hint.permits' => 'Permits cover your cooks in the order you hired them, so with 3 permits, cooks 1, 2 and 3 are safe from the inspector. They are never used up.',
+    'hint.hire' => 'You need a stand first. A cook may turn you down, and the time is spent either way. She sets her own rate and hours.',
+    'hint.release' => 'Choose the cook by her number. The cooks after her move up a number.',
+    'hint.theft' => 'You might take a share of a rival\'s cash, find nothing, be chased off, or get caught and lose all your own cash. They hear who tried.',
+    'hint.poach' => 'You need a stand. Whether she comes over depends on your style and street against theirs.',
+    'hint.bribe' => 'You put down the most a bribe can cost; tonight the inspector keeps what he asks and the change comes back. If that cook has no health permit covering her, he closes her for good. If it fails, only you hear about it.',
+    'hint.police' => 'Either the rival is fined a share of their cash, or the police leave and call it a hoax.',
+    'hint.sabotage' => 'It costs only time. It can wreck their stand and leave their business poor for days, fizzle out, or backfire and cost you a style item.',
+    'hint.lookup' => 'Shows all their figures, cash included. They hear that you looked.',
+    'hint.dine' => 'You need the full price in cash, the best style item and no cooks. Then the owner sells to you and the round ends.',
+
+    // the ten style items, worst to best
+    'style.apron' => 'Clean apron',
+    'style.neckerchief' => 'Red neckerchief',
+    'style.paper_hat' => 'Paper hat',
+    'style.cooks_cap' => 'Cook\'s cap',
+    'style.checked_trousers' => 'Checked trousers',
+    'style.embroidered_apron' => 'Embroidered apron',
+    'style.clogs' => 'Proper clogs',
+    'style.double_breasted_jacket' => 'Double-breasted jacket',
+    'style.silk_scarf' => 'Silk scarf',
+    'style.gold_chefs_coat' => 'Gold-trimmed chef\'s coat',
+
+    // what a vendor sees at once, after an action (the engine's own `done.act` stays: 'Done: {action}.')
+    'standing.stand' => 'a stand at {place}',
+    'standing.none' => 'no stand (standing at {place})',
+    'did.bribe_worked' => 'Your bribe of ${sum} worked: the inspector closed cook {number}, {name}, for good.',
+    'did.bribe_failed' => 'The inspector took ${sum} and found nothing to close for cook {number}.',
+    'did.queued' => 'The order is in: it is carried out overnight, and you will hear how it went in your news.',
+    'field.stand.amount' => 'Street',
+    'stand.option' => '{place}: ${price}',
+    'stand.option_dear' => '{place}: ${price} (more than you have)',
+    'field.permits.amount' => 'How many permits',
+    'field.release.item' => 'Which cook',
+    'field.bribe.item' => 'Which of their cooks',
+    'did.stand' => 'You set up your stand at {place} for ${sum}.',
+    'did.stand_moved' => 'You moved your stand to {place}: ${sum} for the new spot, ${back} back for the old one.',
+    'did.style' => 'You bought the {style}, style item {level}, for ${sum}.',
+    'did.permits' => 'You bought {count} health permits for ${sum}, and now hold {permits}.',
+    'did.hired' => '{name} joins you as cook {number}: she asks ${rate} an hour and works {hours} hours. ({chance}% chance of her saying yes)',
+    'did.hire_refused' => 'Nobody took the job: your style and your corner were not enough this time. ({chance}% chance)',
+    'did.released' => 'You let {name} go. The cooks after her moved up a number.',
+    'did.theft_took' => 'You slipped away with ${sum} of their cash.',
+    'did.theft_empty' => 'You found nothing worth taking.',
+    'did.theft_spotted' => 'You were spotted and ran for it.',
+    'did.theft_caught' => 'You were caught and the police emptied your pockets: you lost ${sum}.',
+    'did.poached' => '{name} walked over to you as cook {number}: ${rate} an hour, {hours} hours. ({chance}% chance)',
+    'did.poach_failed' => 'She would not come over. ({chance}% chance)',
+    'did.police_fined' => 'The police fined them ${sum}.',
+    'did.police_hoax' => 'The police found nothing: your tip was taken for a hoax.',
+    'did.sabotage_worked' => 'Their stand is wrecked, and their business will be poor for days.',
+    'did.sabotage_fizzled' => 'The job fizzled: nothing happened.',
+    'did.sabotage_backfired' => 'It backfired: you lost your {style} and are back to style item {level}.',
+    'did.sabotage_backfired_safe' => 'It backfired, but you had no style to lose.',
+    'did.lookup' => 'You looked them up: ${sum} in cash, {standing}, the {style} (style item {level}), {permits} health permits, {cooks} cooks, {hires} hired today. {detail}.',
+    'did.lookup_nocooks' => 'You looked them up: ${sum} in cash, {standing}, the {style} (style item {level}), {permits} health permits and no cooks.',
+    'did.dine' => 'You paid ${sum} and The Golden Griddle is yours.',
+
+    // what the vendor it was done to hears (private news; {empire} is who did it)
+    'news.theft_took' => '{empire} took ${sum} from your till.',
+    'news.theft_empty' => '{empire} tried to rob you and found nothing.',
+    'news.theft_spotted' => 'You spotted {empire} at your till and chased them off.',
+    'news.theft_caught' => '{empire} was caught robbing you, and the police took ${sum} from them.',
+    'news.poached' => '{empire} lured {name} away from your stand.',
+    'news.poach_failed' => '{empire} tried to lure one of your cooks away, but she stayed.',
+    'news.cook_closed' => 'The health inspector closed {name} down for good. {empire} paid him to.',
+    'news.police_fined' => 'The police, tipped off by {empire}, fined you ${sum}.',
+    'news.police_hoax' => 'The police came by for nothing: {empire} sent them on a hoax.',
+    'news.sabotaged' => '{empire} wrecked your stand. Business is poor for {hours} hours, and you have to set up a stand again.',
+    'news.sabotage_fizzled' => '{empire} tried to wreck your stand, but it came to nothing.',
+    'news.sabotage_backfired' => '{empire} tried to wreck your stand, and it backfired on them.',
+    'news.looked_up' => '{empire} looked you up.',
+
+    // what the vendor who acted hears, when the action is resolved later or worth keeping
+    'news.lookup_report' => 'You looked a vendor up: ${sum} in cash, {standing}, the {style} (style item {level}), {permits} health permits, {cooks} cooks, {hires} hired today. {detail}.',
+    'news.lookup_nocooks' => 'You looked a vendor up: ${sum} in cash, {standing}, the {style} (style item {level}), {permits} health permits and no cooks.',
+    'news.bribe_worked' => 'Your bribe of ${sum} worked: the inspector closed cook {number}, {name}, for good.',
+    'news.bribe_failed' => 'The inspector took ${sum} and found nothing to close for cook {number}: she is covered by a health permit, or is not there.',
+    'news.action_queued' => 'You gave the order for {action}: it is carried out overnight.',
+    'news.action_failed' => 'Your order for {action} could not be carried out, and the deposit is gone.',
+
+    // the round
+    'news.founded' => 'A new cart is on the street: {empire} is vending.',
+    'news.diner_bought' => '{empire} bought The Golden Griddle for ${sum}!',
+
+    // the morning report, "Since your last visit"
+    'event.night_cook' => '{name}, cook {number}, took in ${sum}.',
+    'event.night_total' => '{cooks} cooks brought in ${sum} overnight.',
+    'event.night_quiet' => 'A quiet night: you have no cooks, so nothing came in.',
+    'event.night_theft' => 'A thief took ${sum} from your till.',
+    'event.night_fine' => 'The police fined you ${sum}.',
+    'event.night_closed' => 'The inspector closed {name} down for good.',
+    'event.night_poached' => '{name} left for another stand.',
+    'event.night_sabotaged' => 'Your stand was wrecked.',
+
+    // refusals
+    'error.same_street' => 'Your stand is at {place} already.',
+    'error.stand_cost' => 'A stand at {place} costs ${price}, and you have ${have}. The best street you can afford now is {best}.',
+    'error.stand_cost_none' => 'A stand at {place} costs ${price}, and you have ${have}: not enough for any street.',
+    'error.style_maxed' => 'You own every style item already.',
+    'error.need_stand' => 'You need a stand first.',
+    'error.hire_full' => 'You have {max} cooks, the most one stand can keep.',
+    'error.hire_limit' => 'No cook will join you after your {max}th hire of the day. Try again tomorrow.',
+    'error.no_such_cook' => 'You have no cook number {number}.',
+    'error.target_no_cooks' => 'That vendor has no cooks to poach.',
+    'error.target_no_stand' => 'That vendor has no stand to sabotage.',
+    'error.diner_cash' => 'The owner wants ${need}, and you have only ${have}.',
+    'error.diner_style' => 'The owner will only sell to a vendor who owns the best style item.',
+    'error.diner_cooks' => 'The owner will only sell to a vendor who has let every cook go.',
+];

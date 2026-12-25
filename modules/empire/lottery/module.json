@@ -1,0 +1,25 @@
+{
+    "name": "lottery",
+    "title": "Pick-five lottery",
+    "description": "A daily lottery: pick five different numbers from 1 to 20, or let the game pick them, and match them in the next draw. The jackpot grows with every ticket sold.",
+    "version": "0.1.0-dev",
+    "author": "Dragonsys",
+    "category": "Economy",
+    "license": "CC BY-NC-SA 4.0",
+    "api": 2,
+    "needs_ruleset_entry": true,
+    "class": "Lottery",
+    "families": ["empire"],
+    "rulesets": ["*"],
+    "images": {"banner": "banner.webp", "tickets": "tickets.webp", "draw": "draw.webp"},
+    "hooks": [
+        {"hook": "round.daily", "method": "drawDay"},
+        {"hook": "nav.links", "method": "menuLink", "priority": 20}
+    ],
+    "settings": {
+        "price": {"type": "int", "label": "Price of a ticket", "min": 1, "max": 1000000, "default": 2500,
+            "help": "In the resource the ruleset names for the lottery. The ruleset's cap on a stake also applies."},
+        "seed": {"type": "int", "label": "Jackpot at the start of a round and after it is won", "min": 0, "max": 999999999, "default": 250000},
+        "share": {"type": "int", "label": "Percent of each ticket's price that goes into the jackpot", "min": 0, "max": 99, "default": 60}
+    }
+}

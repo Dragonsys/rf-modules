@@ -1,0 +1,11 @@
+{
+    "key": "seventh",
+    "name": "Seventh Day",
+    "tagline": "Rise as a young god, win followers with miracles, and be the last one still worshipped.",
+    "version": "0.1.0",
+    "family": "empire",
+    "engine": "^0.7",
+    "author": "Dragonsys",
+    "license": "CC BY-NC-SA 4.0",
+    "class": "SeventhRuleset"
+}

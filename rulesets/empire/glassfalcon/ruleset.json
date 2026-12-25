@@ -1,0 +1,11 @@
+{
+    "key": "glassfalcon",
+    "name": "The Glass Falcon",
+    "tagline": "Lead a fantasy county, master its spells and hold the gaze of the Glass Falcon.",
+    "version": "0.1.0",
+    "family": "empire",
+    "engine": "^0.6 || ^0.7",
+    "author": "Dragonsys",
+    "license": "CC BY-NC-SA 4.0",
+    "class": "FalconRuleset"
+}

@@ -1,0 +1,27 @@
+{
+    "name": "casino",
+    "title": "Casino",
+    "description": "Six games of chance for empire games: blackjack, dice blackjack, craps, roulette, slots and a push-your-luck dice duel. Every game is played against the house, with a cap on the bet and a cost in turns that the ruleset sets.",
+    "version": "0.1.0-dev",
+    "author": "Dragonsys",
+    "category": "Economy",
+    "license": "CC BY-NC-SA 4.0",
+    "api": 2,
+    "needs_ruleset_entry": true,
+    "class": "Casino",
+    "families": ["empire"],
+    "rulesets": ["*"],
+    "images": {"banner": "banner.webp", "blackjack": "blackjack.webp", "dicejack": "dicejack.webp", "craps": "craps.webp", "roulette": "roulette.webp", "slots": "slots.webp", "duel": "duel.webp"},
+    "hooks": [
+        {"hook": "nav.links", "method": "menuLink", "priority": 20}
+    ],
+    "settings": {
+        "blackjack": {"type": "bool", "label": "Offer blackjack", "default": true,
+            "help": "Switched off, nobody can start this game, but a hand already dealt can still be finished. The same goes for the five switches below."},
+        "dicejack": {"type": "bool", "label": "Offer dice blackjack", "default": true},
+        "craps": {"type": "bool", "label": "Offer craps", "default": true},
+        "roulette": {"type": "bool", "label": "Offer roulette", "default": true},
+        "slots": {"type": "bool", "label": "Offer slots", "default": true},
+        "duel": {"type": "bool", "label": "Offer the dice duel", "default": true}
+    }
+}

@@ -545,6 +545,16 @@ if (computerEngine($r)) {
     // wars: every attack comes after a war on its target (the engine's strategy declares it, and the baron adds no declaration)
     $army = $baron(['units' => ['infantry' => 500, 'jet' => 200, 'tank' => 50, 'spy' => 5], 'resources' => ['gold' => 5000000, 'food' => 100000, 'tech' => 0, 'deposits' => 0]]);
     computerWarChecks($strategy, $army, ['turns' => ['action', 'times'], 'attack' => [], 'declare_war' => [], 'train' => [], 'build' => []], 'a raider');
+    // missiles: a strike is only launched with a missile in store; without one the baron sends an assault on the same target
+    $missileTypes = array_keys(array_filter($r->attackTypes(), static fn (array $d): bool => ($d['consumes'] ?? []) !== []));
+    $attacks = computerMoves($sweep($army, ['personalities' => ['raider', 'builder']]), 'attack');
+    check('a baron with troops and no missiles attacks, and launches no missile strike', [count($attacks) > 0,
+        count(array_filter($attacks, static fn (array $m): bool => in_array($m[1]['type'], $missileTypes, true)))], [true, 0]);
+    $stocked = $baron(['units' => $army['empire']['units'] + ['cinder_missile' => 3, 'venom_missile' => 3, 'blight_missile' => 3],
+        'resources' => $army['empire']['resources']]);
+    check('...and one with missiles in store may launch them',
+        count(array_filter(computerMoves($sweep($stocked, ['personalities' => ['raider', 'builder']]), 'attack'),
+            static fn (array $m): bool => in_array($m[1]['type'], $missileTypes, true))) > 0, true);
     // the spies: ops are cast with them, never without
     $casts = computerMoves($sweep($army, ['personalities' => ['builder', 'raider']]), 'cast');
     check('a baron with spies casts ops, only ones the game has, with a rival for the ones that need one', [count($casts) > 0,

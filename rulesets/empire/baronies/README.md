@@ -157,8 +157,8 @@ sends a tenth of its army to the other's defence), **open roads** (+6% tithes an
 the other; 3 at most). Up to 5 barons form an alliance, a compact in the game's own words. Rations trade on a shared
 market at 20 gold (it buys back at 7), and barons trade with each other through listings and deals.
 
-The baron with the highest net worth (regions count most, then people, troops and the win points from
-battles) leads the round; the Hall of Fame also honours the widest barony, the mightiest army and the most people.
+The baron with the highest net worth leads the round. A region is worth the most on its own (100), but a big army soon
+outweighs the land, since every troop counts too, with people and the win points from battles adding a little more; the Hall of Fame also honours the widest barony, the mightiest army and the most people.
 
 ### The common fund and the bank
 
@@ -188,7 +188,10 @@ sit beside the names and never replace them. Pictures need RealmForge 0.5 or lat
 
 The balance is still open. The numbers for bombers, carriers and missiles, the raider gangs, the bank, the common fund,
 the weather, the new meters, the win points for battles and the share of spoilage that tech cuts are mine, not recorded
-from the original, and they wait for a test round to correct them.
+from the original, and they wait for a round played by people to correct them. Simulated rounds with twelve computer
+barons run clean: nobody starves for long or falls into unrest, and the most warlike barons end with 5 to 15% of their
+score in win points. War tends to make one baron pull ahead, holding 30 to 40% of the round's score, and gold piles up
+unspent once there is no more land to buy.
 
 ## Computer players
 
@@ -197,7 +200,8 @@ train troops, trade, raid the gangs and attack, and they favour infantry and tur
 `src/BaronyStrategy.php` adds what the engine's own strategy cannot do for this game. A baron holds a feast when its
 people are uneasy or rioting (or when its coasts are fading with their support), pays a bounty when its troops have lost
 heart, and clears waste into the kind of region it needs most, each only when the gold allows and never for more than a
-session's share of it. A baron with spies also scouts a camp before it raids it.
+session's share of it. A baron with spies also scouts a camp before it raids it, and a baron out of a kind of missile
+sends an assault on the same target instead of a strike it can't launch.
 
 The engine's own strategy declares the war this game requires before an attack, casts the ops with its spies, and takes
 the compact's part in group attacks. A baron joins its allies' group attack on a rival it would attack anyway, opens one

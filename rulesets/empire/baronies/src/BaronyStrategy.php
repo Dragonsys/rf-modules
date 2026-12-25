@@ -21,6 +21,9 @@ use RealmForge\Rulesets\RulesetInterface;
  *   left first, since a region is dear to buy, holds a feast when the people are not loyal and gold allows, and gives a bounty when
  *   the troops have lost heart and there are troops to fight.
  * - **Scouting a camp.** The engine's strategy raids a raider camp blind. A baron with spies scouts the camp first.
+ * - **Missiles it has.** The engine's strategy picks a missile strike without looking at whether the baron has a missile to
+ *   launch, and the launch is refused. A baron with none of that missile sends an assault on the same target instead, with the
+ *   troops the engine's strategy would send.
  *
  * What the baron may spend on these in a session is a share of its gold that the difficulty sets, the way the engine's does.
  */
@@ -51,9 +54,40 @@ final class BaronyStrategy implements ComputerStrategy
             if ($scout && $move->action === 'raid') {
                 $moves[] = new ComputerMove('scout', ['op' => 'scout_camp', 'camp' => (string)$move->params['camp']], 'scouts the camp');
             }
+            if ($move->action === 'attack') {
+                $move = $this->armed($move, $e);
+                if ($move === null) {
+                    continue;
+                }
+            }
             $moves[] = $move;
         }
         return $moves;
+    }
+
+    /**
+     * An attack that uses up a missile the baron doesn't have becomes an assault on the same target (most of the troops that may
+     * take part, as the engine's strategy sends them), or nothing when there are no troops to send.
+     * @param array<string,mixed> $e
+     */
+    private function armed(ComputerMove $move, array $e): ?ComputerMove
+    {
+        $types = $this->ruleset->attackTypes();
+        foreach ((array)($types[(string)($move->params['type'] ?? '')]['consumes'] ?? []) as $unit => $n) {
+            if ((int)($e['units'][$unit] ?? 0) >= (int)ceil((float)$n)) {
+                continue;
+            }
+            $units = [];
+            foreach ((array)($types['assault']['attackers'] ?? []) as $k) {
+                $have = (int)($e['units'][$k] ?? 0);
+                if ($have > 0 && (float)($this->ruleset->units()[$k]['attack'] ?? 0) > 0) {
+                    $units[(string)$k] = max(1, (int)floor($have * 0.7));
+                }
+            }
+            return $units === [] ? null : new ComputerMove('attack', ['target' => $move->params['target'], 'type' => 'assault',
+                'units' => $units], $move->note);
+        }
+        return $move;
     }
 
 

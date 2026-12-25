@@ -411,7 +411,7 @@ return [
 
     'honours' => ['widest' => 'land', 'mightiest' => 'military', 'most_people' => 'population'],
 
-    // Net worth: regions count most, then people and troops; each win point counts one.
+    // Net worth: a region counts the most on its own, but a large army soon outweighs the land; each win point counts one.
     'score' => [
         'land' => 100,
         'population' => 0.01,

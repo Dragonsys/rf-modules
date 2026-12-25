@@ -86,7 +86,7 @@ foreach (['empire', 'saga', 'traders'] as $family) {
 }
 $manifest = json_decode((string)file_get_contents("$modules/staff/module.json"), true);
 check('manifest names the module', [$manifest['name'], $manifest['class'], $manifest['author'], $manifest['license'], $manifest['version']],
-    ['staff', 'Staff', 'Dragonsys', 'CC BY-NC-SA 4.0', '0.1.0-dev']);
+    ['staff', 'Staff', 'Dragonsys', 'CC BY-NC-SA 4.0', '0.1.0']);
 check('manifest works in every family and ruleset', [$manifest['families'], $manifest['rulesets']], [['*'], ['*']]);
 check('manifest groups it under Community on the admin\'s Modules page', $manifest['category'] ?? null, 'Community');
 check('manifest uses module API 2 (footer links, the choice setting) and needs no ruleset entry',

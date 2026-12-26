@@ -167,7 +167,7 @@ $config = Config::load();
 $config['database'] = $server + ['database' => $name, 'configured' => true];
 $config['game']['ruleset'] = 'sovereign';
 $db = new Database($config);
-check('test database built', (new Migrator($db, 'demo'))->migrate()['success'], true);
+check('test database built', (new Migrator($db, 'hearthvale'))->migrate()['success'], true);
 
 $clock = new Clock(1_800_000_000);
 $dice = new QueueRandom();

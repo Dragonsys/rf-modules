@@ -2,7 +2,7 @@
 
 Rulesets and modules for [RealmForge](https://github.com/Dragonsys/realmforge), a PHP engine for browser games in the
 style of the 1990s BBS door games. It runs families of games: empire games now, with sealed-order games (Orders),
-character RPGs (Saga) and space trading (Traders) planned. The engine ships with the `demo` ruleset and the example module `chronicle`; the games and
+character RPGs (Saga) and space trading (Traders) planned. The engine ships with the Hearthvale ruleset (`hearthvale`) and the example module `chronicle`; the games and
 the extra modules live here, each package versioned and released on its own.
 
 Every ruleset of the four families is here. The six empire games are built and released, each as version 0.1.0, and

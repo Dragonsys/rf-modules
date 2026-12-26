@@ -128,7 +128,7 @@ $config = Config::load();
 $config['database'] = $server + ['database' => $name, 'configured' => true];
 $config['game']['ruleset'] = 'sovereign';
 $db = new Database($config);
-check('test database built', (new Migrator($db, 'demo'))->migrate()['success'], true);
+check('test database built', (new Migrator($db, 'hearthvale'))->migrate()['success'], true);
 
 // Sovereign Stars with what the module needs from a ruleset, for the test only: its entry (credits, at most 4,000 owed, ten
 // moves a player a day, and the credits and notices it may change) and a net worth that counts the unused `command`

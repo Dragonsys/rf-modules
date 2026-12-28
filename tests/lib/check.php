@@ -257,3 +257,22 @@ function schemaKey(string $engine): string
 {
     return is_dir("$engine/rulesets/hearthvale") ? 'hearthvale' : 'demo';
 }
+
+/**
+ * A throw-away game database for a module's checks, built with the engine's own schema and kept away from the engine
+ * checkout's local settings. $extra goes over the loaded config (a modules folder, say).
+ * @param array<string,mixed> $server the connection DbTestCase gave, @param array<string,mixed> $extra
+ * @return array{0:array<string,mixed>,1:\RealmForge\Core\Database} the config and the database
+ */
+function testDatabase(string $engine, array $server, string $name, string $ruleset, array $extra = []): array
+{
+    putenv('REALMFORGE_LOCAL_CONFIG=' . sys_get_temp_dir() . '/realmforge_test_no_local_config.php');
+    putenv('REALMFORGE_SETUP_KEEP=1');
+    $config = \RealmForge\Core\Config::load();
+    $config['database'] = $server + ['database' => $name, 'configured' => true];
+    $config['game']['ruleset'] = $ruleset;
+    $config = $extra + $config;
+    $db = new \RealmForge\Core\Database($config);
+    check('test database built', (new \RealmForge\Services\Migrator($db, schemaKey($engine)))->migrate()['success'], true);
+    return [$config, $db];
+}

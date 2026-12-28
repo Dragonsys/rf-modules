@@ -140,15 +140,7 @@ if (is_array($name)) {
 }
 register_shutdown_function(static fn() => DbTestCase::dropDatabase($name));
 
-// Keep the checks away from the engine checkout's own local settings
-putenv('REALMFORGE_LOCAL_CONFIG=' . sys_get_temp_dir() . '/realmforge_test_no_local_config.php');
-putenv('REALMFORGE_SETUP_KEEP=1');
-$config = Config::load();
-$config['database'] = $server + ['database' => $name, 'configured' => true];
-$config['game']['ruleset'] = 'sovereign';
-$config['modules'] = ['dir' => $modules, 'verify' => false];
-$db = new Database($config);
-check('test database built', (new Migrator($db, schemaKey($engine)))->migrate()['success'], true);
+[$config, $db] = testDatabase($engine, $server, $name, 'sovereign', ['modules' => ['dir' => $modules, 'verify' => false]]);
 
 $game = new Game($db, EmpireFamily::ruleset('sovereign', $dir), $config, $clock);
 foreach (['alice', 'bob', 'Carol Jones'] as $who) {

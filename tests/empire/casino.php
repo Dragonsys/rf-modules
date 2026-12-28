@@ -546,14 +546,7 @@ if (is_array($name)) {
 }
 register_shutdown_function(static fn() => DbTestCase::dropDatabase($name));
 
-// Keep the checks away from the engine checkout's own local settings
-putenv('REALMFORGE_LOCAL_CONFIG=' . sys_get_temp_dir() . '/realmforge_test_no_local_config.php');
-putenv('REALMFORGE_SETUP_KEEP=1');
-$config = Config::load();
-$config['database'] = $server + ['database' => $name, 'configured' => true];
-$config['game']['ruleset'] = 'cornerkings';
-$db = new Database($config);
-check('test database built', (new Migrator($db, schemaKey($engine)))->migrate()['success'], true);
+[$config, $db] = testDatabase($engine, $server, $name, 'cornerkings');
 
 $clock = new Clock(1_800_000_000);
 $dice = new Rolls();

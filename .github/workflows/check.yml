@@ -47,16 +47,6 @@ jobs:
         php: ['8.4', '8.6']   # the oldest and the newest supported
     # The checks of modules that keep data (tests/empire/lottery.php, tests/all/staff.php) run against a database server,
     # as RealmForge's own tests do. Without one they skip, which RF_TEST_DB_REQUIRED turns into a failure.
-    services:
-      db:
-        # The official image through AWS ECR Public's mirror of Docker Hub: Docker Hub refuses anonymous pulls
-        # from shared runners once its rate limit is reached (429 Too Many Requests).
-        image: public.ecr.aws/docker/library/mariadb:10.11
-        env:
-          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
-        ports: ['3306:3306']
-        options: >-
-          --health-cmd "healthcheck.sh --connect --innodb_initialized" --health-interval 5s --health-timeout 5s --health-retries 30
     env:
       RF_TEST_DB_HOST: 127.0.0.1
       RF_TEST_DB_PORT: '3306'
@@ -64,6 +54,30 @@ jobs:
       RF_TEST_DB_PASS: ''
       RF_TEST_DB_REQUIRED: '1'
     steps:
+      # The server starts in a step rather than as a job service, because a service gets a single try at pulling its
+      # image and that pull fails now and then. Each attempt tries the official image through AWS ECR Public's mirror
+      # first (Docker Hub refuses anonymous pulls from shared runners once its rate limit is reached), then Docker Hub.
+      - name: Start the database
+        run: |
+          image=''
+          for attempt in 1 2 3 4; do
+            for candidate in public.ecr.aws/docker/library/mariadb:10.11 docker.io/library/mariadb:10.11; do
+              if docker pull -q "$candidate"; then image=$candidate; break 2; fi
+            done
+            echo "::warning::Pulling MariaDB failed (attempt $attempt), trying again"
+            sleep $((attempt * 15))
+          done
+          [ -n "$image" ] || { echo '::error::Could not pull MariaDB from either registry'; exit 1; }
+          docker run -d --name db -p 3306:3306 -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 \
+            --health-cmd 'healthcheck.sh --connect --innodb_initialized' --health-interval 5s --health-timeout 5s \
+            --health-retries 30 "$image"
+          for _ in $(seq 1 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' db)" = healthy ] && exit 0
+            sleep 5
+          done
+          docker logs db
+          echo '::error::MariaDB did not become healthy'
+          exit 1
       - uses: actions/checkout@v7
       - uses: actions/checkout@v7
         with:

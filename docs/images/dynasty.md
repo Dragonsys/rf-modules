@@ -108,8 +108,8 @@ room.
 ## Generated
 
 The logo, banner, banner unit and five terrain tiles were generated on 2026-12-25 and sit in the package's `assets/`,
-with the favicon made from the logo. The config names the logo, banner and favicon now; the unit and terrain pictures
-join it when the game has its unit and its map. The three scenes wait for a page that shows them.
+with the favicon made from the logo. The config names all of them: the logo, banner and favicon, the banner unit and the five
+terrain tiles, which the map draws. The three scenes wait for a page that shows them.
 
 ## Later
 

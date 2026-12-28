@@ -1,0 +1,8 @@
+/* Once A Day Dynasty: the map in both themes. The terrain pictures are a little see-through, so the terrain colour of
+   each province shows through and plain, hill, forest, marsh and mountain stay easy to tell apart. Banners are drawn
+   larger and in fixed colours that stand out on every picture: other dynasties' banners are pale with a dark ring, and
+   your own are crimson with a pale ring. */
+.map-cell:not(.map-seen) image { opacity: 0.72; }
+.map-svg .map-mark { r: 7px; }
+.map-unit { fill: #f7f2e6; stroke: #1a120c; stroke-width: 2; }
+.map-mine { fill: #c62828; stroke: #fff8e8; stroke-width: 2; }

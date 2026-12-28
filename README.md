@@ -6,8 +6,9 @@ character RPGs (Saga) and space trading (Traders) planned. The engine ships with
 the extra modules live here, each package versioned and released on its own.
 
 Every ruleset of the four families is here. The six empire games are built and released, each as version 0.1.0, and
-they run on RealmForge's current engine. The Orders, Saga and Traders rulesets hold only their identity until RealmForge
-has those families. The four modules are released too, each as version 0.1.0.
+they run on RealmForge's current engine. The Orders game, Once A Day Dynasty, is built and waits for RealmForge 0.7 and a
+release of its own. The Saga and Traders rulesets hold only their identity until RealmForge has those families. The four
+modules are released too, each as version 0.1.0.
 
 ## Rulesets
 
@@ -29,7 +30,7 @@ things the engine added after 0.6.0 (they are listed in [docs/ENGINE_CHANGES.md]
 
 | Ruleset | Game | Setting | State |
 |---------|------|---------|-------|
-| `dynasty` | Once A Day Dynasty | Rival dynasties sending banners across a kingdom's provinces, one sealed turn a day | Being forged |
+| `dynasty` | Once A Day Dynasty | Rival dynasties sending banners across a kingdom's provinces, one sealed turn a day | Built, not released yet |
 
 ### Saga (character RPGs)
 
@@ -140,8 +141,8 @@ request:
 - each package's checks, `tests/<family>/<key>.php`, on PHP 8.4 and 8.6, against RealmForge's `dev` branch. Run one
   yourself with `php tests/<family>/<key>.php <path to realmforge>`. The folder `tests/all/` holds the checks of the
   modules for every family. A check of a module that keeps data (`tests/empire/lottery.php`,
-  `tests/empire/moneylender.php`, `tests/empire/casino.php`, `tests/all/staff.php`) also runs it in a game on a
-  throw-away database: CI starts a MariaDB service for it, and a run of your own needs `RF_TEST_DB_HOST`,
+  `tests/empire/moneylender.php`, `tests/empire/casino.php`, `tests/all/staff.php`), and the check of the Orders game
+  (`tests/orders/dynasty.php`), also runs it in a game on a throw-away database: CI starts a MariaDB service for it, and a run of your own needs `RF_TEST_DB_HOST`,
   `RF_TEST_DB_PORT`, `RF_TEST_DB_USER` and `RF_TEST_DB_PASS` (an account that may create databases named `rf_test_*`);
   without them that part is skipped;
 - a [SonarQube Cloud](https://sonarcloud.io/project/overview?id=Dragonsys_rf-modules) scan, whose quality gate a pull

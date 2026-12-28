@@ -109,19 +109,7 @@ function refusal(callable $call): string
     }
 }
 
-$server = DbTestCase::serverSettings();
-$name = $server === null ? ['skip' => 'database checks need RF_TEST_DB_USER (and RF_TEST_DB_HOST, RF_TEST_DB_PORT, RF_TEST_DB_PASS)']
-    : DbTestCase::createDatabase();
-if (is_array($name)) {
-    echo 'skipped: ' . $name['skip'] . "\n";
-    if (getenv('RF_TEST_DB_REQUIRED') !== false) {
-        check('a test database is available (RF_TEST_DB_REQUIRED is set)', false, true);
-    }
-    finish();
-}
-register_shutdown_function(static fn() => DbTestCase::dropDatabase($name));
-
-[$config, $db] = testDatabase($engine, $server, $name, 'sovereign');
+[$config, $db] = testDatabase($engine, 'sovereign');
 
 // Sovereign Stars with what the module needs from a ruleset, for the test only: its entry (credits, at most 4,000 owed, ten
 // moves a player a day, and the credits and notices it may change) and a net worth that counts the unused `command`

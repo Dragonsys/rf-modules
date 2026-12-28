@@ -51,12 +51,13 @@ repeat them. Where this page and the engine's documents differ, the engine's doc
   });
   ```
 - **What CI checks.** [check.yml](.github/workflows/check.yml) lints PHP on 8.4, 8.5 and 8.6 and JSON syntax, runs the
-  package checks on PHP 8.4 and 8.6 (with a MariaDB service), and scans with SonarQube Cloud. A pull request must be green
-  and pass SonarQube Cloud's "Sonar way" gate on new code: ratings of A for security, reliability and maintainability, at
-  most 3% duplicated lines, and every security hotspot reviewed. Coverage is not measured
-  (`sonar.coverage.exclusions=**/*`). In the checks that means: no `mt_rand()` or `rand()` (Sonar flags them). For dice use
-  `tests/lib/dice.php` (`Dice`, known rolls) or `tests/lib/computer.php` (`SeededRandom`, a seeded generator), and keep
-  repeated test code in `tests/lib/` instead of copying it between files.
+  package checks on PHP 8.4 and 8.6 against a MariaDB server it starts first (retrying the image pull, which fails now
+  and then), and scans with SonarQube Cloud. A pull request must be green and pass SonarQube Cloud's "Sonar way" gate
+  on new code: ratings of A for security, reliability and maintainability, at most 3% duplicated lines, and every
+  security hotspot reviewed. Coverage is not measured (`sonar.coverage.exclusions=**/*`). In the checks that means: no
+  `mt_rand()` or `rand()` (Sonar flags them). For dice use `tests/lib/dice.php` (`Dice`, known rolls) or
+  `tests/lib/computer.php` (`SeededRandom`, a seeded generator), and keep repeated test code in `tests/lib/` instead of
+  copying it between files.
 - **Workflow.** There is an issue before the work starts (a feature, bug fix or doc change), and the work goes on a branch
   from `dev` named `feature/`, `fix/`, `docs/` or `chore/`, with one commit per task and a pull request into `dev` that
   says "Closes #n" ("Part of #n" when an issue spans several pull requests). A change players would see is reviewed on the

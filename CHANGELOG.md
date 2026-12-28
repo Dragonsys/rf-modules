@@ -1,8 +1,8 @@
 # Changelog
 
 Each package here is versioned and released on its own, with a tag of the form `<key>-v<version>`. This file keeps
-every release in one place, newest first, and each GitHub release carries the same notes along with the package's
-tested-version entry.
+every release in one place, newest first, and each GitHub release carries the same notes. The 0.1.0 releases
+also list each package's tested-version entry, which only RealmForge 0.6 needs.
 
 ## 2026-12-24: the four modules, 0.1.0
 

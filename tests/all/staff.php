@@ -148,7 +148,9 @@ $config['database'] = $server + ['database' => $name, 'configured' => true];
 $config['game']['ruleset'] = 'sovereign';
 $config['modules'] = ['dir' => $modules, 'verify' => false];
 $db = new Database($config);
-check('test database built', (new Migrator($db, 'hearthvale'))->migrate()['success'], true);
+// the engine's own ruleset builds the schema: hearthvale from 0.7, demo before it
+$schemaKey = is_dir("$engine/rulesets/hearthvale") ? 'hearthvale' : 'demo';
+check('test database built', (new Migrator($db, $schemaKey))->migrate()['success'], true);
 
 $game = new Game($db, EmpireFamily::ruleset('sovereign', $dir), $config, $clock);
 foreach (['alice', 'bob', 'Carol Jones'] as $who) {

@@ -553,7 +553,9 @@ $config = Config::load();
 $config['database'] = $server + ['database' => $name, 'configured' => true];
 $config['game']['ruleset'] = 'cornerkings';
 $db = new Database($config);
-check('test database built', (new Migrator($db, 'hearthvale'))->migrate()['success'], true);
+// the engine's own ruleset builds the schema: hearthvale from 0.7, demo before it
+$schemaKey = is_dir("$engine/rulesets/hearthvale") ? 'hearthvale' : 'demo';
+check('test database built', (new Migrator($db, $schemaKey))->migrate()['success'], true);
 
 $clock = new Clock(1_800_000_000);
 $dice = new Rolls();

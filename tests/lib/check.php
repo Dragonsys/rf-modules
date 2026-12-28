@@ -240,3 +240,51 @@ function pictureChecks(object $ruleset, string $key, string $dir, array $section
     check('a picture for every key', array_map(static fn (string $s): array => array_keys($img[$s]), array_keys($sections)),
         array_map(static fn (string $m): array => array_keys($ruleset->$m()), array_values($sections)));
 }
+
+/**
+ * The rulesets a server may take on, and what is wrong with the rest (Rulesets::offered()). Engines before 0.7 also ask
+ * whether the files match a tested version, which these checks turn off; from 0.7 only the folder counts.
+ * @return array{0:array<string,array<string,mixed>>,1:array<string,list<string>>}
+ */
+function offeredRulesets(string $dir): array
+{
+    $old = (new ReflectionMethod(\RealmForge\Core\Rulesets::class, 'offered'))->getNumberOfParameters() > 1;
+    return $old ? \RealmForge\Core\Rulesets::offered(false, [], $dir) : \RealmForge\Core\Rulesets::offered($dir);
+}
+
+/** The key of the engine's own ruleset, which builds the test database's schema: hearthvale from 0.7, demo before. */
+function schemaKey(string $engine): string
+{
+    return is_dir("$engine/rulesets/hearthvale") ? 'hearthvale' : 'demo';
+}
+
+/**
+ * A throw-away game database for a module's checks, built with the engine's own schema, kept away from the engine
+ * checkout's local settings and dropped when the run ends. With no test database set up, the run ends here as skipped.
+ * $extra goes over the loaded config (a modules folder, say). Needs the engine's tests/php/DbTestCase.php loaded.
+ * @param array<string,mixed> $extra
+ * @return array{0:array<string,mixed>,1:\RealmForge\Core\Database} the config and the database
+ */
+function testDatabase(string $engine, string $ruleset, array $extra = []): array
+{
+    $server = \RealmForge\Tests\DbTestCase::serverSettings();
+    $name = $server === null ? ['skip' => 'database checks need RF_TEST_DB_USER (and RF_TEST_DB_HOST, RF_TEST_DB_PORT, RF_TEST_DB_PASS)']
+        : \RealmForge\Tests\DbTestCase::createDatabase();
+    if (is_array($name)) {
+        echo 'skipped: ' . $name['skip'] . "\n";
+        if (getenv('RF_TEST_DB_REQUIRED') !== false) {
+            check('a test database is available (RF_TEST_DB_REQUIRED is set)', false, true);
+        }
+        finish();
+    }
+    register_shutdown_function(static fn() => \RealmForge\Tests\DbTestCase::dropDatabase($name));
+    putenv('REALMFORGE_LOCAL_CONFIG=' . sys_get_temp_dir() . '/realmforge_test_no_local_config.php');
+    putenv('REALMFORGE_SETUP_KEEP=1');
+    $config = \RealmForge\Core\Config::load();
+    $config['database'] = $server + ['database' => $name, 'configured' => true];
+    $config['game']['ruleset'] = $ruleset;
+    $config = $extra + $config;
+    $db = new \RealmForge\Core\Database($config);
+    check('test database built', (new \RealmForge\Services\Migrator($db, schemaKey($engine)))->migrate()['success'], true);
+    return [$config, $db];
+}

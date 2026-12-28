@@ -196,10 +196,7 @@ the game who is left (after a fall, and every day in the round's last days), the
 1. Check that your RealmForge version is one the manifest's `engine` takes
    (`^0.7`: 0.7.x).
 2. Copy this folder to `rulesets/seventh/` on your server.
-3. Add the tested-version entry for `seventh-v0.1.0`, which the release notes list, to `config/rulesets.php`. A copy
-   that does not match a tested version, such as a later `dev`, installs only if you turn off **Install or switch to
-   only rulesets whose files match a tested version** in the admin panel's Settings (turn it back on afterwards).
-4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
+3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package
 format and every config section.

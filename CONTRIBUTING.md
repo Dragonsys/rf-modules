@@ -25,9 +25,9 @@ repeat them. Where this page and the engine's documents differ, the engine's doc
   on its own and tagged `<key>-v<version>`, with the package's key or name. After a release, the package's version on
   `dev` becomes its next `-dev` version. Every release gets a dated entry in [CHANGELOG.md](CHANGELOG.md), newest
   first.
-  Each release lists the package's tested-version entry, which hashes every file, the README too, so a README change
-  needs a new version like any other change. The entry comes from `scripts/ruleset_hashes.php` or
-  `scripts/module_hashes.php` in the RealmForge folder.
+  A package's manifest carries everything an engine needs to decide whether it fits (`engine` in `ruleset.json` and
+  `module.json`, plus `api`, `families` and `rulesets` for a module). Since RealmForge 0.7 there are no lists of tested
+  versions or file hashes, so a release no longer comes with an entry for one.
 - **Checks.** Every package has a file of checks, `tests/<family>/<key>.php` (`tests/all/<name>.php` for a module in
   `modules/all/`), written with `tests/lib/check.php`. It is run with:
 
@@ -90,12 +90,12 @@ package is a clean-room remake whose rules follow the original's mechanics while
 says the project is not affiliated with or endorsed by the original's authors. The rest of the README does not use the
 original's names. Where no original can be studied, the README says it is a new design on the same premise instead.
 
-**The engine range.** `engine` in `ruleset.json` is the range the package was tested on, now `^0.6 || ^0.7`. A package whose
+**The engine range.** `engine` in `ruleset.json` and `module.json` is the range the package was tested on, now `^0.6 || ^0.7`. A package whose
 config uses a section that only a later engine knows (group attacks and nations, from 0.6) starts its range at that minor
 instead (`^0.6`), since an older engine would ignore the section and play the game without it; it gains the next minor like
 the rest. `seventh` goes a step further and takes only `^0.7`: its final battle in the last days of a round uses
 `round.end.days_left`, which 0.6 refuses. `dynasty` takes only `^0.7` as well, because the Orders family arrives in 0.7. A caret range before 1.0 takes only its own minor, and `^0.6` takes `0.6.0-dev` as well as 0.6.x. After every
-RealmForge release, every ruleset's range gains the next minor (`|| ^0.8` after 0.7.0), in `ruleset.json`, in the README's
+RealmForge release, every ruleset's and module's range gains the next minor (`|| ^0.8` after 0.7.0), in its manifest, in the README's
 Engine row and in its install step, on `dev` and on every open feature branch. I do this as its own change and then test.
 A range starts at the current minor: I do not support older engines while RealmForge is in development.
 
@@ -163,9 +163,8 @@ and work one pool's shares by hand with `groupSplit()`.
 - **Tables.** A module's migrations only create, change and fill its own tables, named `mod_<name>_...`.
 - **Pictures** are optional: `images` in `module.json`, the files in `assets/` (PNG, JPEG, WebP or GIF, never SVG; at
   most 512 KB and 1024 px, 2400 px for a banner), shown with `$modImg->tag()` or `$this->module->image()`. They are
-  hashed with the module's other files, generated like a ruleset's and never from an original game's art, and the README
-  names an engine of at least RealmForge 0.5, when module pictures came in. They keep to the modules' shared neutral
-  style, since a module shows up in every ruleset of its family, and their prompts go in `docs/images/modules.md`.
+  generated like a ruleset's and never from an original game's art, and the README names an engine of at least
+  RealmForge 0.5, when module pictures came in. They keep to the modules' shared neutral style, since a module shows up in every ruleset of its family, and their prompts go in `docs/images/modules.md`.
 - **Checks.** `tests/<family>/<name>.php` runs the manifest through the engine's own checker (no problems), the rules on
   their own, and a module that keeps data in a game on a throw-away database. That part needs
   `RF_TEST_DB_HOST`, `RF_TEST_DB_PORT`, `RF_TEST_DB_USER` and `RF_TEST_DB_PASS` (an account that may create databases named

@@ -243,9 +243,9 @@ may change, the newest most of all, the group attacks' window and share included
 1. Check that your RealmForge version is one the manifest's `engine` takes
    (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
 2. Copy this folder to `rulesets/baronies/` on your server.
-3. Add the tested-version entry for `baronies-v0.1.0`, which the release notes list, to `config/rulesets.php`. A copy
-   that does not match a tested version, such as a later `dev`, installs only if you turn off **Install or switch to
-   only rulesets whose files match a tested version** in the admin panel's Settings (turn it back on afterwards).
+3. On RealmForge 0.6 only, add the tested-version entry for `baronies-v0.1.0`, which the release notes list, to
+   `config/rulesets.php`, or turn off **Install or switch to only rulesets whose files match a tested version** in
+   Settings while you try a changed copy. From 0.7 the manifest alone decides, so there is nothing to add.
 4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package

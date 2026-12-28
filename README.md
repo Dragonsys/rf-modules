@@ -98,8 +98,7 @@ The family and game folders exist only in this repository. On a server, a packag
 folder, as each package's README says: `rulesets/empire/baronies/` here is `rulesets/baronies/` there.
 
 Every package has its own `README.md`: what it is, its state, the engine versions it needs, how to install it, what
-its files hold, and its license. The tested-version entry hashes every file, the README too, so a README change comes
-with a new version like any other change.
+its files hold, and its license.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) and
 [MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md) describe both formats.
@@ -113,11 +112,12 @@ the modules' pictures.
 
 ## Installing
 
-1. Check that the package's manifest takes your engine's version (`engine` in `ruleset.json`, `api` in
-   `module.json`).
+1. Check that the package's manifest takes your engine's version (`engine` in `ruleset.json` or `module.json`, and
+   `api` in `module.json`).
 2. Copy the package folder into your RealmForge server, without its family or game folder: `rulesets/<key>/` or
    `modules/<name>/`.
-3. Add the release's tested-version entry to `config/rulesets.php` or `config/modules.php`. Each release lists it.
+3. On RealmForge 0.6 only, add the release's tested-version entry to `config/rulesets.php` or `config/modules.php`;
+   each 0.1.0 release lists it. From 0.7 the manifest alone decides whether a package fits, so there is nothing to add.
 4. Rulesets: install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
    Modules: install and switch it on from the **Modules** page.
 

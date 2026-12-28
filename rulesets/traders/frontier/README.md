@@ -40,7 +40,7 @@ with the build.
 
 Not yet: it needs a RealmForge version with the Traders family. Once there is one, the steps are the same as for every
 ruleset: check that the engine version falls inside the manifest's `engine` range, copy this folder to
-`rulesets/frontier/` on your server, add the release's tested-version entry to `config/rulesets.php`, and install a
+`rulesets/frontier/` on your server, and install a
 new server with it.
 
 ## Files

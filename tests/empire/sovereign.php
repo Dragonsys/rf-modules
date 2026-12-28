@@ -448,8 +448,8 @@ check('bad superweapons, black market, ransom and overseer refused', refused($c)
 // The wording uses only the placeholders the engine fills
 check('placeholders filled', unfilledPlaceholders($engine, "$dir/sovereign/lang/en.php"), []);
 
-[$ok, $why] = Rulesets::offered(false, [], $dir);
-check('offered with verify off', in_array('sovereign', array_keys($ok), true), true);
+[$ok, $why] = offeredRulesets($dir);
+check('offered to a server', in_array('sovereign', array_keys($ok), true), true);
 // Bonuses in force: size inflation and research are listed, and every modifier's parts multiply to its total.
 $bonus = sourcesAddUp($r, $s->with(['land' => ['research' => 20] + $s->land]));
 if ($bonus !== null) {

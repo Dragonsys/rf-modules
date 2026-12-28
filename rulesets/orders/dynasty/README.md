@@ -72,7 +72,7 @@ It still waits for RealmForge 0.7, which has not been released, and for a first 
 
 Not yet: it needs RealmForge 0.7, which isn't out. Once it is, the steps are the same as for every ruleset: check
 that the engine version falls inside the manifest's `engine` range, copy this folder to `rulesets/dynasty/` on your
-server, add the release's tested-version entry to `config/rulesets.php`, and install a new server with it.
+server, and install a new server with it.
 
 ## Files
 

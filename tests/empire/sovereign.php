@@ -448,9 +448,7 @@ check('bad superweapons, black market, ransom and overseer refused', refused($c)
 // The wording uses only the placeholders the engine fills
 check('placeholders filled', unfilledPlaceholders($engine, "$dir/sovereign/lang/en.php"), []);
 
-// engines before 0.7 also ask whether the files match a tested version ($verify, $tested); from 0.7 only the folder counts
-$offeredArgs = (new ReflectionMethod(Rulesets::class, 'offered'))->getNumberOfParameters() > 1 ? [false, [], $dir] : [$dir];
-[$ok, $why] = Rulesets::offered(...$offeredArgs);
+[$ok, $why] = offeredRulesets($dir);
 check('offered to a server', in_array('sovereign', array_keys($ok), true), true);
 // Bonuses in force: size inflation and research are listed, and every modifier's parts multiply to its total.
 $bonus = sourcesAddUp($r, $s->with(['land' => ['research' => 20] + $s->land]));

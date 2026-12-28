@@ -274,9 +274,7 @@ check('no old focus lines left', array_values(array_filter(array_keys($lang), st
 // The wording uses only the placeholders the engine fills
 check('placeholders filled', unfilledPlaceholders($engine, "$dir/baronies/lang/en.php"), []);
 
-// engines before 0.7 also ask whether the files match a tested version ($verify, $tested); from 0.7 only the folder counts
-$offeredArgs = (new ReflectionMethod(Rulesets::class, 'offered'))->getNumberOfParameters() > 1 ? [false, [], $dir] : [$dir];
-[$ok, $why] = Rulesets::offered(...$offeredArgs);
+[$ok, $why] = offeredRulesets($dir);
 check('offered to a server', in_array('baronies', array_keys($ok), true), true);
 // Bonuses in force: the barony's own rules are listed, and every modifier's parts multiply to its total.
 // 5 of 15 regions are ore ridges (+25% troops at most), 200 tech points, a 25% tithe.

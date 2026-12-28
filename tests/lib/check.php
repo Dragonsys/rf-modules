@@ -240,3 +240,20 @@ function pictureChecks(object $ruleset, string $key, string $dir, array $section
     check('a picture for every key', array_map(static fn (string $s): array => array_keys($img[$s]), array_keys($sections)),
         array_map(static fn (string $m): array => array_keys($ruleset->$m()), array_values($sections)));
 }
+
+/**
+ * The rulesets a server may take on, and what is wrong with the rest (Rulesets::offered()). Engines before 0.7 also ask
+ * whether the files match a tested version, which these checks turn off; from 0.7 only the folder counts.
+ * @return array{0:array<string,array<string,mixed>>,1:array<string,list<string>>}
+ */
+function offeredRulesets(string $dir): array
+{
+    $old = (new ReflectionMethod(\RealmForge\Core\Rulesets::class, 'offered'))->getNumberOfParameters() > 1;
+    return $old ? \RealmForge\Core\Rulesets::offered(false, [], $dir) : \RealmForge\Core\Rulesets::offered($dir);
+}
+
+/** The key of the engine's own ruleset, which builds the test database's schema: hearthvale from 0.7, demo before. */
+function schemaKey(string $engine): string
+{
+    return is_dir("$engine/rulesets/hearthvale") ? 'hearthvale' : 'demo';
+}

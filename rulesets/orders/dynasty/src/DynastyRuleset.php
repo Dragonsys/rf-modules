@@ -26,8 +26,9 @@ use RealmForge\Orders\TurnOutcome;
  *   banners it may raise the difference in the next turn; with more it must disband the extra in the next turn, and any it does
  *   not disband are removed in place-key order. Nothing is left to chance.
  * - **Raise and disband.** Both are extra orders, written by one of the dynasty's banners. `raise` names an empty home holdfast the
- *   dynasty still claims, in `to`, and puts a new banner on it. `disband` names nothing and removes the banner that carries it. Both
- *   are refused when the order is written if the reckoning left nothing owed, and a raise also if the home is lost or taken.
+ *   dynasty still claims, in `to`, and puts a new banner on it. `disband` names nothing and removes the banner that carries it. The
+ *   banner that carries either holds where it stands, so it may list places to fall back to like any other. Both are refused when
+ *   the order is written if the reckoning left nothing owed, and a raise also if the home is lost or taken.
  * - **Score and win.** A dynasty scores one for each holdfast it claims, and the first to claim more than three-fifths of the
  *   holdfasts in play takes the crown at once: 14 with five dynasties, 12 with four, 10 with three and 8 with two (see crownAt()).
  *
@@ -117,10 +118,11 @@ final class DynastyRuleset extends ConfigOrdersRuleset
     }
 
     /**
+     * The holdfasts a dynasty claims, read from its side's state (also what the computer players read, DynastyStrategy).
      * @param array<string,mixed> $state
      * @return list<string>
      */
-    private function claimsOf(?string $seat, array $state): array
+    public function claimsOf(?string $seat, array $state): array
     {
         $claims = $state['claims'] ?? null;
         $out = is_array($claims) && array_is_list($claims) ? array_map('strval', $claims) : ($this->homes()[(string)$seat] ?? []);
@@ -130,10 +132,11 @@ final class DynastyRuleset extends ConfigOrdersRuleset
     }
 
     /**
+     * How many banners a dynasty owes, read from its side's state (also what the computer players read, DynastyStrategy).
      * @param array<string,mixed> $state
      * @return array{raise:int, disband:int}
      */
-    private function owedOf(array $state): array
+    public function owedOf(array $state): array
     {
         $owed = is_array($state['owed'] ?? null) ? $state['owed'] : [];
         return ['raise' => max(0, (int)($owed['raise'] ?? 0)), 'disband' => max(0, (int)($owed['disband'] ?? 0))];
@@ -143,13 +146,14 @@ final class DynastyRuleset extends ConfigOrdersRuleset
 
     /**
      * Raise and disband as the writer can judge them. A raise names a home holdfast of the writer's own seat in `to`; a disband names
-     * nothing; either with anything else is a bad order. Neither is allowed unless the last reckoning left banners owed, and a raise
-     * needs the home to be one the dynasty still claims and none of its own banners to stand on it. What the writer cannot see (a
-     * rival's banner on the home, or more orders than were owed) is left to settle(), which refuses it with a reason in the report.
+     * nothing; either may list places to fall back to, and either with anything else is a bad order. Neither is allowed unless the
+     * last reckoning left banners owed, and a raise needs the home to be one the dynasty still claims and none of its own banners to
+     * stand on it. What the writer cannot see (a rival's banner on the home, or more orders than were owed) is left to settle(), which
+     * refuses it with a reason in the report.
      */
     public function checkOrder(OrderDraft $order, BoardView $board): ?string
     {
-        if ($order->at !== null || $order->from !== null || $order->retreat !== [] || $order->extra !== []) {
+        if ($order->at !== null || $order->from !== null || $order->extra !== []) {
             return 'bad_order';
         }
         $owed = $this->owedOf($board->state);

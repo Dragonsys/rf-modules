@@ -227,4 +227,17 @@ return [
     'reports' => ['reveal' => 'seen', 'keep' => 'round'],
     // among dynasties with as many holdfasts, the one with more banners stands higher
     'rankings' => ['tiebreak' => 'units'],
+
+    // Computer players head for the neutral holdfasts and the two at the middle. The homes are left unvalued on purpose: a
+    // claim stays when the banner leaves, and valued homes kept the banners sitting on them. DynastyStrategy (src/) plays as
+    // the engine's built-in does and adds the raises and disbands a reckoning leaves owed.
+    'computer' => [
+        'values' => [
+            'places' => [
+                'marchgate' => 9, 'greenholme' => 9, 'cinderford' => 9, 'whitecairn' => 9, 'dunmere' => 9,
+                'crownfall' => 10, 'regents_stand' => 10,
+            ],
+        ],
+        'strategy' => 'DynastyStrategy',
+    ],
 ];

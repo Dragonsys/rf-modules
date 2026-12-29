@@ -535,6 +535,8 @@ $has('the engine\'s own sections are still checked', static function (array &$c)
 $lang = require "$dir/seventh/lang/en.php";
 check('placeholders the engine never fills', unfilledPlaceholders($engine, "$dir/seventh/lang/en.php"), []);
 $missing = [];
+// the engine's news line for a newcomer speaks of a realm, so Seventh Day has its own
+isset($lang['news.founded']) || $missing[] = 'news.founded';
 foreach (array_keys($r->rulesetActions()) as $action) {
     foreach (["action.$action", "hint.$action"] as $k) {
         isset($lang[$k]) || $missing[] = $k;

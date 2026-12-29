@@ -30,7 +30,7 @@ return [
     'terrain.mountain' => 'Mountain',
 
     // the orders a banner may be given besides hold, move and support
-    'order.raise' => 'Raise a banner at a home holdfast',
+    'order.raise' => 'Raise a banner',
     'order.disband' => 'Disband this banner',
     'order.support_hold' => 'Support a banner that holds',
 
@@ -77,12 +77,12 @@ return [
     'report.h.units' => 'Your banners',
     'report.h.changes' => 'Banners raised and lost',
     'report.board_none' => 'You have no banners on the map and see nothing there.',
-    'report.change.create' => 'A new banner joined you at {first}: {who}.',
+    'report.change.create' => 'Newly raised at {first}: {who}.',
     'report.standing' => 'Holdfasts your dynasty claims: {score}. It stands in place {rank}.',
     'report.standing_out' => 'Holdfasts your dynasty claims: {score}. It is out of the rankings.',
     'report.reason.blocked_terrain' => 'The order led onto ground a banner cannot enter, so it held instead.',
     'report.reason.bad_place' => 'The order named a place that does not exist, or the one the banner already stands on, so it held instead.',
-    'report.reason.extra_order' => 'A raise or a disband does not move the banner that carries it, so it held its place while the moves were settled, and the holdfast rules dealt with the order itself.',
+    'report.reason.extra_order' => 'A raise or a disband leaves the banner that gives it where it stands while the moves are settled.',
     'report.note.beaten' => 'Your dynasty has lost every banner and every holdfast, so it is out of the round and can give no more orders.',
     'report.note.banner_raised' => 'A new banner was raised at {province}.',
     'report.note.banner_disbanded' => 'You disbanded the banner at {province}.',

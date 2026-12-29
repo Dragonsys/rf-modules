@@ -557,12 +557,13 @@ check('an order of no known type is a bad order', $rules->checkOrder($draft('con
 check('the state readers the computer players use', [$rules->claimsOf('arvel', []), $rules->claimsOf('arvel', ['claims' => ['wenmere', 'marchgate']]),
     $rules->owedOf([]), $rules->owedOf($owing(2, 0))], [['brackdale', 'tarnholt', 'wenmere'], ['marchgate', 'wenmere'], ['raise' => 0, 'disband' => 0], ['raise' => 2, 'disband' => 0]]);
 
-// The hints for computer players: the neutral holdfasts and the two at the middle are worth going for, the homes are not
+// The hints for computer players: every holdfast is worth going for, the two at the middle most
 $hints = $rules->computer();
-check('computer players value the neutral holdfasts, the middle most', [$hints['values']['places'], $hints['values']['terrain'] ?? []],
-    [['marchgate' => 9, 'greenholme' => 9, 'cinderford' => 9, 'whitecairn' => 9, 'dunmere' => 9, 'crownfall' => 10, 'regents_stand' => 10], []]);
-check('every valued place is a neutral holdfast, and no home is valued', [array_diff(array_keys($hints['values']['places']), DynastyRuleset::NEUTRAL),
-    array_intersect(array_keys($hints['values']['places']), $allHomes)], [[], []]);
+check('computer players value the two holdfasts at the middle most', array_keys(array_filter($hints['values']['places'], static fn(int $v): bool => $v === 10)),
+    ['crownfall', 'regents_stand']);
+check('every holdfast is valued, homes and neutral alike, and nothing else is', [array_diff(array_keys($hints['values']['places']), [...DynastyRuleset::NEUTRAL, ...$allHomes]),
+    array_diff([...DynastyRuleset::NEUTRAL, ...$allHomes], array_keys($hints['values']['places'])), $hints['values']['terrain'] ?? []], [[], [], []]);
+check('every holdfast but the middle two is worth 9', array_unique(array_values(array_diff_key($hints['values']['places'], ['crownfall' => 1, 'regents_stand' => 1]))), [9]);
 check('they play with Dynasty\'s own strategy and are given no hints for raise or disband', [$hints['strategy'],
     array_intersect(array_keys($hints['orders'] ?? []), ['raise', 'disband'])], ['DynastyStrategy', []]);
 $seen['write'] = ['raise_not_home', 'raise_nothing_owed', 'raise_home_lost', 'disband_nothing_owed'];

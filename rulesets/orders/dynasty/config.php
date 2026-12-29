@@ -230,14 +230,18 @@ return [
     // among dynasties with as many holdfasts, the one with more banners stands higher
     'rankings' => ['tiebreak' => 'units'],
 
-    // Computer players head for the neutral holdfasts and the two at the middle. The homes are left unvalued on purpose: a
-    // claim stays when the banner leaves, and valued homes kept the banners sitting on them. DynastyStrategy (src/) plays as
-    // the engine's built-in does and adds the raises and disbands a reckoning leaves owed.
+    // Computer players go after every holdfast, the two at the middle most. A holdfast their dynasty already claims is
+    // not a goal for them; they guard it only when a rival could walk in, so valuing the homes sends them after their
+    // rivals' homes rather than keeping them on their own. DynastyStrategy (src/) plays as the engine's built-in does and
+    // adds the raises and disbands a reckoning leaves owed.
     'computer' => [
         'values' => [
             'places' => [
                 'marchgate' => 9, 'greenholme' => 9, 'cinderford' => 9, 'whitecairn' => 9, 'dunmere' => 9,
                 'crownfall' => 10, 'regents_stand' => 10,
+                'tarnholt' => 9, 'wenmere' => 9, 'brackdale' => 9, 'kestrelholt' => 9, 'vellmoor' => 9, 'orrick' => 9,
+                'emberholt' => 9, 'quillon' => 9, 'farrowdene' => 9, 'greyhallow' => 9, 'calder_end' => 9, 'wyncote' => 9,
+                'talmarch' => 9, 'ashenbridge' => 9, 'corvale' => 9,
             ],
         ],
         'strategy' => 'DynastyStrategy',

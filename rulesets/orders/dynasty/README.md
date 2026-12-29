@@ -77,8 +77,9 @@ banners left cannot raise any.
 
 Computer players use the engine's own strategy for the Orders family, steered by the `computer` section of the config,
 and `src/DynastyStrategy.php` adds what that strategy can't aim by itself: the raises and disbands a reckoning leaves owed.
-In test rounds they play cleanly but take few holdfasts from each other, so a round with three or more of them alone
-seldom ends in a crown.
+They go after every holdfast their dynasty doesn't claim yet, the two at the middle most, and guard their own when a
+rival comes near. In test rounds they take holdfasts from each other and from a player who seldom sends orders, and a
+round with only computer players often ends in a crown, though a careful player still beats them most of the time.
 
 It still waits for RealmForge 0.7, which has not been released, and for a first release of its own, tagged
 `dynasty-v<version>`. The family's design is in RealmForge's

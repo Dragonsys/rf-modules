@@ -208,9 +208,11 @@ return [
         'banner' => ['power' => 1, 'moves' => true, 'terrain' => ['plain', 'forest', 'hill', 'marsh']],
     ],
 
-    // five dynasties, each with a banner on each of its three home holdfasts
+    // five dynasties, each with a banner on each of its three home holdfasts; nobody can take the crown while fewer than two
+    // dynasties are in play, so a lone dynasty can't win a round nobody else plays
     'sides' => [
         'mode' => 'seats',
+        'min_to_win' => 2,
         'seats' => [
             'arvel' => ['start' => ['tarnholt' => 'banner', 'wenmere' => 'banner', 'brackdale' => 'banner']],
             'corrin' => ['start' => ['kestrelholt' => 'banner', 'vellmoor' => 'banner', 'orrick' => 'banner']],

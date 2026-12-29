@@ -14,6 +14,9 @@ return [
     // what the game calls its things (the seats are the dynasties a player may take)
     'term.side' => 'dynasty',
     'term.sides' => 'dynasties',
+    // the rankings: the score is the holdfasts a dynasty claims, and its units are banners
+    'ranking.score' => 'Holdfasts',
+    'ranking.units' => 'Banners',
     'seat.arvel' => 'Arvel',
     'seat.corrin' => 'Corrin',
     'seat.deshane' => 'Deshane',

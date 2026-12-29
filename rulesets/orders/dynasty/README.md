@@ -32,9 +32,10 @@ behind. A dynasty scores one point for each holdfast it claims.
 
 Holdfasts pay for banners, and the count is kept every fourth turn. After the movement of turns 4, 8, 12 and so on, a
 dynasty's banners are set against the holdfasts it claims. With fewer banners than holdfasts it may raise the difference
-in the next turn: a `raise` order, written by one of its banners, names one of its home holdfasts that is empty and
-still claimed, and a new banner stands there. With more banners than holdfasts it must send the extra home with a
-`disband` order, which removes the banner that carries it. Whatever it fails to disband is removed for it, in order of
+in the next turn: a `raise` order, written by one of its banners, names one of its home holdfasts that is still
+claimed and empty once the banners have moved (so a banner may march off it in the same turn), and a new banner stands
+there. With more banners than holdfasts it must send the extra home with a `disband` order, which removes the banner
+that carries it. Whatever it fails to disband is removed for it, in order of
 the province keys, and no dice are rolled anywhere.
 
 The first dynasty to claim enough of the holdfasts in play takes the crown at once: more than three-fifths of them

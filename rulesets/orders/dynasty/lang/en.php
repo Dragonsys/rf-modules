@@ -50,7 +50,6 @@ return [
     'error.raise_not_home' => 'A new banner can only be raised on one of your own home holdfasts.',
     'error.raise_nothing_owed' => 'The last reckoning left you no banners to raise. You can raise some in the turn after a reckoning that finds you short.',
     'error.raise_home_lost' => 'You no longer hold that holdfast, so you cannot raise a banner there.',
-    'error.raise_home_taken' => 'One of your banners already stands there.',
     'error.disband_nothing_owed' => 'The last reckoning left you no banners to disband.',
 
     // why an order was not carried out when the turn was settled, as the report words it

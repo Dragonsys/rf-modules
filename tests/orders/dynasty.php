@@ -398,6 +398,9 @@ $r = $holdings($raising, $turn(5), $boardOf($two), [$order(10, 1, 'raise', 'tarn
 check('two raises on two empty homes are carried out', [$r['create'], $r['remove']], [
     [['side' => 1, 'type' => 'banner', 'place' => 'tarnholt'], ['side' => 1, 'type' => 'banner', 'place' => 'brackdale']], []]);
 check('and nothing is owed afterwards', $r['state'][1]['owed'], ['raise' => 0, 'disband' => 0]);
+$r = $holdings($raising, $turn(5), $boardOf([10 => [1, 'wenmere'], 11 => [1, 'mirewick']]), [$order(10, 1, 'raise', 'brackdale')]);
+check('a raise on a home that its banner marched off this turn is carried out', $r['create'], [['side' => 1, 'type' => 'banner', 'place' => 'brackdale']]);
+$r = $holdings($raising, $turn(5), $boardOf($two), [$order(10, 1, 'raise', 'tarnholt'), $order(11, 1, 'raise', 'brackdale')]);
 check('the report says where', array_map(static fn(array $n): array => [$n['key'], $n['params']], $r['notes'][1]),
     [['banner_raised', ['province' => 'tarnholt']], ['banner_raised', ['province' => 'brackdale']]]);
 $seen['note'] = [...$seen['note'], ...$r['notes'][1]];
@@ -521,7 +524,7 @@ $view = $arvelView(['claims' => [...$arvel, 'marchgate'], ...$owing(1)]);
 $draft = static fn(string $type, array $with = []): OrderDraft => new OrderDraft(10, $type, $with['to'] ?? null, $with['at'] ?? null, $with['from'] ?? null,
     $with['retreat'] ?? [], $with['extra'] ?? []);
 check('a raise on an empty home that is still claimed is allowed', $rules->checkOrder($draft('raise', ['to' => 'tarnholt']), $view), null);
-check('a raise on a home of one of the writer\'s own banners is refused', $rules->checkOrder($draft('raise', ['to' => 'wenmere']), $view), 'raise_home_taken');
+check('a raise on a home one of the writer\'s own banners stands on is allowed, since that banner may be leaving', $rules->checkOrder($draft('raise', ['to' => 'wenmere']), $view), null);
 check('a raise on a home that is not claimed is refused', $rules->checkOrder($draft('raise', ['to' => 'tarnholt']), $arvelView(['claims' => ['brackdale', 'wenmere'], ...$owing(1)])),
     'raise_home_lost');
 check('a raise when nothing is owed is refused, and so is a raise when only disbands are', [$rules->checkOrder($draft('raise', ['to' => 'tarnholt']), $arvelView()),
@@ -553,7 +556,8 @@ check('every valued place is a neutral holdfast, and no home is valued', [array_
     array_intersect(array_keys($hints['values']['places']), $allHomes)], [[], []]);
 check('they play with Dynasty\'s own strategy and are given no hints for raise or disband', [$hints['strategy'],
     array_intersect(array_keys($hints['orders'] ?? []), ['raise', 'disband'])], ['DynastyStrategy', []]);
-$seen['write'] = ['raise_not_home', 'raise_nothing_owed', 'raise_home_lost', 'raise_home_taken', 'disband_nothing_owed'];
+$seen['write'] = ['raise_not_home', 'raise_nothing_owed', 'raise_home_lost', 'disband_nothing_owed'];
+check('there is no wording left for a refusal the writer can no longer meet', isset($lang['error.raise_home_taken']), false);
 
 // settle() hands the engine a whole SettleResult: values for the sides that changed, the banners to create and the banners to remove
 $result = $rules->settle(new TurnOutcome(1, 5, orders: [$order(10, 1, 'raise', 'tarnholt'), $order(11, 1, 'raise', 'brackdale')]), $boardOf($two), new TurnRandom(1, 5), $raising);
@@ -680,7 +684,8 @@ check('the scores follow the claims', [(int)$db->fetchValue('SELECT score FROM o
 
 // Turn 5: what the writer can see is checked when the order is written
 check('Arvel owes nothing to raise, so it is refused', $refusal(fn() => $write($av['side'], new OrderDraft($av['units'][0], 'raise', to: 'tarnholt'))), 'raise_nothing_owed');
-check('Corrin may not raise on a home its own banner stands on', $refusal(fn() => $write($co['side'], new OrderDraft($co['units'][0], 'raise', to: 'kestrelholt'))), 'raise_home_taken');
+check('Corrin may write a raise on a home its own banner stands on, which settle() judges after the banners move',
+    $refusal(fn() => $write($co['side'], new OrderDraft($co['units'][0], 'raise', to: 'kestrelholt'))), 'accepted');
 check('nor on a home of Arvel', $refusal(fn() => $write($co['side'], new OrderDraft($co['units'][0], 'raise', to: 'tarnholt'))), 'raise_not_home');
 check('nor with a disband, since it owes none', $refusal(fn() => $write($co['side'], new OrderDraft($co['units'][0], 'disband'))), 'disband_nothing_owed');
 // What a computer player would write in turn 5. Dynasty's strategy plays as the engine's does on the same dice, and turns holds into

@@ -37,8 +37,9 @@ still claimed, and a new banner stands there. With more banners than holdfasts i
 `disband` order, which removes the banner that carries it. Whatever it fails to disband is removed for it, in order of
 the province keys, and no dice are rolled anywhere.
 
-The first dynasty to claim more than three-fifths of the holdfasts in play takes the crown at once. That's 14 with all
-five seats taken, 12 with four, 10 with three and 8 with two. If nobody does, the round's end date decides, and
+The first dynasty to claim enough of the holdfasts in play takes the crown at once: more than three-fifths of them
+with two or three seats taken, and more than half with four or five, since a crowded kingdom is claimed early and the
+rest has to be won from rivals. That's 8 with two seats taken, 10 with three, 10 with four and 12 with all five. If nobody does, the round's end date decides, and
 the dynasty with the most holdfasts leads the standings. A dynasty that sends no orders for three turns goes dormant,
 and one that stays silent for ten turns more is out.
 

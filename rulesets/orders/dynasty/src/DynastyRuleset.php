@@ -29,8 +29,9 @@ use RealmForge\Orders\TurnOutcome;
  *   dynasty still claims, in `to`, and puts a new banner on it. `disband` names nothing and removes the banner that carries it. The
  *   banner that carries either holds where it stands, so it may list places to fall back to like any other. Both are refused when
  *   the order is written if the reckoning left nothing owed, and a raise also if the home is lost or taken.
- * - **Score and win.** A dynasty scores one for each holdfast it claims, and the first to claim more than three-fifths of the
- *   holdfasts in play takes the crown at once: 14 with five dynasties, 12 with four, 10 with three and 8 with two (see crownAt()).
+ * - **Score and win.** A dynasty scores one for each holdfast it claims, and the first to claim enough of the holdfasts in play
+ *   takes the crown at once: more than three-fifths with two or three dynasties, more than half with four or five. That is 8
+ *   with two, 10 with three, 10 with four and 12 with five (see crownAt()).
  *
  * A dynasty's own values are kept in its side's `state`: `claims` (the holdfasts it claims, sorted) and `owed` (`raise` and `disband`,
  * how many banners the last reckoning left it). Its seat comes from the side itself.
@@ -44,8 +45,14 @@ final class DynastyRuleset extends ConfigOrdersRuleset
     /** Banners are counted against claims after every fourth turn. */
     public const RECKON_EVERY = 4;
 
-    /** The crown goes to the first dynasty to claim more than this share of the holdfasts in play: CROWN_SHARE[0] / CROWN_SHARE[1]. */
+    /**
+     * The crown goes to the first dynasty to claim more than a share of the holdfasts in play, [part, whole]: CROWN_SHARE while
+     * fewer than CROWDED seats are taken, CROWN_SHARE_CROWDED from then on, since a crowded kingdom is claimed early and the rest
+     * has to be won from rivals.
+     */
     public const CROWN_SHARE = [3, 5];
+    public const CROWN_SHARE_CROWDED = [1, 2];
+    public const CROWDED = 4;
 
     /** The holdfasts that belong to nobody at the start, between the dynasties and at the middle of the kingdom. */
     public const NEUTRAL = ['marchgate', 'greenholme', 'cinderford', 'whitecairn', 'dunmere', 'crownfall', 'regents_stand'];
@@ -84,12 +91,19 @@ final class DynastyRuleset extends ConfigOrdersRuleset
     }
 
     /**
-     * How many holdfasts take the crown: the fewest that are more than CROWN_SHARE of those in play.
+     * How many holdfasts take the crown: the fewest that are more than the crown's share of those in play (CROWN_SHARE, or
+     * CROWN_SHARE_CROWDED once CROWDED seats are taken). A seat stays taken when its dynasty drops out.
      * @param list<SideState> $sides every dynasty of the round, whatever its status
      */
     public function crownAt(array $sides): int
     {
-        [$part, $whole] = self::CROWN_SHARE;
+        $seats = [];
+        foreach ($sides as $side) {
+            if ($side->seat !== null) {
+                $seats[$side->seat] = true;
+            }
+        }
+        [$part, $whole] = count($seats) >= self::CROWDED ? self::CROWN_SHARE_CROWDED : self::CROWN_SHARE;
         return intdiv(count($this->holdfasts($sides)) * $part, $whole) + 1;
     }
 

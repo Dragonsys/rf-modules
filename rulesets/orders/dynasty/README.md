@@ -25,9 +25,10 @@ Each dynasty holds a corner of it, and the corners are alike: the same three hom
 no two dynasties' homes closer than four steps. Between every two neighbours lies a neutral holdfast, two steps from a
 home on each side, and two more sit at the middle of the kingdom.
 
-Twenty-two provinces are holdfasts: the fifteen homes and seven neutral ones. After the banners move, whoever stands on a
-holdfast claims it, and the claim holds until a rival's banner stands there, so a banner can march on and leave its
-claim behind. A dynasty scores one point for each holdfast it claims.
+Twenty-two provinces are holdfasts: the fifteen homes and seven neutral ones. When a seat is left empty, its three homes
+stay on the map but drop out of play, so nobody can claim them. After the banners move, whoever stands on a holdfast in
+play claims it, and the claim holds until a rival's banner stands there, so a banner can march on and leave its claim
+behind. A dynasty scores one point for each holdfast it claims.
 
 Holdfasts pay for banners, and the count is kept every fourth turn. After the movement of turns 4, 8, 12 and so on, a
 dynasty's banners are set against the holdfasts it claims. With fewer banners than holdfasts it may raise the difference
@@ -36,7 +37,8 @@ still claimed, and a new banner stands there. With more banners than holdfasts i
 `disband` order, which removes the banner that carries it. Whatever it fails to disband is removed for it, in order of
 the province keys, and no dice are rolled anywhere.
 
-The first dynasty to claim twelve holdfasts takes the crown at once. If nobody does, the round's end date decides, and
+The first dynasty to claim more than three-fifths of the holdfasts in play takes the crown at once. That's 14 with all
+five seats taken, 12 with four, 10 with three and 8 with two. If nobody does, the round's end date decides, and
 the dynasty with the most holdfasts leads the standings. A dynasty that sends no orders for three turns goes dormant,
 and one that stays silent for ten turns more is out. There are no computer players.
 
@@ -53,7 +55,7 @@ this project is not affiliated with or endorsed by them.
 ## State
 
 The game is built and plays through, turn by turn, on RealmForge's `dev` branch: the claims, the reckoning every fourth
-turn, raising and disbanding banners, the score and the twelve-holdfast win. The config holds the turn schedule, the map,
+turn, raising and disbanding banners, the score and the crown. The config holds the turn schedule, the map,
 the banner, the five seats and the orders, `src/DynastyRuleset.php` holds the rules of the holdfasts, and
 `tests/orders/dynasty.php` checks them, down to a few turns played on a test database. The game has two colour themes,
 **Parchment** (ink on a pale map, the default) and **Candlelight** (the war table after dark), and its own pictures,

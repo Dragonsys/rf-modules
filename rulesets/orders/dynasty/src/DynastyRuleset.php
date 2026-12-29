@@ -18,7 +18,8 @@ use RealmForge\Orders\TurnOutcome;
  * Once A Day Dynasty: the Orders family's config game plus the rules of the holdfasts.
  *
  * - **Holdfasts.** Twenty-two provinces are holdfasts: the fifteen a dynasty starts on (the places its seat's `start` lists, three
- *   each, its homes) and the seven neutral ones in NEUTRAL.
+ *   each, its homes) and the seven neutral ones in NEUTRAL. Only the homes of seats that are taken are in play: an empty seat's
+ *   provinces stay on the map, but nobody claims them. A seat stays taken when its dynasty drops out.
  * - **Claims.** After movement, whoever's banner stands on a holdfast claims it, and the claim holds until a rival's banner stands
  *   there. A dynasty with no claims stored yet claims its three homes.
  * - **The reckoning.** After the movement of every fourth turn a dynasty's banners are counted against its claims. With fewer
@@ -27,7 +28,8 @@ use RealmForge\Orders\TurnOutcome;
  * - **Raise and disband.** Both are extra orders, written by one of the dynasty's banners. `raise` names an empty home holdfast the
  *   dynasty still claims, in `to`, and puts a new banner on it. `disband` names nothing and removes the banner that carries it. Both
  *   are refused when the order is written if the reckoning left nothing owed, and a raise also if the home is lost or taken.
- * - **Score and win.** A dynasty scores one for each holdfast it claims, and the first with twelve takes the crown at once.
+ * - **Score and win.** A dynasty scores one for each holdfast it claims, and the first to claim more than three-fifths of the
+ *   holdfasts in play takes the crown at once: 14 with five dynasties, 12 with four, 10 with three and 8 with two (see crownAt()).
  *
  * A dynasty's own values are kept in its side's `state`: `claims` (the holdfasts it claims, sorted) and `owed` (`raise` and `disband`,
  * how many banners the last reckoning left it). Its seat comes from the side itself.
@@ -41,8 +43,8 @@ final class DynastyRuleset extends ConfigOrdersRuleset
     /** Banners are counted against claims after every fourth turn. */
     public const RECKON_EVERY = 4;
 
-    /** The first dynasty to claim this many holdfasts takes the crown. */
-    public const CROWN_AT = 12;
+    /** The crown goes to the first dynasty to claim more than this share of the holdfasts in play: CROWN_SHARE[0] / CROWN_SHARE[1]. */
+    public const CROWN_SHARE = [3, 5];
 
     /** The holdfasts that belong to nobody at the start, between the dynasties and at the middle of the kingdom. */
     public const NEUTRAL = ['marchgate', 'greenholme', 'cinderford', 'whitecairn', 'dunmere', 'crownfall', 'regents_stand'];
@@ -59,10 +61,35 @@ final class DynastyRuleset extends ConfigOrdersRuleset
         return $out;
     }
 
-    /** @return list<string> every holdfast: the homes of each seat in turn, then the neutral ones */
-    public function holdfasts(): array
+    /**
+     * The holdfasts: the homes of each seat in turn, then the neutral ones. Given the round's dynasties, only the homes of the seats
+     * they took are counted; without them, every seat's are.
+     * @param ?list<SideState> $sides every dynasty of the round, whatever its status
+     * @return list<string>
+     */
+    public function holdfasts(?array $sides = null): array
     {
-        return [...array_merge(...array_values($this->homes())), ...self::NEUTRAL];
+        $homes = $this->homes();
+        if ($sides !== null) {
+            $taken = [];
+            foreach ($sides as $side) {
+                if ($side->seat !== null) {
+                    $taken[$side->seat] = true;
+                }
+            }
+            $homes = array_intersect_key($homes, $taken);
+        }
+        return [...array_merge([], ...array_values($homes)), ...self::NEUTRAL];
+    }
+
+    /**
+     * How many holdfasts take the crown: the fewest that are more than CROWN_SHARE of those in play.
+     * @param list<SideState> $sides every dynasty of the round, whatever its status
+     */
+    public function crownAt(array $sides): int
+    {
+        [$part, $whole] = self::CROWN_SHARE;
+        return intdiv(count($this->holdfasts($sides)) * $part, $whole) + 1;
     }
 
     /** Whether a turn is one after which banners are counted against claims. */
@@ -163,15 +190,16 @@ final class DynastyRuleset extends ConfigOrdersRuleset
     }
 
     /**
-     * The first dynasty to claim twelve holdfasts wins at once. A dynasty that is out of play cannot win; if two reached twelve in
-     * one turn (not possible with 22 holdfasts), the one with more claims, then more banners, then the earlier side would.
+     * The first dynasty to claim crownAt() holdfasts wins at once. A dynasty that is out of play cannot win; if two reached it in one
+     * turn (not possible, since it is more than half), the one with more claims, then more banners, then the earlier side would.
      */
     public function roundEnd(array $sides, Board $board): ?RoundOutcome
     {
         $best = null;
+        $crown = $this->crownAt($sides);
         foreach ($sides as $side) {
             $claims = count($this->claims($side));
-            if ($side->status === 'out' || $claims < self::CROWN_AT) {
+            if ($side->status === 'out' || $claims < $crown) {
                 continue;
             }
             if ($best === null || [$claims, $side->units, -$side->sideId] > [$best[0], $best[1], -$best[2]]) {
@@ -227,7 +255,7 @@ final class DynastyRuleset extends ConfigOrdersRuleset
         $notes = [];
 
         // 1. who claims what
-        foreach ($this->holdfasts() as $place) {
+        foreach ($this->holdfasts(array_values($byId)) as $place) {
             $side = isset($standing[$place]) ? $board->units[$standing[$place]]['side'] : null;
             if ($side === null || !isset($claims[$side]) || in_array($place, $claims[$side], true)) {
                 continue;

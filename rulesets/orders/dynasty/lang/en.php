@@ -62,7 +62,7 @@ return [
     'reason.not_your_banner' => 'the banner that carried it is not yours',
 
     // why the round ended
-    'reason.crown_taken' => 'a dynasty held twelve holdfasts and took the crown',
+    'reason.crown_taken' => 'a dynasty held more than three-fifths of the holdfasts and took the crown',
 
     // the news: a holdfast changes hands
     'news.holdfast_claimed' => '{name} has claimed {province}.',

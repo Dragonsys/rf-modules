@@ -466,14 +466,41 @@ check('a dynasty with nothing stored scores its three homes', $rules->score(new 
 check('a dynasty with nothing at all scores nothing', $rules->score(new SideState(1, 'Arvel', 'active', 3)), 0);
 check('the score is the holdfasts it claims, not its banners', $rules->score(new SideState(1, 'Arvel', 'active', 9, ['claims' => array_slice($holdfasts, 0, 7)])), 7);
 check('a dynasty that lost them all scores nothing', $rules->score(new SideState(1, 'Arvel', 'active', 2, ['claims' => []], 'arvel')), 0);
-$crown = static fn(int $claims, string $status = 'active', int $id = 1): SideState => new SideState($id, 'Side', $status, 4, ['claims' => array_slice($holdfasts, 0, $claims)]);
+// The holdfasts in play are the neutral ones and the homes of the seats taken, and the crown is more than three-fifths of them
+$seated = static fn(int $n): array => array_slice($sidesOf(), 0, $n);   // the first $n seats taken: Arvel, then Corrin, ...
+check('with every seat taken all 22 holdfasts are in play', $rules->holdfasts($sidesOf()), $holdfasts);
+check("an empty seat's homes are out of play", [count($rules->holdfasts($seated(2))), array_values(array_intersect($rules->holdfasts($seated(2)), $homes['deshane']))],
+    [13, []]);
+check('the crown is more than three-fifths of the holdfasts in play', array_map(static fn(int $n): int => $rules->crownAt($seated($n)), [1, 2, 3, 4, 5]),
+    [7, 8, 10, 12, 14]);
+check("a dynasty that is out keeps its seat's homes in play", $rules->crownAt([...$seated(2), new SideState(3, 'Deshane', 'out', 0, ['claims' => []], 'deshane')]), 10);
+$onEmpty = $holdings($seated(2), $turn(2), $boardOf([10 => [1, $homes['deshane'][0]]]));
+check("a banner on an empty seat's home claims nothing", [$onEmpty['news'], in_array($homes['deshane'][0], $onEmpty['state'][1]['claims'] ?? [], true)], [[], false]);
+check('while with the seat taken it takes the home', array_column($holdings($sidesOf(), $turn(2), $boardOf([10 => [1, $homes['deshane'][0]]]))['news'], 'event'),
+    ['holdfast_taken']);
+
+/**
+ * The five dynasties with $claims[id] holdfasts each (none for the rest), and $status[id] where it is not active.
+ * @param array<int,int> $claims
+ * @param array<int,string> $status
+ * @return list<SideState>
+ */
+$round = static function (array $claims, array $status = []) use ($seatSides, $holdfasts): array {
+    $out = [];
+    foreach ($seatSides as $seat => $id) {
+        $out[] = new SideState($id, ucfirst($seat), $status[$id] ?? 'active', 4, ['claims' => array_slice($holdfasts, 0, $claims[$id] ?? 0)], $seat);
+    }
+    return $out;
+};
 $empty = $boardOf([]);
-check('eleven holdfasts do not take the crown', $rules->roundEnd([$crown(11), $crown(5, 'active', 2)], $empty), null);
-$won = $rules->roundEnd([$crown(5, 'active', 2), $crown(12), $crown(3, 'active', 3)], $empty);
-check('twelve do, at once', [$won instanceof RoundOutcome, $won?->winnerSideId, $won?->reason], [true, 1, 'crown_taken']);
-check('twenty-two do too', $rules->roundEnd([$crown(22, 'active', 4)], $empty)?->winnerSideId, 4);
-check('a dynasty that is out cannot win', $rules->roundEnd([$crown(12, 'out')], $empty), null);
-check('a dormant one can', $rules->roundEnd([$crown(12, 'dormant', 3)], $empty)?->winnerSideId, 3);
+check('with five dynasties thirteen holdfasts do not take the crown', $rules->roundEnd($round([1 => 13, 2 => 5]), $empty), null);
+$won = $rules->roundEnd($round([2 => 5, 1 => 14, 3 => 3]), $empty);
+check('fourteen do, at once', [$won instanceof RoundOutcome, $won?->winnerSideId, $won?->reason], [true, 1, 'crown_taken']);
+check('twenty-two do too', $rules->roundEnd($round([4 => 22]), $empty)?->winnerSideId, 4);
+check('a dynasty that is out cannot win', $rules->roundEnd($round([1 => 14], [1 => 'out']), $empty), null);
+check('a dormant one can', $rules->roundEnd($round([3 => 14], [3 => 'dormant']), $empty)?->winnerSideId, 3);
+check('with two dynasties eight take the crown', $rules->roundEnd(array_slice($round([2 => 8]), 0, 2), $empty)?->winnerSideId, 2);
+check('and seven do not', $rules->roundEnd(array_slice($round([2 => 7]), 0, 2), $empty), null);
 check('nobody to win', $rules->roundEnd([], $empty), null);
 
 // Orders as they are written: the writer is a side with a seat and its own values

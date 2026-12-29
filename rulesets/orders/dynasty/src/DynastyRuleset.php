@@ -208,6 +208,26 @@ final class DynastyRuleset extends ConfigOrdersRuleset
     }
 
     /**
+     * Who holds each holdfast, for the map and the computer players: the claims, which are public like the score. A dynasty that is out
+     * holds nothing, and a holdfast nobody claims is left out.
+     * @param list<SideState> $sides
+     * @return array<string,int>
+     */
+    public function placeOwners(Board $board, array $sides): array
+    {
+        $held = [];
+        foreach ($sides as $side) {
+            if ($side->status === 'out') {
+                continue;
+            }
+            foreach ($this->claims($side) as $place) {
+                $held[$place] = $side->sideId;
+            }
+        }
+        return $held;
+    }
+
+    /**
      * The first dynasty to claim crownAt() holdfasts wins at once. A dynasty that is out of play cannot win; if two reached it in one
      * turn (not possible, since it is more than half), the one with more claims, then more banners, then the earlier side would.
      */

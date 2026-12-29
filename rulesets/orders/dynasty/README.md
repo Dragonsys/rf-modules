@@ -28,7 +28,9 @@ home on each side, and two more sit at the middle of the kingdom.
 Twenty-two provinces are holdfasts: the fifteen homes and seven neutral ones. When a seat is left empty, its three homes
 stay on the map but drop out of play, so nobody can claim them. After the banners move, whoever stands on a holdfast in
 play claims it, and the claim holds until a rival's banner stands there, so a banner can march on and leave its claim
-behind. A dynasty scores one point for each holdfast it claims.
+behind. A dynasty scores one point for each holdfast it claims. The claims are public: the map tints each claimed
+holdfast in its dynasty's colour, even one out of your sight, so a holdfast taken behind your back still shows its new
+holder.
 
 Holdfasts pay for banners, and the count is kept every fourth turn. After the movement of turns 4, 8, 12 and so on, a
 dynasty's banners are set against the holdfasts it claims. With fewer banners than holdfasts it may raise the difference

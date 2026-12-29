@@ -37,6 +37,7 @@ return [
     // engine lines worded for banners and dynasties
     'orders.side' => 'You lead {name}. Banners on the map: {units}.',
     'orders.ordered' => '{ordered} of your {units} banners have an order. A banner with none holds its place.',
+    'orders.ordered_one' => '{ordered} of your {units} banners has an order. A banner with none holds its place.',
     'orders.dormant' => 'Your dynasty has sent no orders for several turns and is marked dormant. Write an order and it is active again.',
     'orders.choose_seat' => 'Choose your dynasty',
     'orders.side_name' => 'Name of your dynasty',

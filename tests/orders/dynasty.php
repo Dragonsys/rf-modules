@@ -190,7 +190,7 @@ check('the themes', themeProblems($look, "$dir/dynasty/lang/en.php", 'parchment:
 
 $langFile = "$dir/dynasty/lang/en.php";
 $lang = require $langFile;
-check('the words for dynasties', namesWork($engine, 'dynasty', $langFile, ['term.side' => 'dynasty', 'term.sides' => 'dynasties']), []);
+check('the words for dynasties', namesWork($engine, 'dynasty', $langFile, ['term.side' => 'dynasty', 'term.sides' => 'dynasties', 'term.empire' => 'dynasty', 'term.empires' => 'dynasties']), []);
 check('no engine placeholder is left unfilled in an overridden line', unfilledPlaceholders($engine, $langFile), []);
 $names = [];
 $provinces = [];
@@ -203,7 +203,7 @@ foreach ($lang as $key => $text) {
 }
 check('every province is named, and the news names it the same way', [array_keys($names) === array_keys($places), $names === $provinces], [true, true]);
 check('no two provinces share a name', count(array_unique($names)), 52);
-$wanted = ['error.raise_not_home', 'order.raise', 'order.disband', 'unit.banner', 'reason.crown_taken', 'news.holdfast_claimed',
+$wanted = ['error.raise_not_home', 'ranking.score', 'ranking.units', 'order.raise', 'order.disband', 'unit.banner', 'reason.crown_taken', 'news.holdfast_claimed',
     'news.holdfast_taken', ...array_map(static fn(string $s): string => "seat.$s", array_keys($homes)),
     ...array_map(static fn(string $t): string => "terrain.$t", array_keys($map['terrain']))];
 check('the wording has the game\'s own lines', array_values(array_filter($wanted, static fn(string $k): bool => !isset($lang[$k]))), []);

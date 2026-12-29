@@ -14,9 +14,6 @@ return [
     // what the game calls its things (the seats are the dynasties a player may take)
     'term.side' => 'dynasty',
     'term.sides' => 'dynasties',
-    // the pages every game shares (the front page, the rankings) say empire, so a dynasty is that here too
-    'term.empire' => 'dynasty',
-    'term.empires' => 'dynasties',
     // the rankings: the score is the holdfasts a dynasty claims, and its units are banners
     'ranking.score' => 'Holdfasts',
     'ranking.units' => 'Banners',

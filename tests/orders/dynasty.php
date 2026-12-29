@@ -190,7 +190,7 @@ check('the themes', themeProblems($look, "$dir/dynasty/lang/en.php", 'parchment:
 
 $langFile = "$dir/dynasty/lang/en.php";
 $lang = require $langFile;
-check('the words for dynasties', namesWork($engine, 'dynasty', $langFile, ['term.side' => 'dynasty', 'term.sides' => 'dynasties', 'term.empire' => 'dynasty', 'term.empires' => 'dynasties']), []);
+check('the words for dynasties', namesWork($engine, 'dynasty', $langFile, ['term.side' => 'dynasty', 'term.sides' => 'dynasties']), []);
 check('no engine placeholder is left unfilled in an overridden line', unfilledPlaceholders($engine, $langFile), []);
 $names = [];
 $provinces = [];

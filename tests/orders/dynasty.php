@@ -203,7 +203,7 @@ foreach ($lang as $key => $text) {
 }
 check('every province is named, and the news names it the same way', [array_keys($names) === array_keys($places), $names === $provinces], [true, true]);
 check('no two provinces share a name', count(array_unique($names)), 52);
-$wanted = ['error.raise_not_home', 'ranking.score', 'ranking.units', 'report.h.units', 'report.standing', 'report.reason.extra_order', 'order.raise', 'order.disband', 'unit.banner', 'reason.crown_taken', 'news.holdfast_claimed',
+$wanted = ['error.raise_not_home', 'orders.ordered_one', 'ranking.score', 'ranking.units', 'report.h.units', 'report.standing', 'report.reason.extra_order', 'order.raise', 'order.disband', 'unit.banner', 'reason.crown_taken', 'news.holdfast_claimed',
     'news.holdfast_taken', ...array_map(static fn(string $s): string => "seat.$s", array_keys($homes)),
     ...array_map(static fn(string $t): string => "terrain.$t", array_keys($map['terrain']))];
 check('the wording has the game\'s own lines', array_values(array_filter($wanted, static fn(string $k): bool => !isset($lang[$k]))), []);

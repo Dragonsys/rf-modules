@@ -228,6 +228,23 @@ final class DynastyRuleset extends ConfigOrdersRuleset
     }
 
     /**
+     * A dynasty is beaten once it has no banner on the board and claims no holdfast: banners are raised only on claimed homes, and
+     * holdfasts are claimed only by banners, so nothing could ever bring it back. A side without a seat is left alone.
+     */
+    public function beaten(SideState $side, Board $board): bool
+    {
+        if ($side->seat === null || $this->claims($side) !== []) {
+            return false;
+        }
+        foreach ($board->units as $unit) {
+            if ($unit['side'] === $side->sideId) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * The first dynasty to claim crownAt() holdfasts wins at once. A dynasty that is out of play cannot win; if two reached it in one
      * turn (not possible, since it is more than half), the one with more claims, then more banners, then the earlier side would.
      */

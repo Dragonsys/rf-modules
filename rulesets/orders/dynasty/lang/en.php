@@ -68,6 +68,8 @@ return [
     'news.holdfast_taken' => '{name} has taken {province} from {other}.',
 
     // what a dynasty's turn report says about its banners
+    'news.orders_beaten' => '{name} has lost every banner and every holdfast, and is out of the round.',
+    'report.note.beaten' => 'Your dynasty has lost every banner and every holdfast, so it is out of the round and can give no more orders.',
     'report.note.banner_raised' => 'A new banner was raised at {province}.',
     'report.note.banner_disbanded' => 'You disbanded the banner at {province}.',
     'report.note.banner_removed' => 'You had not disbanded enough banners, so the banner at {province} was removed.',

@@ -527,6 +527,15 @@ check('a dynasty with nothing stored holds its homes on the map', $rules->placeO
 check('an out dynasty holds nothing on the map', $rules->placeOwners($empty, $round([1 => 3], [1 => 'out'])), []);
 check('nobody holds anything with no dynasties', $rules->placeOwners($empty, []), []);
 
+// Beaten: no banner on the board and no holdfast claimed
+$lost = new SideState(2, 'Corrin', 'active', 0, ['claims' => []], 'corrin');
+check('a dynasty with no banners and no holdfasts is beaten', $rules->beaten($lost, $empty), true);
+check('a banner left anywhere keeps it in play', $rules->beaten($lost, $boardOf([7 => [2, 'marchgate']])), false);
+check("another dynasty's banner does not", $rules->beaten($lost, $boardOf([7 => [1, 'marchgate']])), true);
+check('a holdfast still claimed keeps it in play', $rules->beaten(new SideState(2, 'Corrin', 'active', 0, ['claims' => ['marchgate']], 'corrin'), $empty), false);
+check('a dynasty with nothing stored still holds its homes, so it is not beaten', $rules->beaten(new SideState(2, 'Corrin', 'active', 0, [], 'corrin'), $empty), false);
+check('a side without a seat is never beaten', $rules->beaten(new SideState(2, 'Nobody', 'active', 0, ['claims' => []]), $empty), false);
+
 // Orders as they are written: the writer is a side with a seat and its own values
 $arvelView = static fn(array $state = [], array $own = [10 => ['type' => 'banner', 'place' => 'wenmere']]): BoardView => new BoardView($terrain, $adjacent, $own, 1, 'arvel', $state);
 $view = $arvelView(['claims' => [...$arvel, 'marchgate'], ...$owing(1)]);

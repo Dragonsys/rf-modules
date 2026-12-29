@@ -45,7 +45,8 @@ with two or three seats taken, and more than half with four or five, since a cro
 rest has to be won from rivals. That's 8 with two seats taken, 10 with three, 10 with four and 12 with all five. Nobody
 can take it while fewer than two dynasties are in play, so a dynasty alone in a round can't win it. If nobody takes the
 crown, the round's end date decides, and the dynasty with the most holdfasts leads the standings. A dynasty that sends no orders for three turns goes dormant,
-and one that stays silent for ten turns more is out.
+and one that stays silent for ten turns more is out. A dynasty that has lost every banner and every holdfast is out at
+once, since it could never raise another banner.
 
 Empty seats can be filled by computer players, which the admin adds on the Computer players page. They take a free seat
 the way a person does and write their sealed orders before the turn is settled. They head for the neutral holdfasts and

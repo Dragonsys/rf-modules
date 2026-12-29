@@ -396,6 +396,8 @@ check('the engine\'s own sections are still checked', str_contains($bad(static f
 
 // ---------------------------------------------------------------- its wording and its pages
 $lang = require "$dir/cornerkings/lang/en.php";
+// vendors run carts on a street, so no engine line may still speak of a realm
+check('no engine line is left speaking of a realm', realmLinesLeft($engine, "$dir/cornerkings/lang/en.php"), []);
 check('placeholders the engine never fills', unfilledPlaceholders($engine, "$dir/cornerkings/lang/en.php"), []);
 foreach (['stand', 'style', 'permits', 'hire', 'release', 'theft', 'poach', 'bribe', 'police', 'sabotage', 'lookup', 'dine'] as $a) {
     $missing = array_filter(["action.$a", "hint.$a"], static fn (string $k): bool => !isset($lang[$k]));

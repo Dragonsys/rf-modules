@@ -161,9 +161,10 @@ final class DynastyRuleset extends ConfigOrdersRuleset
     /**
      * Raise and disband as the writer can judge them. A raise names a home holdfast of the writer's own seat in `to`; a disband names
      * nothing; either may list places to fall back to, and either with anything else is a bad order. Neither is allowed unless the
-     * last reckoning left banners owed, and a raise needs the home to be one the dynasty still claims and none of its own banners to
-     * stand on it. What the writer cannot see (a rival's banner on the home, or more orders than were owed) is left to settle(), which
-     * refuses it with a reason in the report.
+     * last reckoning left banners owed, and a raise needs the home to be one the dynasty still claims. Whether the home is empty is
+     * left to settle(), which looks after the banners have moved, so a raise may name a home that one of the dynasty's own banners is
+     * leaving that turn; settle() also judges what the writer cannot see (a rival's banner on the home, or more orders than were owed),
+     * and refuses with a reason in the report.
      */
     public function checkOrder(OrderDraft $order, BoardView $board): ?string
     {
@@ -183,7 +184,6 @@ final class DynastyRuleset extends ConfigOrdersRuleset
         return match (true) {
             $owed['raise'] <= 0 => 'raise_nothing_owed',
             !in_array($order->to, $this->claimsOf($board->seat, $board->state), true) => 'raise_home_lost',
-            in_array($order->to, array_column($board->own, 'place'), true) => 'raise_home_taken',
             default => null,
         };
     }

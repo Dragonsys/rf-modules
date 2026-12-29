@@ -519,6 +519,14 @@ check('with two dynasties eight take the crown', $rules->roundEnd(array_slice($r
 check('and seven do not', $rules->roundEnd(array_slice($round([2 => 7]), 0, 2), $empty), null);
 check('nobody to win', $rules->roundEnd([], $empty), null);
 
+// Who holds each holdfast, for the map: the claims, never an out dynasty's
+$owners = $rules->placeOwners($empty, $round([1 => 2, 2 => 0]));
+check('the map shows who claims each holdfast', $owners, [$holdfasts[0] => 1, $holdfasts[1] => 1]);
+check('a dynasty with nothing stored holds its homes on the map', $rules->placeOwners($empty, [new SideState(4, 'Corrin', 'active', 3, [], 'corrin')]),
+    ['kestrelholt' => 4, 'orrick' => 4, 'vellmoor' => 4]);
+check('an out dynasty holds nothing on the map', $rules->placeOwners($empty, $round([1 => 3], [1 => 'out'])), []);
+check('nobody holds anything with no dynasties', $rules->placeOwners($empty, []), []);
+
 // Orders as they are written: the writer is a side with a seat and its own values
 $arvelView = static fn(array $state = [], array $own = [10 => ['type' => 'banner', 'place' => 'wenmere']]): BoardView => new BoardView($terrain, $adjacent, $own, 1, 'arvel', $state);
 $view = $arvelView(['claims' => [...$arvel, 'marchgate'], ...$owing(1)]);

@@ -160,6 +160,7 @@ check('a pushed-out banner may fall back to three places', $rules->resolution(),
 check('idle', $rules->idle(), ['dormant_after' => 3, 'out_after' => 10]);
 check('reports', $rules->reports(), ['reveal' => 'seen', 'keep' => 'round']);
 check('dynasties are seats, and nobody may rename a banner', [$rules->sides()['mode'], $rules->sides()['rename_units']], ['seats', false]);
+check('a round can only be won while at least two dynasties are in play', $rules->sides()['min_to_win'] ?? null, 2);
 
 $starts = [];
 foreach (array_keys($homes) as $i => $seat) {

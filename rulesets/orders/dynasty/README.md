@@ -40,8 +40,9 @@ the province keys, and no dice are rolled anywhere.
 
 The first dynasty to claim enough of the holdfasts in play takes the crown at once: more than three-fifths of them
 with two or three seats taken, and more than half with four or five, since a crowded kingdom is claimed early and the
-rest has to be won from rivals. That's 8 with two seats taken, 10 with three, 10 with four and 12 with all five. If nobody does, the round's end date decides, and
-the dynasty with the most holdfasts leads the standings. A dynasty that sends no orders for three turns goes dormant,
+rest has to be won from rivals. That's 8 with two seats taken, 10 with three, 10 with four and 12 with all five. Nobody
+can take it while fewer than two dynasties are in play, so a dynasty alone in a round can't win it. If nobody takes the
+crown, the round's end date decides, and the dynasty with the most holdfasts leads the standings. A dynasty that sends no orders for three turns goes dormant,
 and one that stays silent for ten turns more is out.
 
 Empty seats can be filled by computer players, which the admin adds on the Computer players page. They take a free seat

@@ -222,8 +222,12 @@ return [
         ],
     ],
 
-    // hold, move and support (a banner may back another dynasty's), plus raising and disbanding after a reckoning
-    'orders' => ['support' => ['enabled' => true, 'foreign' => true], 'extra' => ['raise', 'disband']],
+    // hold, move and support (a banner may back another dynasty's), plus raising and disbanding after a reckoning: a raise
+    // names a home holdfast anywhere on the map, and a disband names no place, since it sends home the banner that gives it
+    'orders' => [
+        'support' => ['enabled' => true, 'foreign' => true],
+        'extra' => [['type' => 'raise', 'place' => 'any'], ['type' => 'disband', 'place' => 'none']],
+    ],
     'resolution' => ['dislodged' => 'retreat', 'retreat' => ['max_choices' => 3]],
     'idle' => ['dormant_after' => 3, 'out_after' => 10],
     'reports' => ['reveal' => 'seen', 'keep' => 'round'],

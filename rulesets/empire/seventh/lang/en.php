@@ -24,6 +24,22 @@ return [
     'page.messages' => 'Prayers',
     'page.hall_of_fame' => 'Hall of Gods',
 
+    // the engine's founding, notice and home-page lines (RealmForge 0.7), which would otherwise speak of a realm
+    'done.found' => '{name} rises as a god. Spend your actions well.',
+    'found.intro' => 'Choose the name you will be worshipped by in {round}. You cannot change it later in this round.',
+    'found.name_label' => 'Your name as a god',
+    'found.submit' => 'Rise as a god',
+    'found.tournament' => '{round} is a tournament and starts {starts}. Rise now: no god joins after the start, and every god starts equal.',
+    'found.waiting' => 'You have risen in {round}, a tournament. It starts {starts}, in {wait}. Until then the world is still: your actions, protection and clocks begin with the round, and every god starts equal.',
+    'messages.realm' => 'The heavens',
+    'messages.empty_notices' => 'Nothing has come down from the heavens yet.',
+    'messages.notices_only' => 'Gods cannot write to each other in this game; what the heavens tell you comes here.',
+    'home.forging' => 'This world is still being made. Sign-up opens once the first round is ready.',
+    'home.signup' => 'Sign up and rise as a god',
+    'supply.left' => '{left} left in the world today',
+    'event.produced' => 'Your faithful brought you {amount} {target}.',
+    'error.unit_supply' => 'Only {left} {unit} can be called to you for the rest of today.',
+
     // the things a god holds
     'resource.followers' => 'Followers',
     'resource.energy' => 'Energy',

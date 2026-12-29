@@ -61,6 +61,26 @@ function unfilledPlaceholders(string $engine, string $rulesetLang): array
 }
 
 /**
+ * The engine's lines that speak of a realm (lang/engine/en.php) and that a ruleset leaves as they are, for a game whose
+ * players don't rule a realm. From RealmForge 0.7 (#369) every such line on the Empire pages is a key a ruleset can
+ * reword, so a new one in the engine shows up here too.
+ *
+ * @return list<string> the keys still worded with "realm"
+ */
+function realmLinesLeft(string $engine, string $rulesetLang): array
+{
+    $theirs = require "$engine/lang/engine/en.php";
+    $ours = require $rulesetLang;
+    $out = [];
+    foreach ($theirs as $key => $line) {
+        if (preg_match('/\\brealms?\\b/i', $ours[$key] ?? $line)) {
+            $out[] = $key;
+        }
+    }
+    return $out;
+}
+
+/**
  * Where a ruleset's standing modifiers come from must add up: for every modifier any source lists, its parts multiply
  * to modifier() (or, for a bonus, a `+` name, add up to bonus()). Use a state with no timed effects or treaties, whose
  * parts the engine lists itself.

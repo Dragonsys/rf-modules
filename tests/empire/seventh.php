@@ -533,6 +533,8 @@ $has('the engine\'s own sections are still checked', static function (array &$c)
 
 // ---------------------------------------------------------------- its wording
 $lang = require "$dir/seventh/lang/en.php";
+// players are gods, so no engine line may still speak of a realm
+check('no engine line is left speaking of a realm', realmLinesLeft($engine, "$dir/seventh/lang/en.php"), []);
 check('placeholders the engine never fills', unfilledPlaceholders($engine, "$dir/seventh/lang/en.php"), []);
 $missing = [];
 // the engine's news line for a newcomer speaks of a realm, so Seventh Day has its own

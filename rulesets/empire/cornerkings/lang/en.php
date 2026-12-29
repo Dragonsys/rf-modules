@@ -23,6 +23,22 @@ return [
     'page.messages' => 'Notes',
     'page.hall_of_fame' => 'Hall of Kings',
 
+    // the engine's founding, notice and home-page lines (RealmForge 0.7), which would otherwise speak of a realm
+    'done.found' => '{name} is open for business. Make the most of tonight.',
+    'found.intro' => 'Pick a name for your cart in {round}. It goes on the sign, and you cannot change it later in this round.',
+    'found.name_label' => 'Name on your sign',
+    'found.submit' => 'Open my cart',
+    'found.tournament' => '{round} is a tournament and starts {starts}. Set up your cart now: nobody joins after the start, and every vendor starts equal.',
+    'found.waiting' => 'Your cart is set up for {round}, a tournament. It opens {starts}, in {wait}. Until then the street is quiet: your actions, protection and clocks begin with the round, and every vendor starts equal.',
+    'messages.realm' => 'The street',
+    'messages.empty_notices' => 'Nothing has come from the street yet.',
+    'messages.notices_only' => 'Vendors cannot write to each other in this game; what the street tells you comes here.',
+    'supply.left' => '{left} left on the street today',
+    'home.forging' => 'The street is still setting up. Sign-up opens once the first round is ready.',
+    'home.signup' => 'Sign up and start vending',
+    'event.produced' => 'Your cart turned out {amount} {target}.',
+    'error.unit_supply' => 'Only {left} {unit} can be hired on the street for the rest of today.',
+
     // the casino module's page (modules/empire/casino), which a ruleset may reword: the heading, the opening line and what a game costs
     'casino.title' => 'The back-room casino',
     'casino.intro' => 'Behind the noodle shop, six games run all night. Pick one, put down a bet and see whether the street is on your side. The house keeps a small edge in every game, so bet only what the till can spare.',

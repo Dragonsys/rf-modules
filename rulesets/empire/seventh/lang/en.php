@@ -47,6 +47,9 @@ return [
     // the engine's lines that count actions as turns
     'error.no_turns' => 'That takes {need} actions and you have {have}.',
     'news.turns' => 'You spent {turns} actions ({action}).',
+
+    // the engine's line for a newcomer, which would otherwise found a realm
+    'news.founded' => 'A new god is worshipped in the world: {empire}.',
     'round.row.turns_per_day' => 'Actions a day',
     'round.row.max_turns' => 'Most actions kept',
     'round.row.start_turns' => 'Actions at the start',

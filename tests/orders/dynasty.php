@@ -14,12 +14,19 @@ declare(strict_types=1);
 $usage = "tests/orders/dynasty.php";
 require dirname(__DIR__) . "/lib/check.php";
 use RealmForge\Core\Clock;
+use RealmForge\Core\ComputerContext;
+use RealmForge\Core\ComputerMove;
+use RealmForge\Core\ComputerStrategy;
 use RealmForge\Core\Config;
 use RealmForge\Core\Database;
 use RealmForge\Core\GameError;
 use RealmForge\Core\Images;
+use RealmForge\Core\Lang;
+use RealmForge\Core\Random;
 use RealmForge\Core\Rulesets;
 use RealmForge\Orders\Board;
+use RealmForge\Orders\Computer\OrdersHost;
+use RealmForge\Orders\Computer\OrdersStrategy;
 use RealmForge\Orders\BoardView;
 use RealmForge\Orders\Game;
 use RealmForge\Orders\OrderDraft;
@@ -33,6 +40,7 @@ use RealmForge\Orders\Rulesets\ConfigOrdersRuleset;
 use RealmForge\Orders\Rulesets\OrdersRulesetInterface;
 use RealmForge\Orders\Rulesets\OrdersRulesetSchema;
 use RealmForge\Rulesets\Dynasty\DynastyRuleset;
+use RealmForge\Rulesets\Dynasty\DynastyStrategy;
 use RealmForge\Services\Migrator;
 use RealmForge\Tests\DbTestCase;
 
@@ -520,13 +528,27 @@ check('so is one on a neutral holdfast', $rules->checkOrder($draft('raise', ['to
 check('and one that names nothing', $rules->checkOrder($draft('raise'), $view), 'raise_not_home');
 check('a writer with no seat has no home to raise on', $rules->checkOrder($draft('raise', ['to' => 'tarnholt']), new BoardView($terrain, $adjacent, [], 1, null, $owing(1))), 'raise_not_home');
 check('a raise with parts it does not use is a bad order', array_map(fn(array $with): ?string => $rules->checkOrder($draft('raise', ['to' => 'tarnholt'] + $with), $view),
-    [['at' => 'wenmere'], ['from' => 'wenmere'], ['retreat' => ['wenmere']], ['extra' => ['x' => 1]]]), ['bad_order', 'bad_order', 'bad_order', 'bad_order']);
+    [['at' => 'wenmere'], ['from' => 'wenmere'], ['extra' => ['x' => 1]]]), ['bad_order', 'bad_order', 'bad_order']);
+check('a raise and a disband may list places to fall back to, since their banner holds', [
+    $rules->checkOrder($draft('raise', ['to' => 'tarnholt', 'retreat' => ['brackdale', 'mirewick']]), $view),
+    $rules->checkOrder($draft('disband', ['retreat' => ['brackdale']]), $arvelView($owing(0, 1)))], [null, null]);
 $owingDisband = $arvelView($owing(0, 1));
 check('a disband when banners are owed is allowed, with no place', [$rules->checkOrder($draft('disband'), $owingDisband), $rules->checkOrder($draft('disband'), $arvelView($owing(1)))],
     [null, 'disband_nothing_owed']);
 check('a disband with a place is a bad order', [$rules->checkOrder($draft('disband', ['to' => 'wenmere']), $owingDisband), $rules->checkOrder($draft('disband', ['at' => 'wenmere']), $owingDisband)],
     ['bad_order', 'bad_order']);
 check('an order of no known type is a bad order', $rules->checkOrder($draft('conjure'), $view), 'bad_order');
+check('the state readers the computer players use', [$rules->claimsOf('arvel', []), $rules->claimsOf('arvel', ['claims' => ['wenmere', 'marchgate']]),
+    $rules->owedOf([]), $rules->owedOf($owing(2, 0))], [['brackdale', 'tarnholt', 'wenmere'], ['marchgate', 'wenmere'], ['raise' => 0, 'disband' => 0], ['raise' => 2, 'disband' => 0]]);
+
+// The hints for computer players: the neutral holdfasts and the two at the middle are worth going for, the homes are not
+$hints = $rules->computer();
+check('computer players value the neutral holdfasts, the middle most', [$hints['values']['places'], $hints['values']['terrain'] ?? []],
+    [['marchgate' => 9, 'greenholme' => 9, 'cinderford' => 9, 'whitecairn' => 9, 'dunmere' => 9, 'crownfall' => 10, 'regents_stand' => 10], []]);
+check('every valued place is a neutral holdfast, and no home is valued', [array_diff(array_keys($hints['values']['places']), DynastyRuleset::NEUTRAL),
+    array_intersect(array_keys($hints['values']['places']), $allHomes)], [[], []]);
+check('they play with Dynasty\'s own strategy and are given no hints for raise or disband', [$hints['strategy'],
+    array_intersect(array_keys($hints['orders'] ?? []), ['raise', 'disband'])], ['DynastyStrategy', []]);
 $seen['write'] = ['raise_not_home', 'raise_nothing_owed', 'raise_home_lost', 'raise_home_taken', 'disband_nothing_owed'];
 
 // settle() hands the engine a whole SettleResult: values for the sides that changed, the banners to create and the banners to remove
@@ -606,8 +628,9 @@ $roundId = $game->rounds->start('Round 1', 10);
 $joined = [];
 foreach (['arvel', 'corrin'] as $i => $seat) {
     $db->execute('INSERT INTO users (username, email, password_hash, created_at) VALUES (:n, :e, :p, 0)', ['n' => "player$i", 'e' => "player$i@example.test", 'p' => 'x']);
-    $made = $game->joiner->join($roundId, $db->lastInsertId(), $seat, null);
-    $joined[$seat] = ['side' => $made['side_id'], 'units' => $made['units']];
+    $user = $db->lastInsertId();
+    $made = $game->joiner->join($roundId, $user, $seat, null);
+    $joined[$seat] = ['side' => $made['side_id'], 'units' => $made['units'], 'user' => $user];
 }
 [$av, $co] = [$joined['arvel'], $joined['corrin']];
 check('each dynasty joins with a banner on each of its three homes', [count($av['units']), count($co['units'])], [3, 3]);
@@ -656,6 +679,46 @@ check('Arvel owes nothing to raise, so it is refused', $refusal(fn() => $write($
 check('Corrin may not raise on a home its own banner stands on', $refusal(fn() => $write($co['side'], new OrderDraft($co['units'][0], 'raise', to: 'kestrelholt'))), 'raise_home_taken');
 check('nor on a home of Arvel', $refusal(fn() => $write($co['side'], new OrderDraft($co['units'][0], 'raise', to: 'tarnholt'))), 'raise_not_home');
 check('nor with a disband, since it owes none', $refusal(fn() => $write($co['side'], new OrderDraft($co['units'][0], 'disband'))), 'disband_nothing_owed');
+// What a computer player would write in turn 5. Dynasty's strategy plays as the engine's does on the same dice, and turns holds into
+// what the reckoning left owed: Corrin's one empty claimed home (vellmoor) gets a raise, and Arvel disbands one banner, the one off
+// its claims (alder_cross). Each keeps the fall-back list the engine gave its banner.
+require_once "$dir/dynasty/src/DynastyStrategy.php";
+$host = new OrdersHost($game, new Lang('dynasty', 'en', $dir), $game->random());
+check('the game hands its computer players to Dynasty\'s strategy', $host->computerStrategy('builder', 'normal') instanceof DynastyStrategy, true);
+$dice = static fn(int $seed): Random => new class ($seed) implements Random {
+    public function __construct(private int $state) {}
+    public function between(float $min, float $max): float
+    {
+        $this->state = ($this->state * 1103515245 + 12345) % 2147483648;
+        return $min + ($max - $min) * $this->state / 2147483648;
+    }
+};
+$think = static function (ComputerStrategy $strategy, array $who, string $personality, int $seed) use ($host, $dice): array {
+    $c = new ComputerContext($who['user'], $personality, 'normal', $host->computerView($who['user']), ['set_order', 'clear_order', 'set_side_order',
+        'clear_side_order'], 0, 0, 0, [], $dice($seed), static fn(): array => [], $host->computerExtra($who['user']));
+    return array_map(static fn(ComputerMove $m): array => $m->params, $strategy->decide($c));
+};
+$dynasty = new DynastyStrategy($rules);
+$engineOwn = new OrdersStrategy($rules);
+$changed = [];
+foreach (['builder', 'raider', 'trader', 'turtle'] as $i => $personality) {
+    foreach (['arvel' => $av, 'corrin' => $co] as $seat => $who) {
+        [$plain, $ours] = [$think($engineOwn, $who, $personality, 7 + $i), $think($dynasty, $who, $personality, 7 + $i)];
+        $holds = count(array_filter($plain, static fn(array $p): bool => $p['type'] === 'hold'));
+        $diff = [];
+        foreach ($ours as $k => $p) {
+            if ($p !== $plain[$k]) {
+                $diff[] = [$plain[$k]['type'], $p['type'], $p['to'] ?? null, $p['unit'] === $plain[$k]['unit'], ($p['retreat'] ?? []) === ($plain[$k]['retreat'] ?? [])];
+            }
+        }
+        $want = $holds === 0 ? [] : [$seat === 'arvel' ? ['hold', 'disband', null, true, true] : ['hold', 'raise', 'vellmoor', true, true]];
+        $changed["$personality $seat"] = [count($ours) === count($plain), $diff === $want];
+    }
+}
+check('for every personality, only a hold changes: Arvel disbands one banner and Corrin raises one on vellmoor', $changed,
+    array_fill_keys(array_keys($changed), [true, true]));
+$arvelPicks = array_values(array_filter($think($dynasty, $av, 'turtle', 3), static fn(array $p): bool => $p['type'] === 'disband'));
+check('Arvel disbands the banner off its claims', $arvelPicks === [] ? null : $placeOf($arvelPicks[0]['unit']), 'alder_cross');
 check('Corrin raises on vellmoor, which its banner left', $refusal(fn() => $write($co['side'], new OrderDraft($co['units'][0], 'raise', to: 'vellmoor'))), 'accepted');
 // Arvel writes nothing, so the banner that comes first by place key (alder_cross) is the one that goes
 check('turn 5 is settled', $settle(), 1);

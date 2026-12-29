@@ -172,10 +172,23 @@ function namesWork(string $engine, string $key, string $rulesetLang, array $want
     return $out;
 }
 
+/** The WCAG 2 contrast ratio of two #rrggbb colours, from 1 (the same) to 21 (black on white). */
+function contrastRatio(string $a, string $b): float
+{
+    $luminance = static function (string $hex): float {
+        $c = array_map(static fn(string $h): float => hexdec($h) / 255, str_split(substr($hex, 1), 2));
+        $c = array_map(static fn(float $v): float => $v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4, $c);
+        return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    };
+    [$x, $y] = [$luminance($a), $luminance($b)];
+    return (max($x, $y) + 0.05) / (min($x, $y) + 0.05);
+}
+
 /**
  * What is wrong with a ruleset's colour themes (RealmForge 0.4): each theme must set all nine colours, with the font and
- * default given as "key:font key:font / default", and have a name in the ruleset's lang file. Empty before 0.4, where
- * a ruleset has no themes for the engine to read.
+ * default given as "key:font key:font / default", have a name in the ruleset's lang file, and draw its text, muted,
+ * accent, ok, bad and warn colours at 4.5:1 or better on both its page and its panels. Empty before 0.4, where a
+ * ruleset has no themes for the engine to read.
  *
  * @return list<string>
  */
@@ -197,6 +210,15 @@ function themeProblems(object $ruleset, string $rulesetLang, string $want): arra
         }
         if (!isset($lang["theme.$key"])) {
             $out[] = "$key has no name (theme.$key)";
+        }
+        // every colour that text is drawn in must read at 4.5:1 (WCAG AA) on the page and on the panels
+        foreach (['text', 'muted', 'accent', 'ok', 'bad', 'warn'] as $colour) {
+            foreach (['bg', 'panel'] as $ground) {
+                $ratio = contrastRatio($def['colors'][$colour] ?? '#000000', $def['colors'][$ground] ?? '#ffffff');
+                if ($ratio < 4.5) {
+                    $out[] = sprintf('%s.%s on %s reads at only %.2f:1', $key, $colour, $ground, $ratio);
+                }
+            }
         }
     }
     $summary = implode(' ', $got) . ' / ' . $themes->defaultKey();

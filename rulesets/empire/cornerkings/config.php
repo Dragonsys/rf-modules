@@ -129,7 +129,7 @@ return [
         'lantern' => ['colors' => ['bg' => '#1d1a2e', 'panel' => '#2a2540', 'line' => '#433b62', 'text' => '#f5ead6',
             'muted' => '#b4abc9', 'accent' => '#f2a93b', 'ok' => '#8fd4b4', 'bad' => '#ef6b57', 'warn' => '#f0c35a']],
         'daylight' => ['colors' => ['bg' => '#f5ead6', 'panel' => '#fffaf0', 'line' => '#dccdb0', 'text' => '#2a2540',
-            'muted' => '#6e6585', 'accent' => '#c8402f', 'ok' => '#2f7d5b', 'bad' => '#b3261e', 'warn' => '#9a6200']],
+            'muted' => '#6e6585', 'accent' => '#bc3c2c', 'ok' => '#2c7455', 'bad' => '#b3261e', 'warn' => '#925d00']],
     ],
     'default_theme' => 'lantern',
 

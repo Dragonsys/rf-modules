@@ -2,7 +2,7 @@
     "key": "cornerkings",
     "name": "Corner Kings",
     "tagline": "Run the best food stand in the city, hire the best cooks, and buy out the famous diner.",
-    "version": "0.2.0",
+    "version": "0.2.1-dev",
     "family": "empire",
     "engine": "^0.7 || ^0.8",
     "author": "Dragonsys",

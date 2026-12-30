@@ -28,6 +28,8 @@ repeat them. Where this page and the engine's documents differ, the engine's doc
   A package's manifest carries everything an engine needs to decide whether it fits (`engine` in `ruleset.json` and
   `module.json`, plus `api`, `families` and `rulesets` for a module). RealmForge keeps no lists of tested
   versions or file hashes, so a release does not come with an entry for one.
+  A range that drops an engine version breaks the package for servers on it, so it raises the minor before 1.0: the
+  empire rulesets and modules that dropped RealmForge 0.6 went from 0.1.x to 0.2.0.
 - **Checks.** Every package has a file of checks, `tests/<family>/<key>.php` (`tests/all/<name>.php` for a module in
   `modules/all/`), written with `tests/lib/check.php`. It is run with:
 
@@ -107,7 +109,7 @@ rejects a ruleset that uses one for something else: glassfalcon keeps its bank b
 the ruleset's own gets a name the engine does not use, with the key as a prefix if in doubt.
 
 **Rules of its own.** Write a class in `src/` (named in the manifest's `class`, extending `ConfigRuleset`) only for a rule
-that the config cannot express. It keeps its numbers in config sections of its own and checks them itself, listing every
+that the config cannot express (`ConfigOrdersRuleset` in place of `ConfigRuleset` for an Orders game, as `src/DynastyRuleset.php` does). It keeps its numbers in config sections of its own and checks them itself, listing every
 problem and throwing `InvalidRulesetException`, as `src/CornerKingsRuleset.php` does for `corner`. The checks cover each
 rule worked out by hand with known dice, and that bad values in the section are refused. A rule the engine cannot support
 without a change goes into [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md), with the package that waits on it.
@@ -152,10 +154,11 @@ and work one pool's shares by hand with `groupSplit()`.
 
 - **Name.** 2 to 32 lower-case letters, digits or `_`, starting with a letter, and the folder's name. The class is in the
   namespace `RealmForge\Modules\<Name>`.
-- **`module.json`.** `"api": 2`, `class`, `version` (`0.1.0-dev` until the first release), `author`, `license`, `title`, a
+- **`module.json`.** `"api": 2`, `class`, `version` (`0.1.0-dev` until the first release), `engine` (the range it was tested
+  on, written as a ruleset's is; RealmForge 0.7 and later refuse a module without one), `author`, `license`, `title`, a
   `description` and a `category` (which the admin's Modules page groups by), `families` (`["empire"]`, or `["*"]` for a
   module in `modules/all/`), `rulesets` (`["*"]` unless it is for given games), the `hooks` and the `settings`. The
-  manifest has no engine range, so the README says which RealmForge version the module needs.
+  README's Engine row names the lowest RealmForge version the module needs.
 - **A ruleset entry.** A module that works only with a `modules.<name>` entry in the ruleset (limits, a resource, host
   rights) says `"needs_ruleset_entry": true`, so it is not loaded in a game whose ruleset has no entry. Its README shows the
   entry, and the ruleset that offers it carries the entry (`sovereign` has one for the lottery). The checks cover the
@@ -163,8 +166,8 @@ and work one pool's shares by hand with `groupSplit()`.
 - **Tables.** A module's migrations only create, change and fill its own tables, named `mod_<name>_...`.
 - **Pictures** are optional: `images` in `module.json`, the files in `assets/` (PNG, JPEG, WebP or GIF, never SVG; at
   most 512 KB and 1024 px, 2400 px for a banner), shown with `$modImg->tag()` or `$this->module->image()`. They are
-  generated like a ruleset's and never from an original game's art, and the README names an engine of at least
-  RealmForge 0.5, when module pictures came in. They keep to the modules' shared neutral style, since a module shows up in every ruleset of its family, and their prompts go in `docs/images/modules.md`.
+  generated like a ruleset's and never from an original game's art. They keep to the modules' shared neutral style, since a
+  module shows up in every ruleset of its family, and their prompts go in `docs/images/modules.md`.
 - **Checks.** `tests/<family>/<name>.php` runs the manifest through the engine's own checker (no problems), the rules on
   their own, and a module that keeps data in a game on a throw-away database. That part needs
   `RF_TEST_DB_HOST`, `RF_TEST_DB_PORT`, `RF_TEST_DB_USER` and `RF_TEST_DB_PASS` (an account that may create databases named

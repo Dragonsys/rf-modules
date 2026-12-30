@@ -2,7 +2,7 @@
     "key": "glassfalcon",
     "name": "The Glass Falcon",
     "tagline": "Lead a fantasy county, master its spells and hold the gaze of the Glass Falcon.",
-    "version": "0.1.1-dev",
+    "version": "0.2.0",
     "family": "empire",
     "engine": "^0.7 || ^0.8",
     "author": "Dragonsys",

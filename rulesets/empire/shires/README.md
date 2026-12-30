@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `shires` |
-| Version | 0.1.1-dev (0.1.0 is the latest release) |
+| Version | 0.2.0 |
 | Family | empire |
 | Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | Daily turns (a month of 20 days each real day) |
@@ -170,7 +170,7 @@ least. Shires trade goods in deals with no fee.
 ### Colours
 
 The game comes in two colour themes: **Meadow** (cream and meadow green, the default) and **Hearthside** (dark loam
-and spring green). Players pick one on the Preferences page.
+and spring green), and every text colour in both reaches 4.5:1 contrast or better. Players pick one on the Preferences page.
 
 ### Pictures
 
@@ -223,8 +223,9 @@ The Arcadian Legends belongs to its author; this project is not affiliated with 
 
 ## State
 
-Released as 0.1.0, tagged `shires-v0.1.0`. The game is in `config.php` and its class, and it runs on RealmForge 0.7 and
-0.8 (tested against both). It has had simulated rounds with six
+This is version 0.2.0, tagged `shires-v0.2.0`. The game is in `config.php` and its class, and it runs on RealmForge 0.7 and
+0.8 (tested against both); the first release, 0.1.0, also took 0.6, which 0.2.0 drops. The Meadow theme's colours now
+reach 4.5:1 contrast. It has had simulated rounds with six
 computer lords over 42 days on three seeds, which is what set the computer lords' hints, the assault's share, the limits on being hit, the troops' wage and the grain market; the simulation itself
 is not part of the repository. The start, the day model, prices, troops' strength, the harvest, the mines, food, taxes,
 and the first three days' growth and income per head follow the original (the engine rounds food up where the original

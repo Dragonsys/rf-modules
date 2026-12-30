@@ -6,7 +6,7 @@ and a push-your-luck dice duel.*
 | | |
 |---|---|
 | Name | `casino` |
-| Version | 0.1.1-dev (0.1.0 is the latest release) |
+| Version | 0.2.0 |
 | Module API | 2 |
 | Category | Economy (the group it sits in on the admin's Modules page) |
 | Engine | RealmForge 0.7 or later |
@@ -138,7 +138,9 @@ can still be finished.
 
 ## State
 
-This is the first release, 0.1.0, tagged `casino-v0.1.0`, and it is tested on RealmForge 0.7 and 0.8. Its checks are in
+This is version 0.2.0, tagged `casino-v0.2.0`, and it is tested on RealmForge 0.7 and 0.8.
+Its manifest now names the `engine` range that RealmForge 0.7 requires, which the first release, 0.1.0, lacked, and it drops
+0.6. Its checks are in
 `tests/empire/casino.php`: each game's rules worked out by hand with known dice, every game's house edge, and the module
 in a game of Corner Kings on a test database.
 

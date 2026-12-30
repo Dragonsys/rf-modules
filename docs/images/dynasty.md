@@ -1,9 +1,7 @@
 # Once A Day Dynasty: images
 
-What pictures the original had, which RealmForge slots Once A Day Dynasty is likely to use, and prompts to generate
-its own pictures. The ruleset is not built yet (`config.php` holds no game numbers yet, and the Orders family is
-still being built in the engine), so the prompts use provisional keys taken from its README and the first design on
-issue #182.
+What pictures the original had, which RealmForge slots Once A Day Dynasty uses, and the prompts I used to generate its own
+pictures. The keys come from the ruleset's `config.php`, and the design behind them is on issue #182.
 
 ## The original's pictures
 
@@ -19,8 +17,7 @@ Source: https://en.wikipedia.org/wiki/Diplomacy_(game)
 
 ## Where RealmForge shows pictures
 
-The ruleset has no keys yet, so the slots below are the ones I expect it to use. They are decided when it is built.
-The Orders family's own pages (orders and turn reports) are still being built in the engine, so its slots may change.
+The ruleset names these slots in its `config.php`, and the engine's Orders pages (orders and turn reports) show them.
 
 | Slot | Where the engine shows it | Keys |
 |------|---------------------------|------|
@@ -37,13 +34,13 @@ The Orders family's own pages (orders and turn reports) are still being built in
 > logos or watermarks, no borders. Icons on a transparent background, centred, one subject, a clear silhouette that
 > still reads at 32-64 px.
 
-No palette is set in the README, so I chose this one to fit a map of rival dynasties. Sizes: generate icons square
+I chose this palette to fit a map of rival dynasties, and the ruleset's themes (Parchment and Candlelight) carry their own colours. Sizes: generate icons square
 (1024 x 1024) and scale them down to 256 x 256; the logo square, scaled to 512; the banner 3:1 at the size it comes back (about 2172 x 724).
 The engine's limits are 512 KB and 1024 px a side (2400 for the banner), at most 300 images.
 
 ## Prompts
 
-The keys are provisional, and the file names follow the ruleset's keys once it is built.
+The file names follow the ruleset's keys.
 
 ### `logo.webp` — Logo (slot `logo`)
 
@@ -108,7 +105,7 @@ room.
 ## Generated
 
 The logo, banner, banner unit and five terrain tiles were generated on 2026-12-25 and sit in the package's `assets/`,
-with the favicon made from the logo. The config names all of them: the logo, banner and favicon, the banner unit and the five
+with the favicon scaled down from the logo. The config names all of them: the logo, banner and favicon, the banner unit and the five
 terrain tiles, which the map draws. The three scenes wait for a page that shows them.
 
 ## Later

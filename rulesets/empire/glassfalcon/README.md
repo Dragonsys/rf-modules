@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `glassfalcon` |
-| Version | 0.1.1-dev (0.1.0 is the latest release) |
+| Version | 0.2.0 |
 | Family | empire |
 | Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | Daily turns (8 a day, each one a month) |
@@ -263,8 +263,8 @@ Software.
 
 ## State
 
-This is version 0.1.0, the first release, tagged `glassfalcon-v0.1.0`. The game lives in `config.php` and its class, and
-it loads on RealmForge 0.7 and 0.8 (I checked it against the 0.7.0 release and the 0.8.0-dev branch). It has had
+This is version 0.2.0, tagged `glassfalcon-v0.2.0`. The game lives in `config.php` and its class, and it loads on
+RealmForge 0.7 and 0.8. The first release, 0.1.0, also took 0.6, which 0.2.0 drops. It has had
 simulated rounds with computer rulers but no round with real players yet, so the numbers may change, including the group
 attacks' window, size and share.
 

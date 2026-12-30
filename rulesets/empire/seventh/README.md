@@ -7,7 +7,7 @@
 | Key | `seventh` |
 | Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.7` (0.7.x) |
+| Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | Daily turns |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -174,8 +174,8 @@ project is not affiliated with or endorsed by Randy Schad or ArenaSoft.
 
 ## State
 
-Released as 0.1.0, tagged `seventh-v0.1.0`. The game lives in `config.php` and its class, and it needs RealmForge 0.7:
-the final battle in the last days (`round.end.days_left`) is new there, and 0.6 refuses a config that has it. Simulated
+Released as 0.1.0, tagged `seventh-v0.1.0`. The game lives in `config.php` and its class, and it runs on RealmForge 0.7 and 0.8:
+the final battle in the last days (`round.end.days_left`) arrived with 0.7. Simulated
 rounds of six computer gods tuned the computer players: after 42 days the gods are still level (the best has about a
 fifth of all the followers), and the game refuses about one move in thirty, none of them because of the final battle,
 which the gods outside it leave to the two fighting it. It hasn't had a round with people yet, so the numbers may still
@@ -194,7 +194,7 @@ the game who is left (after a fall, and every day in the round's last days), the
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.7`: 0.7.x).
+   (`^0.7 || ^0.8`: 0.7.x or 0.8.x).
 2. Copy this folder to `rulesets/seventh/` on your server.
 3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
@@ -208,7 +208,7 @@ format and every config section.
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number: the clock, the stores, the actions, the round, the two themes, the pictures, and the `seventh` section with the miracles' list and every number of the gods' own rules |
 | `src/SeventhRuleset.php` | The rules of its own: resting, devising and forgetting, miracles, enemies and allies, working together, respect, banishing and ending, Hell, starting again, late joiners, the final battle, and a check of the `seventh` section |
-| `src/SeventhStrategy.php` | How a computer god plays (computer gods need RealmForge 0.6 or later, and this ruleset needs 0.7): devising, allies, enemies, respect, miracles, banishing and ending, never one that could end the round |
+| `src/SeventhStrategy.php` | How a computer god plays (computer gods are a RealmForge feature, and this ruleset needs 0.7 or later): devising, allies, enemies, respect, miracles, banishing and ending, never one that could end the round |
 | `lang/en.php` | The game's wording, with the names of the 25 miracles |
 | `views/empire/show.php` | The God page |
 | `views/empire/actions-actions.php` | The Heavens page |

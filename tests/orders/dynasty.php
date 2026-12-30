@@ -55,7 +55,7 @@ check('package has no problems', Rulesets::problems($dir)['dynasty'] ?? [], []);
 check('it is an Orders game', Rulesets::family('dynasty', $dir), 'orders');
 $manifest = json_decode((string)file_get_contents("$dir/dynasty/ruleset.json"), true);
 check('the manifest', [$manifest['key'], $manifest['name'], $manifest['engine'], $manifest['class']],
-    ['dynasty', 'Once A Day Dynasty', '^0.7', 'DynastyRuleset']);
+    ['dynasty', 'Once A Day Dynasty', '^0.7 || ^0.8', 'DynastyRuleset']);
 
 $config = Rulesets::load('dynasty', $dir);
 $schema = new OrdersRulesetSchema();

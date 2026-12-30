@@ -7,7 +7,7 @@
 | Key | `glassfalcon` |
 | Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.6 \|\| ^0.7` |
+| Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | Daily turns (8 a day, each one a month) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -264,7 +264,7 @@ Software.
 ## State
 
 This is version 0.1.0, the first release, tagged `glassfalcon-v0.1.0`. The game lives in `config.php` and its class, and
-it loads on RealmForge 0.6 and 0.7 (I checked it against the 0.6.0 release and the 0.7.0-dev branch). It has had
+it loads on RealmForge 0.7 and 0.8 (I checked it against the 0.7.0 release and the 0.8.0-dev branch). It has had
 simulated rounds with computer rulers but no round with real players yet, so the numbers may change, including the group
 attacks' window, size and share.
 
@@ -272,12 +272,9 @@ The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blo
 
 ## Installing
 
-1. Check that your RealmForge version fits the manifest's `engine` range (`^0.6 || ^0.7`, so 0.6.x or 0.7.x).
+1. Check that your RealmForge version fits the manifest's `engine` range (`^0.7 || ^0.8`, so 0.7.x or 0.8.x).
 2. Copy this folder to `rulesets/glassfalcon/` on your server.
-3. On RealmForge 0.6 only, add the tested-version entry for `glassfalcon-v0.1.0`, which the release notes list, to
-   `config/rulesets.php`, or turn off **Install or switch to only rulesets whose files match a tested version** in
-   Settings while you try a changed copy. From 0.7 the manifest alone decides, so there is nothing to add.
-4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
+3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package
 format and every config section.

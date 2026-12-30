@@ -6,7 +6,7 @@ character RPGs (Saga) and space trading (Traders) planned. The engine ships with
 the extra modules live here, each package versioned and released on its own.
 
 Every ruleset of the four families is here. The six empire games are built and released, each as version 0.1.0, and
-they run on RealmForge's current engine. The Orders game, Once A Day Dynasty, is built and waits for RealmForge 0.7 and a
+they run on RealmForge's current engine. The Orders game, Once A Day Dynasty, is built for RealmForge 0.7 and waits for a
 release of its own. The Saga and Traders rulesets hold only their identity until RealmForge has those families. The four
 modules are released too, each as version 0.1.0.
 
@@ -23,8 +23,8 @@ modules are released too, each as version 0.1.0.
 | `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns | Released, 0.1.0 |
 | `seventh` | Seventh Day | Optional: young gods competing for followers | Daily turns | Released, 0.1.0 |
 
-Five of the six run on RealmForge 0.6 and 0.7. Seventh Day needs 0.7, which is not out yet, because it uses a few
-things the engine added after 0.6.0 (they are listed in [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md)).
+All six run on RealmForge 0.7 and 0.8. Seventh Day needs 0.7 at least, because it uses a few things the engine
+added after 0.6.0 (they are listed in [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md)).
 
 ### Orders (sealed-order games)
 
@@ -65,15 +65,15 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
-| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the footer or the top bar, as the admin chooses | RealmForge 0.6 (module API 2) | Released, 0.1.0 |
+| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the footer or the top bar, as the admin chooses | RealmForge 0.7 (module API 2) | Released, 0.1.0 |
 
 ### Empire
 
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
-| `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.6 (module API 2) | Released, 0.1.0 |
-| `casino` | Six games against the house, cash only and with a top bet: blackjack, dice blackjack, craps, roulette, slots and a dice duel; a game turns it on with a `modules.casino` entry, as `cornerkings` does | RealmForge 0.6 (module API 2) | Released, 0.1.0 |
-| `moneylender` | Loans against what an empire is worth, with daily interest and collection, and a vault that attacks and thieves cannot reach; a game turns it on with a `modules.moneylender` entry, as `baronies` does | RealmForge 0.6 (module API 2) | Released, 0.1.0 |
+| `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.7 (module API 2) | Released, 0.1.0 |
+| `casino` | Six games against the house, cash only and with a top bet: blackjack, dice blackjack, craps, roulette, slots and a dice duel; a game turns it on with a `modules.casino` entry, as `cornerkings` does | RealmForge 0.7 (module API 2) | Released, 0.1.0 |
+| `moneylender` | Loans against what an empire is worth, with daily interest and collection, and a vault that attacks and thieves cannot reach; a game turns it on with a `modules.moneylender` entry, as `baronies` does | RealmForge 0.7 (module API 2) | Released, 0.1.0 |
 
 ## Layout
 
@@ -116,9 +116,7 @@ the modules' pictures.
    `api` in `module.json`).
 2. Copy the package folder into your RealmForge server, without its family or game folder: `rulesets/<key>/` or
    `modules/<name>/`.
-3. On RealmForge 0.6 only, add the release's tested-version entry to `config/rulesets.php` or `config/modules.php`;
-   each 0.1.0 release lists it. From 0.7 the manifest alone decides whether a package fits, so there is nothing to add.
-4. Rulesets: install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
+3. Rulesets: install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
    Modules: install and switch it on from the **Modules** page.
 
 ## Versions and releases

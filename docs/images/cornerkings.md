@@ -46,7 +46,7 @@ Put this block in front of every prompt:
 Sizes: I generate icons square (1024 x 1024) and scale them down to 256 x 256, and the logo square, scaled to 512 (and
 to a 256 px PNG for the favicon). The banner is generated wide and cropped to 3:1 at its full width. The engine's limits
 are 512 KB and 1024 px a side (2400 for the banner), at most 300 images. This ruleset needs 4 pictures: the banner and
-3 square ones, plus the favicon made from the logo.
+3 square ones, plus the favicon scaled from the logo.
 
 ## Prompts
 

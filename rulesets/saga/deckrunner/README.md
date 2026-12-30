@@ -7,7 +7,7 @@
 | Key | `deckrunner` |
 | Version | 0.1.0-dev |
 | Family | saga |
-| Engine | RealmForge `^0.6 \|\| ^0.7` |
+| Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | Daily turns |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -41,7 +41,7 @@ build.
 
 Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are the same as for every
 ruleset: check that the engine version falls inside the manifest's `engine` range, copy this folder to
-`rulesets/deckrunner/` on your server, add the release's tested-version entry to `config/rulesets.php`, and install a
+`rulesets/deckrunner/` on your server, and install a
 new server with it.
 
 ## Files

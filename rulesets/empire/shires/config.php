@@ -343,7 +343,7 @@ return [
     'theme' => ['font' => 'humanist'],
     'themes' => [
         'meadow' => ['colors' => ['bg' => '#f3f0e3', 'panel' => '#fcfaf2', 'line' => '#d3ccb2', 'text' => '#2a2a1e',
-            'muted' => '#6b6750', 'accent' => '#4f7a2e', 'ok' => '#3d7a35', 'bad' => '#a8392a', 'warn' => '#8f6a10']],
+            'muted' => '#6b6750', 'accent' => '#4d762d', 'ok' => '#3d7a35', 'bad' => '#a8392a', 'warn' => '#89660f']],
         'hearthside' => ['colors' => ['bg' => '#1a1a12', 'panel' => '#26261b', 'line' => '#43412e', 'text' => '#ece7d2',
             'muted' => '#aaa48a', 'accent' => '#a9c96a', 'ok' => '#8fcf7a', 'bad' => '#e27a62', 'warn' => '#e3bd5c']],
     ],

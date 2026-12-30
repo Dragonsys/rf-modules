@@ -61,6 +61,26 @@ function unfilledPlaceholders(string $engine, string $rulesetLang): array
 }
 
 /**
+ * The engine's lines that speak of a realm (lang/engine/en.php) and that a ruleset leaves as they are, for a game whose
+ * players don't rule a realm. From RealmForge 0.7 (#369) every such line on the Empire pages is a key a ruleset can
+ * reword, so a new one in the engine shows up here too.
+ *
+ * @return list<string> the keys still worded with "realm"
+ */
+function realmLinesLeft(string $engine, string $rulesetLang): array
+{
+    $theirs = require "$engine/lang/engine/en.php";
+    $ours = require $rulesetLang;
+    $out = [];
+    foreach ($theirs as $key => $line) {
+        if (preg_match('/\\brealms?\\b/i', $ours[$key] ?? $line)) {
+            $out[] = $key;
+        }
+    }
+    return $out;
+}
+
+/**
  * Where a ruleset's standing modifiers come from must add up: for every modifier any source lists, its parts multiply
  * to modifier() (or, for a bonus, a `+` name, add up to bonus()). Use a state with no timed effects or treaties, whose
  * parts the engine lists itself.
@@ -172,10 +192,23 @@ function namesWork(string $engine, string $key, string $rulesetLang, array $want
     return $out;
 }
 
+/** The WCAG 2 contrast ratio of two #rrggbb colours, from 1 (the same) to 21 (black on white). */
+function contrastRatio(string $a, string $b): float
+{
+    $luminance = static function (string $hex): float {
+        $c = array_map(static fn(string $h): float => hexdec($h) / 255, str_split(substr($hex, 1), 2));
+        $c = array_map(static fn(float $v): float => $v <= 0.03928 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4, $c);
+        return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2];
+    };
+    [$x, $y] = [$luminance($a), $luminance($b)];
+    return (max($x, $y) + 0.05) / (min($x, $y) + 0.05);
+}
+
 /**
  * What is wrong with a ruleset's colour themes (RealmForge 0.4): each theme must set all nine colours, with the font and
- * default given as "key:font key:font / default", and have a name in the ruleset's lang file. Empty before 0.4, where
- * a ruleset has no themes for the engine to read.
+ * default given as "key:font key:font / default", have a name in the ruleset's lang file, and draw its text, muted,
+ * accent, ok, bad and warn colours at 4.5:1 or better on both its page and its panels. Empty before 0.4, where a
+ * ruleset has no themes for the engine to read.
  *
  * @return list<string>
  */
@@ -197,6 +230,15 @@ function themeProblems(object $ruleset, string $rulesetLang, string $want): arra
         }
         if (!isset($lang["theme.$key"])) {
             $out[] = "$key has no name (theme.$key)";
+        }
+        // every colour that text is drawn in must read at 4.5:1 (WCAG AA) on the page and on the panels
+        foreach (['text', 'muted', 'accent', 'ok', 'bad', 'warn'] as $colour) {
+            foreach (['bg', 'panel'] as $ground) {
+                $ratio = contrastRatio($def['colors'][$colour] ?? '#000000', $def['colors'][$ground] ?? '#ffffff');
+                if ($ratio < 4.5) {
+                    $out[] = sprintf('%s.%s on %s reads at only %.2f:1', $key, $colour, $ground, $ratio);
+                }
+            }
         }
     }
     $summary = implode(' ', $got) . ' / ' . $themes->defaultKey();
@@ -239,4 +281,52 @@ function pictureChecks(object $ruleset, string $key, string $dir, array $section
         'land_types' => 'landTypes'];
     check('a picture for every key', array_map(static fn (string $s): array => array_keys($img[$s]), array_keys($sections)),
         array_map(static fn (string $m): array => array_keys($ruleset->$m()), array_values($sections)));
+}
+
+/**
+ * The rulesets a server may take on, and what is wrong with the rest (Rulesets::offered()). Engines before 0.7 also ask
+ * whether the files match a tested version, which these checks turn off; from 0.7 only the folder counts.
+ * @return array{0:array<string,array<string,mixed>>,1:array<string,list<string>>}
+ */
+function offeredRulesets(string $dir): array
+{
+    $old = (new ReflectionMethod(\RealmForge\Core\Rulesets::class, 'offered'))->getNumberOfParameters() > 1;
+    return $old ? \RealmForge\Core\Rulesets::offered(false, [], $dir) : \RealmForge\Core\Rulesets::offered($dir);
+}
+
+/** The key of the engine's own ruleset, which builds the test database's schema: hearthvale from 0.7, demo before. */
+function schemaKey(string $engine): string
+{
+    return is_dir("$engine/rulesets/hearthvale") ? 'hearthvale' : 'demo';
+}
+
+/**
+ * A throw-away game database for a module's checks, built with the engine's own schema, kept away from the engine
+ * checkout's local settings and dropped when the run ends. With no test database set up, the run ends here as skipped.
+ * $extra goes over the loaded config (a modules folder, say). Needs the engine's tests/php/DbTestCase.php loaded.
+ * @param array<string,mixed> $extra
+ * @return array{0:array<string,mixed>,1:\RealmForge\Core\Database} the config and the database
+ */
+function testDatabase(string $engine, string $ruleset, array $extra = []): array
+{
+    $server = \RealmForge\Tests\DbTestCase::serverSettings();
+    $name = $server === null ? ['skip' => 'database checks need RF_TEST_DB_USER (and RF_TEST_DB_HOST, RF_TEST_DB_PORT, RF_TEST_DB_PASS)']
+        : \RealmForge\Tests\DbTestCase::createDatabase();
+    if (is_array($name)) {
+        echo 'skipped: ' . $name['skip'] . "\n";
+        if (getenv('RF_TEST_DB_REQUIRED') !== false) {
+            check('a test database is available (RF_TEST_DB_REQUIRED is set)', false, true);
+        }
+        finish();
+    }
+    register_shutdown_function(static fn() => \RealmForge\Tests\DbTestCase::dropDatabase($name));
+    putenv('REALMFORGE_LOCAL_CONFIG=' . sys_get_temp_dir() . '/realmforge_test_no_local_config.php');
+    putenv('REALMFORGE_SETUP_KEEP=1');
+    $config = \RealmForge\Core\Config::load();
+    $config['database'] = $server + ['database' => $name, 'configured' => true];
+    $config['game']['ruleset'] = $ruleset;
+    $config = $extra + $config;
+    $db = new \RealmForge\Core\Database($config);
+    check('test database built', (new \RealmForge\Services\Migrator($db, schemaKey($engine)))->migrate()['success'], true);
+    return [$config, $db];
 }

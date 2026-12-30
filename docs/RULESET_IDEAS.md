@@ -2,6 +2,7 @@
 
 Games that could become RealmForge add-ons later, beyond the rulesets already planned in RealmForge's
 [REALMFORGE_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md) (empire),
+[ORDERS_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/ORDERS_PLAN.md) (sealed orders),
 [SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md) (character RPGs) and
 [TRADERS_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md) (space trading). Nothing here
 is scheduled. An idea moves into one of those plans when I decide to build it.
@@ -12,7 +13,7 @@ covers the code, which we don't copy. Where no original can be studied, a game h
 premise, and its README says so instead of "Based on". Games I looked at and set aside are in
 [RULED_OUT.md](RULED_OUT.md), with the reason and the kind of framework that would suit them.
 
-Last reviewed 2026-12-24. After the table come game families that RealmForge doesn't have yet, feature ideas for the
+Last reviewed 2026-12-29. After the table come game families that RealmForge doesn't have yet, feature ideas for the
 RPG and Traders families, and then what a world built as data, as in LORD II, would look like in RealmForge.
 
 ## The ideas
@@ -23,7 +24,7 @@ RPG and Traders families, and then what a world built as data, as in LORD II, wo
 | Space Merchant Realms | traders | [Space Merchant Realms](https://www.smrealms.de/) | yes, [smrealms/smr](https://github.com/smrealms/smr), AGPL-3.0, active | trade routes between ports, races with their own ships, gangs holding planets, alliances and fleets, a universe generator for new games | its own ruleset, or modes of `traders` (see below) |
 | Dark Galaxy | empire, on a map | *Dark Galaxy*, as carried on by [Infinite Conflict](https://www.infiniteconflict.com/) | no (the game is online only); [dgro](https://sourceforge.net/p/dgro), a public-domain copy of the old Dark Galaxy, is unchecked | one turn an hour over 90-day rounds; worlds on a hex map of systems, up to about 100 each with their own queues; fleets that travel turn by turn; a research tree; combat with no luck; alliances timing landings on one turn | its own ruleset; many numbers will be my own |
 | Deep Space: Eternal Conflict | empire, on a map | [Deep Space](https://universes.deep-space.app/), an OGame-style game | no | planets, research and ships in the OGame style | a mode of the Dark Galaxy ruleset |
-| Once A Day Dynasty | empire | [Once A Day Dynasty](https://onceadaydynasty.com/) | no | one turn a day, each a year; orders sealed during the day and resolved for everyone at midnight; a regent plays for you when you're away | a turn mode for any empire ruleset first |
+| Once A Day Dynasty | orders | [Once A Day Dynasty](https://onceadaydynasty.com/) | no | one turn a day, each a year; orders sealed during the day and resolved for everyone at midnight; a regent plays for you when you're away | built: the sealed-orders idea became `dynasty`, a ruleset of its own in the Orders family (see below) |
 | Imperia Borealis | empire | [Imperia Borealis](https://dev.apparatengames.com) (Visby Wild Crew AB) | no | a medieval estate with a running economy; parishes on a map that alliances conquer; three-month seasons | a mode of `shires`, or a new design |
 | Solarister and Torn | traders (Solarister), saga (Torn) | [Solarister](https://solarister.com/), which is inspired by [Torn](https://www.torn.com/) | no | Solarister: hauling between planets in real time (Earth to Mars 80 minutes), contracts, police checks, pirates, a daily dungeon. Torn: a crime RPG | Solarister as a mode of `traders`; Torn as a later saga idea |
 | Dragon Knight | saga | *Dragon Warrior* (NES), as remade by [Dragon Knight](https://github.com/renderse7en/dragon-knight) | yes, MIT, abandoned in 2006 | explore, fight, heal, towns and spells, kept small | a mode of `wyrmhaven`, or a starter ruleset |
@@ -63,9 +64,6 @@ mode.
 
 **Better as empire modes or modules:**
 
-- **Once A Day Dynasty**'s sealed orders resolved at midnight is a turn model more than a game: a "one turn a day,
-  resolved together" mode that `sovereign` (a year a turn) or `glassfalcon` could offer. It can become its own
-  ruleset later.
 - **Imperia Borealis**'s parishes held by alliances fit `shires` as a mode: a map of parishes that alliances fight
   over.
 - **OpenDominion**'s realms (players grouped, a monarch, wars between realms) could be a module any empire ruleset
@@ -82,6 +80,8 @@ mode.
 
 **Rulesets already built or planned:**
 
+- **`dynasty`** (Once A Day Dynasty) → sealed orders settled together at a fixed hour turned out to be a family, not a turn
+  mode of an empire ruleset, so it is the first game of Orders. It was built on RealmForge 0.7.0.
 - **`frontier`** (Planets: TEOS) → a mode of `starlane`; TRADERS_PLAN.md already leaves that open.
 - **Dragon Knight**, if done, → a mode of `wyrmhaven` (a smaller, classic dragon quest), not its own ruleset.
 - **`baronies` and `sovereign`** (Barren Realms Elite and Solar Realms Elite, by the same author) share a design but
@@ -92,15 +92,16 @@ mode.
 
 ## Possible new families
 
-RealmForge plans three engine families: empire, saga and traders. Most games still fit one of them: crime and
-energy RPGs (Torn, Vampire Wars) and idle or creature-raising games (Dagen Life) are Saga; markets of goods are
-Traders; farm and town builders are Empire. These three kinds of game would each need a family of their own. None is
-planned; each would get its own plan in RealmForge, as Saga and Traders did, if I decide to build it.
+RealmForge has the empire family and, since 0.7.0, the Orders family (sealed orders settled together, where Once A Day
+Dynasty was the first game), and it plans saga and traders. Most games still fit one of them: crime and energy RPGs (Torn,
+Vampire Wars) and idle or creature-raising games (Dagen Life) are Saga; markets of goods are Traders; farm and town
+builders are Empire; play-by-mail games such as *Diplomacy* and *VGA Planets* are Orders. The two kinds of game below would
+each need a family of their own. None is planned; each would get its own plan in RealmForge, as Saga and Traders did, if I
+decide to build it.
 
 | Family | What it is | Games of the kind | Why it fits RealmForge | What would be new |
 |--------|------------|-------------------|------------------------|-------------------|
 | Manager | Run a sports club: a squad of players with skills that grow with training and age, a youth team, transfers bought and sold between players, a ground and its income, and matches the server plays out a few times a week in leagues with promotion and relegation | online football managers such as *Hattrick*, and managers for other sports | A visit or two a day to set the line-up and training, then the results at a set hour. A league season is a round, and a season's table goes to the Hall of Fame | Simulating a match from two line-ups and tactics; leagues and divisions with fixtures, promotion and relegation; a squad of many people for each player; a transfer market with bids and deadlines |
-| Orders | Everyone writes sealed orders for their units on a map during the day, and the server resolves them all together at a fixed hour, so no one gains from logging in first | the play-by-mail tradition: *Diplomacy*, *Atlantis*, *Olympia*, *VGA Planets* | One turn a day fits short sessions best of all. The 0.5.0 map, rounds and news already exist, and the empire family's daily run already happens at a fixed hour | Orders written per unit and kept until the turn is resolved; moves that clash or bounce, resolved all at once; a turn report for each player; a deadline, with idle players' units holding still. Once A Day Dynasty's sealed orders (above) is a small step towards it |
 | Tabletop | Turn-based board and card games played in matches: each player moves when they log in, and a match lasts days. Many matches run at once, with ladders and tournaments | correspondence chess and other board games by mail, and asynchronous card duels | Each move is one short visit, and the engine's accounts, messages, ranking and seasons carry over | A match as the unit of play instead of a round-long world; a rules engine for each game; turns between two or a few players; matchmaking, ladders and tournaments. Its fit is the weakest of the three |
 
 ## Feature ideas for the RPG and Traders families

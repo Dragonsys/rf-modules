@@ -86,7 +86,7 @@ foreach (['empire', 'saga', 'traders'] as $family) {
 }
 $manifest = json_decode((string)file_get_contents("$modules/staff/module.json"), true);
 check('manifest names the module', [$manifest['name'], $manifest['class'], $manifest['author'], $manifest['license'], $manifest['version']],
-    ['staff', 'Staff', 'Dragonsys', 'CC BY-NC-SA 4.0', '0.1.0']);
+    ['staff', 'Staff', 'Dragonsys', 'CC BY-NC-SA 4.0', '0.2.0']);
 check('manifest works in every family and ruleset', [$manifest['families'], $manifest['rulesets']], [['*'], ['*']]);
 check('manifest groups it under Community on the admin\'s Modules page', $manifest['category'] ?? null, 'Community');
 check('manifest uses module API 2 (footer links, the choice setting) and needs no ruleset entry',
@@ -128,27 +128,7 @@ foreach (['TestCase', 'DbTestCase'] as $helper) {
     require_once "$engine/tests/php/$helper.php";
 }
 
-$server = DbTestCase::serverSettings();
-$name = $server === null ? ['skip' => 'database checks need RF_TEST_DB_USER (and RF_TEST_DB_HOST, RF_TEST_DB_PORT, RF_TEST_DB_PASS)']
-    : DbTestCase::createDatabase();
-if (is_array($name)) {
-    echo 'skipped: ' . $name['skip'] . "\n";
-    if (getenv('RF_TEST_DB_REQUIRED') !== false) {
-        check('a test database is available (RF_TEST_DB_REQUIRED is set)', false, true);
-    }
-    finish();
-}
-register_shutdown_function(static fn() => DbTestCase::dropDatabase($name));
-
-// Keep the checks away from the engine checkout's own local settings
-putenv('REALMFORGE_LOCAL_CONFIG=' . sys_get_temp_dir() . '/realmforge_test_no_local_config.php');
-putenv('REALMFORGE_SETUP_KEEP=1');
-$config = Config::load();
-$config['database'] = $server + ['database' => $name, 'configured' => true];
-$config['game']['ruleset'] = 'sovereign';
-$config['modules'] = ['dir' => $modules, 'verify' => false];
-$db = new Database($config);
-check('test database built', (new Migrator($db, 'demo'))->migrate()['success'], true);
+[$config, $db] = testDatabase($engine, 'sovereign', ['modules' => ['dir' => $modules, 'verify' => false]]);
 
 $game = new Game($db, EmpireFamily::ruleset('sovereign', $dir), $config, $clock);
 foreach (['alice', 'bob', 'Carol Jones'] as $who) {
@@ -372,6 +352,6 @@ check('an empty list says so', str_contains($request('GET', '/m/staff')[1], 'No 
 // Remove the module and drop its table
 $moduleList->disable('staff');
 $moduleList->uninstall('staff', false);
-check('removing the module drops its table', (int)$db->fetchValue("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = :d AND table_name = 'mod_staff_members'", ['d' => $name]), 0);
+check('removing the module drops its table', (int)$db->fetchValue("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = :d AND table_name = 'mod_staff_members'", ['d' => $config['database']['database']]), 0);
 
 finish();

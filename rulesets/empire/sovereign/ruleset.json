@@ -2,9 +2,9 @@
     "key": "sovereign",
     "name": "Sovereign Stars",
     "tagline": "Settle planets, run a star empire and send fleets across the void.",
-    "version": "0.1.1-dev",
+    "version": "0.2.0",
     "family": "empire",
-    "engine": "^0.6 || ^0.7",
+    "engine": "^0.7 || ^0.8",
     "author": "Dragonsys",
     "license": "CC BY-NC-SA 4.0",
     "class": "SovereignRuleset"

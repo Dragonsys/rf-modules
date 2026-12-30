@@ -371,8 +371,8 @@ check('no old hiring lines left', array_values(array_filter(array_keys($lang), s
 // The wording uses only the placeholders the engine fills
 check('placeholders filled', unfilledPlaceholders($engine, "$dir/glassfalcon/lang/en.php"), []);
 
-[$ok, $why] = Rulesets::offered(false, [], $dir);
-check('offered with verify off', in_array('glassfalcon', array_keys($ok), true), true);
+[$ok, $why] = offeredRulesets($dir);
+check('offered to a server', in_array('glassfalcon', array_keys($ok), true), true);
 // Bonuses in force: dwarves build free (listed under their race) and lore cuts upkeep; every modifier's parts
 // multiply to its total.
 $d = $r->newEmpire(['race' => 'dwarf']);

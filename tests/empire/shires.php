@@ -226,8 +226,8 @@ check('bad names refused', refused($c), ["the action 'plough' is not in actions"
 // The wording uses only the placeholders the engine fills
 check('placeholders filled', unfilledPlaceholders($engine, "$dir/shires/lang/en.php"), []);
 
-[$ok, $why] = Rulesets::offered(false, [], $dir);
-check('offered with verify off', in_array('shires', array_keys($ok), true), true);
+[$ok, $why] = offeredRulesets($dir);
+check('offered to a server', in_array('shires', array_keys($ok), true), true);
 // Bonuses in force: the shire's standing rules are listed (not its workdays), and every modifier's parts multiply
 // to its total. A 25% tax, 80% morale, 5 keeps, and learning in building and the armoury.
 $bonus = sourcesAddUp($r, $s->with(['taxRate' => 25, 'buildings' => ['keep' => 5] + $s->buildings,

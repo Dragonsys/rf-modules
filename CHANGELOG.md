@@ -1,8 +1,41 @@
 # Changelog
 
 Each package here is versioned and released on its own, with a tag of the form `<key>-v<version>`. This file keeps
-every release in one place, newest first, and each GitHub release carries the same notes along with the package's
-tested-version entry.
+every release in one place, newest first, and each GitHub release carries the same notes. The 0.1.0 releases
+also list each package's tested-version entry, which only RealmForge 0.6 needs; RealmForge 0.7 keeps no such list, so
+later releases have none.
+
+## 2026-12-29: Once A Day Dynasty and the empire rulesets, for RealmForge 0.7
+
+RealmForge 0.7.0 is out, and these go out with it, all tested on 0.7 and 0.8. Once A Day Dynasty is the first game of
+the Orders family. The five empire rulesets that still took RealmForge 0.6 now take only 0.7 and 0.8, which breaks a 0.6
+server, so they move to 0.2.0; Seventh Day already needed 0.7 and gets its fixes as 0.1.1. None of these releases lists a
+tested-version entry, since RealmForge 0.7 keeps no such list.
+
+- **Once A Day Dynasty** (`dynasty-v0.1.0`). Five dynasties fight over the holdfasts of a kingdom of 52 provinces. Each
+  writes a sealed order for every banner it has (hold, move or support, even a rival's), and at 20:00 UTC all the orders
+  are settled at once. Every fourth turn a reckoning sets a dynasty's banners against the holdfasts it claims, and it
+  raises or disbands the difference. The first dynasty to claim more than three fifths of the holdfasts in play (two or
+  three seats taken) or more than half (four or five) takes the crown, and nobody can take it while fewer than two
+  dynasties play. Computer dynasties raise, disband and go for the holdfasts like a person would, and the map tints each
+  claimed holdfast in its dynasty's colour. It has two themes, Parchment and Candlelight.
+- **Seventh Day** (`seventh-v0.1.1`). A new god now gets a news line of its own, the founding page, the notices and the
+  home page use the game's own words where the engine would have said "realm", and it runs on the released RealmForge
+  0.7.0 instead of a build of the `dev` branch. Its engine range gained 0.8.
+- **Ashen Baronies** (`baronies-v0.2.0`), **The Glass Falcon** (`glassfalcon-v0.2.0`) and **Sovereign Stars**
+  (`sovereign-v0.2.0`). No change to the games: they take RealmForge 0.7 and 0.8 and drop 0.6.
+- **Corner Kings** (`cornerkings-v0.2.0`). The Daylight theme's colours now reach 4.5:1 contrast, and the founding page,
+  the notes and the home page speak of the street where the engine would have said "realm". It drops 0.6 like the others.
+- **Shires of Arcady** (`shires-v0.2.0`). The Meadow theme's colours now reach 4.5:1 contrast, and it drops 0.6.
+
+## 2026-12-29: the four modules, 0.2.0
+
+RealmForge 0.7 refuses a module whose manifest names no engine range, and the 0.1.0 modules have none, so 0.7 would not
+load them. Each module's `module.json` now says `^0.7 || ^0.8`, which also drops RealmForge 0.6. The modules themselves
+are unchanged, and they are tested on 0.7 and 0.8.
+
+- **Staff list** (`staff-v0.2.0`), **Casino** (`casino-v0.2.0`), **Pick-five lottery** (`lottery-v0.2.0`) and
+  **Moneylender** (`moneylender-v0.2.0`).
 
 ## 2026-12-24: the four modules, 0.1.0
 

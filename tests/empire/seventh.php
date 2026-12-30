@@ -39,7 +39,7 @@ check('package has no problems', Rulesets::problems($dir)['seventh'] ?? [], []);
 // The manifest
 $manifest = json_decode((string)file_get_contents("$dir/seventh/ruleset.json"), true);
 check('manifest', [$manifest['key'], $manifest['name'], $manifest['family'], $manifest['engine'], $manifest['class']],
-    ['seventh', 'Seventh Day', 'empire', '^0.7', 'SeventhRuleset']);
+    ['seventh', 'Seventh Day', 'empire', '^0.7 || ^0.8', 'SeventhRuleset']);
 
 // The clock: ten actions a day at 00:00 UTC, nothing kept, no economy tick
 $clock = DayClock::of($r);
@@ -533,8 +533,12 @@ $has('the engine\'s own sections are still checked', static function (array &$c)
 
 // ---------------------------------------------------------------- its wording
 $lang = require "$dir/seventh/lang/en.php";
+// players are gods, so no engine line may still speak of a realm
+check('no engine line is left speaking of a realm', realmLinesLeft($engine, "$dir/seventh/lang/en.php"), []);
 check('placeholders the engine never fills', unfilledPlaceholders($engine, "$dir/seventh/lang/en.php"), []);
 $missing = [];
+// the engine's news line for a newcomer speaks of a realm, so Seventh Day has its own
+isset($lang['news.founded']) || $missing[] = 'news.founded';
 foreach (array_keys($r->rulesetActions()) as $action) {
     foreach (["action.$action", "hint.$action"] as $k) {
         isset($lang[$k]) || $missing[] = $k;

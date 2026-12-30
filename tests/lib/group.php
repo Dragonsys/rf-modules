@@ -49,7 +49,7 @@ function groupSplit(array $gains, array $strengths, float $share): array
 
 /**
  * The checks every group-attack ruleset shares, for one ruleset: its settings as the engine reads them, the attack types that may
- * be grouped, the manifest's engine range (it takes 0.6.0-dev and a later 0.6, never 0.5), and the settings a ruleset may not
+ * be grouped, the manifest's engine range (it takes 0.7.0-dev, a later 0.7 and 0.8, never 0.6 or 0.9), and the settings a ruleset may not
  * have being refused (a window of no minutes, a share past 1, one member, a type that cannot be grouped, a setting the engine does
  * not know, and a group of nations with no nations).
  *
@@ -63,11 +63,12 @@ function groupSettingChecks(string $key, object $ruleset, string $dir, array $se
     check("group attacks: $key's settings", $ruleset->groupAttacks(), $settings);
     check("group attacks: $key's groupable types", groupService($ruleset)->types(), $types);
     $manifest = json_decode((string)file_get_contents("$dir/$key/ruleset.json"), true);
-    check("engine range: $key takes 0.6.0-dev, a later 0.6 and 0.7, not 0.5 or 0.8", [
-        \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.6.0-dev'), \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.6.4'),
-        \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.5.9'), \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.7.0-dev'),
-        \RealmForge\Core\Rulesets::engineFits($manifest['engine'], '0.8.0'),
-    ], [true, true, false, true, false]);
+    // the range check lives in Core\EngineRange from engine 0.7 (#327), and in Rulesets before it
+    $fits = class_exists(\RealmForge\Core\EngineRange::class)
+        ? static fn(string $version): bool => \RealmForge\Core\EngineRange::fits($manifest['engine'], $version)
+        : static fn(string $version): bool => \RealmForge\Core\Rulesets::engineFits($manifest['engine'], $version);
+    check("engine range: $key takes 0.7.0-dev, a later 0.7 and 0.8, not 0.6 or 0.9",
+        [$fits('0.7.0-dev'), $fits('0.7.4'), $fits('0.6.9'), $fits('0.8.0'), $fits('0.9.0')], [true, true, false, true, false]);
 
     $bad = static function (array $group) use ($key, $dir, $refused): array {
         $c = \RealmForge\Core\Rulesets::load($key, $dir);

@@ -1,14 +1,15 @@
 # RealmForge add-ons
 
 Rulesets and modules for [RealmForge](https://github.com/Dragonsys/realmforge), a PHP engine for browser games in the
-style of the 1990s BBS door games. It runs families of games: empire games now, with sealed-order games (Orders),
-character RPGs (Saga) and space trading (Traders) planned. The engine ships with the Hearthvale ruleset (`hearthvale`) and the example module `chronicle`; the games and
-the extra modules live here, each package versioned and released on its own.
+style of the 1990s BBS door games. It runs families of games: empire games and sealed-order games (Orders) now, with
+character RPGs (Saga) and space trading (Traders) planned. The engine ships with the Hearthvale ruleset (`hearthvale`),
+the Orders demo Reedmere (`reedmere`) and the example module `chronicle`; the games and the extra modules live here,
+each package versioned and released on its own.
 
-Every ruleset of the four families is here. The six empire games are built and released, each as version 0.1.0, and
-they run on RealmForge's current engine. The Orders game, Once A Day Dynasty, is built for RealmForge 0.7 and waits for a
-release of its own. The Saga and Traders rulesets hold only their identity until RealmForge has those families. The four
-modules are released too, each as version 0.1.0.
+Every ruleset of the four families is here. The empire rulesets and the Orders game are built and released: Once A Day
+Dynasty as 0.1.0, Seventh Day as 0.1.1 and the other five empire games as 0.2.0, all of them for RealmForge 0.7 and 0.8.
+The Saga and Traders rulesets hold only their identity until RealmForge has those families. The four modules are released
+too, each as version 0.2.0.
 
 ## Rulesets
 
@@ -16,21 +17,21 @@ modules are released too, each as version 0.1.0.
 
 | Ruleset | Game | Setting | Turn model | State |
 |---------|------|---------|------------|-------|
-| `baronies` | Ashen Baronies | Post-apocalyptic baronies | Daily turns | Released, 0.1.0 |
-| `glassfalcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns | Released, 0.1.0 |
-| `sovereign` | Sovereign Stars | Space empires built on planets | Daily turns | Released, 0.1.0 |
-| `shires` | Shires of Arcady | Medieval shires, where every order costs days of the month | Daily turns | Released, 0.1.0 |
-| `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns | Released, 0.1.0 |
-| `seventh` | Seventh Day | Optional: young gods competing for followers | Daily turns | Released, 0.1.0 |
+| `baronies` | Ashen Baronies | Post-apocalyptic baronies | Daily turns | Released, 0.2.0 |
+| `glassfalcon` | The Glass Falcon | Fantasy counties with races, spells and a daily prize | Daily turns | Released, 0.2.0 |
+| `sovereign` | Sovereign Stars | Space empires built on planets | Daily turns | Released, 0.2.0 |
+| `shires` | Shires of Arcady | Medieval shires, where every order costs days of the month | Daily turns | Released, 0.2.0 |
+| `cornerkings` | Corner Kings | Optional: rival street-food vendors in one city | Daily turns | Released, 0.2.0 |
+| `seventh` | Seventh Day | Optional: young gods competing for followers | Daily turns | Released, 0.1.1 |
 
-All six run on RealmForge 0.7 and 0.8. Seventh Day needs 0.7 at least, because it uses a few things the engine
-added after 0.6.0 (they are listed in [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md)).
+All six run on RealmForge 0.7 and 0.8. Seventh Day has always needed 0.7, because it uses a few things the engine
+added after 0.6.0 (they are listed in [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md)); the others dropped 0.6 in 0.2.0.
 
 ### Orders (sealed-order games)
 
 | Ruleset | Game | Setting | State |
 |---------|------|---------|-------|
-| `dynasty` | Once A Day Dynasty | Rival dynasties sending banners across a kingdom's provinces, one sealed turn a day | Built, not released yet |
+| `dynasty` | Once A Day Dynasty | Rival dynasties sending banners across a kingdom's provinces, one sealed turn a day | Released, 0.1.0 |
 
 ### Saga (character RPGs)
 
@@ -53,7 +54,8 @@ added after 0.6.0 (they are listed in [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANG
 
 Every package is named after its own game, never after the game it is based on. A package not built yet holds only
 its identity, and a server running it shows "being forged". Each ruleset is built on its own branch
-(`feature/<key>`) and released once it is built, as the six empire rulesets were. The design of each game is in RealmForge's plans:
+(`feature/<key>`) and released once it is built, as the six empire rulesets and Once A Day Dynasty were. The design of
+each game is in RealmForge's plans:
 [empire](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md),
 [Orders](https://github.com/Dragonsys/realmforge/blob/dev/docs/ORDERS_PLAN.md),
 [Saga](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md) and
@@ -65,15 +67,15 @@ its identity, and a server running it shows "being forged". Each ruleset is buil
 
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
-| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the footer or the top bar, as the admin chooses | RealmForge 0.7 (module API 2) | Released, 0.1.0 |
+| `staff` | A public staff list: each person's name, role and way to reach them (an in-game message or an address the admin chooses), kept by the admin; it links from the footer or the top bar, as the admin chooses | RealmForge 0.7 and 0.8 (module API 2) | Released, 0.2.0 |
 
 ### Empire
 
 | Module | What it does | Engine | State |
 |--------|--------------|--------|-------|
-| `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.7 (module API 2) | Released, 0.1.0 |
-| `casino` | Six games against the house, cash only and with a top bet: blackjack, dice blackjack, craps, roulette, slots and a dice duel; a game turns it on with a `modules.casino` entry, as `cornerkings` does | RealmForge 0.7 (module API 2) | Released, 0.1.0 |
-| `moneylender` | Loans against what an empire is worth, with daily interest and collection, and a vault that attacks and thieves cannot reach; a game turns it on with a `modules.moneylender` entry, as `baronies` does | RealmForge 0.7 (module API 2) | Released, 0.1.0 |
+| `lottery` | A daily pick-five lottery with a jackpot that grows with every ticket; a game turns it on with a `modules.lottery` entry, as `sovereign` does | RealmForge 0.7 and 0.8 (module API 2) | Released, 0.2.0 |
+| `casino` | Six games against the house, cash only and with a top bet: blackjack, dice blackjack, craps, roulette, slots and a dice duel; a game turns it on with a `modules.casino` entry, as `cornerkings` does | RealmForge 0.7 and 0.8 (module API 2) | Released, 0.2.0 |
+| `moneylender` | Loans against what an empire is worth, with daily interest and collection, and a vault that attacks and thieves cannot reach; a game turns it on with a `modules.moneylender` entry, as `baronies` does | RealmForge 0.7 and 0.8 (module API 2) | Released, 0.2.0 |
 
 ## Layout
 
@@ -124,11 +126,14 @@ the modules' pictures.
 Every package follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and is released on its own, tagged
 `<key>-v<version>` (`<name>-v<version>` for a module). The six empire rulesets had their first release together, each as
 0.1.0 (`baronies-v0.1.0`, `cornerkings-v0.1.0`, `glassfalcon-v0.1.0`, `seventh-v0.1.0`, `shires-v0.1.0` and
-`sovereign-v0.1.0`). The four modules followed the same day, each as 0.1.0 (`staff-v0.1.0`, `casino-v0.1.0`,
-`lottery-v0.1.0` and `moneylender-v0.1.0`). The Orders, Saga and Traders rulesets are still at `0.1.0-dev` and have no release yet.
-[CHANGELOG.md](CHANGELOG.md) lists every release.
-A package's manifest names the engine versions it works with, so a breaking engine change shows up as a refused add-on,
-not a broken game.
+`sovereign-v0.1.0`), and the four modules followed the same day, each as 0.1.0 (`staff-v0.1.0`, `casino-v0.1.0`,
+`lottery-v0.1.0` and `moneylender-v0.1.0`). The releases for RealmForge 0.7.0 came on 2026-12-29: Once A Day Dynasty's
+first (`dynasty-v0.1.0`), Seventh Day's `seventh-v0.1.1`, and 0.2.0 for the other five empire rulesets
+(`baronies-v0.2.0`, `cornerkings-v0.2.0`, `glassfalcon-v0.2.0`, `shires-v0.2.0` and `sovereign-v0.2.0`) and the four
+modules (`staff-v0.2.0`, `casino-v0.2.0`, `lottery-v0.2.0` and `moneylender-v0.2.0`), which dropped RealmForge 0.6. The
+Saga and Traders rulesets are still at `0.1.0-dev` and have no release yet. [CHANGELOG.md](CHANGELOG.md) lists every
+release. A package's manifest names the engine versions it works with, so a breaking engine change shows up as a
+refused add-on, not a broken game.
 
 ## Checks
 

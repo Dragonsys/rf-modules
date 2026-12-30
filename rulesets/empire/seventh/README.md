@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `seventh` |
-| Version | 0.1.1-dev (0.1.0 is the latest release) |
+| Version | 0.1.1 |
 | Family | empire |
 | Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | Daily turns |
@@ -174,8 +174,11 @@ project is not affiliated with or endorsed by Randy Schad or ArenaSoft.
 
 ## State
 
-Released as 0.1.0, tagged `seventh-v0.1.0`. The game lives in `config.php` and its class, and it runs on RealmForge 0.7 and 0.8:
-the final battle in the last days (`round.end.days_left`) arrived with 0.7. Simulated
+Released as 0.1.1, tagged `seventh-v0.1.1`. The game lives in `config.php` and its class, and it runs on RealmForge 0.7 and 0.8:
+the final battle in the last days (`round.end.days_left`) arrived with 0.7. Since 0.1.0, which ran only on an engine
+built from RealmForge's `dev` branch, a newcomer has its own news line ("A new god is worshipped in the world") and the
+founding page, the notices and the home page use the game's own words (the heavens, a god) wherever the engine would
+speak of a realm. Simulated
 rounds of six computer gods tuned the computer players: after 42 days the gods are still level (the best has about a
 fifth of all the followers), and the game refuses about one move in thirty, none of them because of the final battle,
 which the gods outside it leave to the two fighting it. It hasn't had a round with people yet, so the numbers may still

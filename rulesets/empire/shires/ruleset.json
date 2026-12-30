@@ -2,7 +2,7 @@
     "key": "shires",
     "name": "Shires of Arcady",
     "tagline": "Steward a medieval shire one day at a time, month after month.",
-    "version": "0.1.1-dev",
+    "version": "0.2.0",
     "family": "empire",
     "engine": "^0.7 || ^0.8",
     "author": "Dragonsys",

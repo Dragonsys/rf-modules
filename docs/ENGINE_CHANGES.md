@@ -5,11 +5,11 @@ engine itself. This page records each change, why it is needed, and which packag
 work can pick them up. A change leaves this page once it is in a RealmForge release; a package that needs it then
 raises its `engine` range.
 
-Last checked on 2026-12-24 against RealmForge's `dev` branch at 0.7.0-dev (b9cba25), and against the latest release,
-v0.6.0. The list covers the whole empire family: `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional
-`cornerkings` and `seventh`. For each ruleset I went back over my notes from playing its original, the original's
-manuals and help text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics and
-numbers only, no names, text or data). Where two rulesets need the same thing, it is written once, as a general
+Last checked on 2026-12-29 against RealmForge 0.7.0, the release these packages now go out with. The list covers
+the whole empire family, `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional `cornerkings` and `seventh`,
+and the first Orders game, `dynasty`. For each empire ruleset I went back over my notes from playing its original, the
+original's manuals and help text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics
+and numbers only, no names, text or data). Where two rulesets need the same thing, it is written once, as a general
 feature.
 
 Items 12, 25, 26, 27 and 29 (the daily clock, rounds that players end, defeat, offers and events, and modules that
@@ -64,7 +64,7 @@ servers.
 `combat.group` lets the members of an alliance pool their armies against one empire or, with nations, a whole alliance,
 and `diplomacy.nations` gives each alliance a leader the members elect and lets the leaders set wars and treaties between
 alliances. `baronies`, `shires` and `glassfalcon` turn group attacks on, and `shires` turns nations on (its alliances are
-the nations), so all three start their range at `^0.6` (now `^0.6 || ^0.7`). What stays here is play *between* servers,
+the nations), so all three started their range at `^0.6` (it is `^0.7 || ^0.8` now). What stays here is play *between* servers,
 with each server a nation that elects a president and sets relations with the others: the engine only reserves a
 nullable `home_server` on alliances and `server` on groups for it, unused for now.
 
@@ -272,18 +272,23 @@ These items were open here and are now in a RealmForge release; their text left 
 
 - **30.** Group attacks (`combat.group`) and nations (`diplomacy.nations`). Play between servers is still open above.
 
-**Built in RealmForge's dev branch for 0.7.0** (not released yet, so the packages that use them wait for 0.7.0):
+**RealmForge 0.7.0** (the Orders family, what `seventh` needed, and a check of every package by its own manifest):
 
-- **The target list names each rival's player** (`uid` in each row, #290, 6ab6930), and a ruleset can add public fields of
-  its own to a row with `RulesetInterface::targetFields()` (#291, b9cba25). `seventh`'s computer gods keep their enemies
+- **The target list names each rival's player** (`uid` in each row, #290), and a ruleset can add public fields of
+  its own to a row with `RulesetInterface::targetFields()` (#291). `seventh`'s computer gods keep their enemies
   and allies by number, and now know which row is which.
 - **`round.end.days_left`** (#299): in the last days of a round with an end date the engine asks `fewRemain()` every day,
   however many empires are in play. `seventh` uses it to start its final battle near the end date, and it is why its range
-  is `^0.7`.
+  starts at 0.7.
 - **`RulesetInterface::mayRestart()`** (#300): a ruleset can refuse a fallen empire's restart for a reason the
   `defeat.restart` settings cannot express. `seventh` uses it for a god that was ended for good.
 - **`RulesetInterface::resultNote()`** (#303): a note beside an empire in a finished round's results. `seventh` marks the two
   finalists.
+- **The Orders family** (#239): sealed orders, settled all at once, with a turn report for every side, a settle hook that can
+  change the game, extra order types of a ruleset's own, `sides.min_to_win`, `rankings.tiebreak`, the hooks `placeOwners()`
+  and `beaten()`, and computer players. `dynasty`, the first Orders game, is built on it.
+- **A package decides for itself whether it suits the engine** (#327): there is no list of tested versions and no file
+  hashes, and a module's `module.json` must name an `engine` range, which is why the four modules here now carry one.
 
 **Used by `baronies`** (checked on 2026-12-16 against RealmForge dev, ac177f2, 0.5.0-dev; its README's "Still to come" list has
 nothing left that waits on the engine, group attacks (30) being on now; its use of 27, 29 and 30 was added on 2026-12-24):
@@ -438,6 +443,10 @@ So the engine doesn't build them, these live in the rulesets' own classes, with 
   profit as the score; sabotage's poor business as a timed modifier; examining a rival as an item-10 action.
 - **`seventh`:** followers, energy and respect as resources; miracle power from followers against the target's, and
   how many followers convert; the devise rule; the final battle's daily losses.
+- **`dynasty`:** the holdfasts and their claims kept in each side's state, shown on the map through `placeOwners()`; the reckoning
+  every fourth turn and the raising and disbanding it leaves owed, done in `settle()`; the score (holdfasts claimed), the
+  crown in `roundEnd()` and a dynasty with no banners and no holdfasts in `beaten()`; the strategy that writes the
+  raises and disbands for computer dynasties.
 
 ## A suggested order
 
@@ -449,10 +458,10 @@ What each ruleset still waits on:
   `glassfalcon` and `shires`; only play between servers is left.
 - **`cornerkings`:** nothing in the engine; its casino is the shared `casino` module, on the daily clock, the rounds that
   end from play and the module host (12, 25 and 29, all in 0.4.0).
-- **`seventh`:** nothing that blocks play (25 and 26 are in 0.4.0), but it needs what the dev branch added for 0.7.0, above,
-  so it waits for that release.
+- **`seventh`:** nothing; what it needed from 0.7.0 (above) is in that release, and its range starts there.
+- **`dynasty`:** nothing; the Orders family is in 0.7.0 and the game plays on it.
 - **A LORD II-style explorer and Worldkampf '72** (ideas, not yet planned as rulesets): the map items 32 to 39. A
   smaller Worldkampf could run on the 0.5.0 map with only items 34 and 35.
 
 Items 12, 25, 26, 27, 29 and 30 are all in RealmForge releases (0.4.0 and 0.6.0), which makes `cornerkings` playable with
-its casino module. `seventh` plays only on 0.7.0, which is not out yet.
+its casino module. `seventh` and `dynasty` play on 0.7.0 and later.

@@ -6,7 +6,7 @@ of the money where attacks and thieves cannot reach it.*
 | | |
 |---|---|
 | Name | `moneylender` |
-| Version | 0.1.1-dev (0.1.0 is the latest release) |
+| Version | 0.2.0 |
 | Module API | 2 |
 | Category | Economy (the group it sits in on the admin's Modules page) |
 | Engine | RealmForge 0.7 or later |
@@ -67,11 +67,11 @@ out.
 The module runs only in a game whose ruleset gives it limits, in its `modules` section (RealmForge's
 [MODULES.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/MODULES.md#the-host)). It sets
 `needs_ruleset_entry`, so where the ruleset has no `modules.moneylender` entry it does not load at all: no menu link, no
-page and no daily run. `baronies` has one, in gold; an entry looks like this:
+page and no daily run. `baronies` has one:
 
 ```php
 'modules' => [
-    'moneylender' => ['resource' => 'credits', 'max_stake' => 50000, 'daily' => 10, 'allow' => ['credits', 'notice']],
+    'moneylender' => ['resource' => 'gold', 'max_stake' => 100000, 'daily' => 10, 'allow' => ['gold', 'notice']],
 ],
 ```
 
@@ -121,7 +121,9 @@ On the admin panel's **Modules** page. Rates are in hundredths of a percent: 100
 
 ## State
 
-This is the first release, 0.1.0, tagged `moneylender-v0.1.0`, and it is tested on RealmForge 0.7 and 0.8. Its checks
+This is version 0.2.0, tagged `moneylender-v0.2.0`, and it is tested on RealmForge 0.7 and 0.8.
+Its manifest now names the `engine` range that RealmForge 0.7 requires, which the first release, 0.1.0, lacked, and it drops
+0.6. Its checks
 are in `tests/empire/moneylender.php`: the rules on their own, and the module in a game of `sovereign` (given a
 `modules.moneylender` entry and a simple net worth for the test) on a test database.
 

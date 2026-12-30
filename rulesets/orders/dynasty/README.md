@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `dynasty` |
-| Version | 0.1.0-dev |
+| Version | 0.1.0 |
 | Family | orders |
 | Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | One turn a day, every order settled at 20:00 UTC |
@@ -64,7 +64,7 @@ this project is not affiliated with or endorsed by them.
 
 ## State
 
-The game is built and plays through, turn by turn, on RealmForge's `dev` branch: the claims, the reckoning every fourth
+This is the first release, 0.1.0. The game plays through, turn by turn, on RealmForge 0.7 and 0.8: the claims, the reckoning every fourth
 turn, raising and disbanding banners, the score and the crown. The config holds the turn schedule, the map,
 the banner, the five seats and the orders, `src/DynastyRuleset.php` holds the rules of the holdfasts, and
 `tests/orders/dynasty.php` checks them, down to a few turns played on a test database. The game has two colour themes,
@@ -82,16 +82,15 @@ They go after every holdfast their dynasty doesn't claim yet, the two at the mid
 rival comes near. In test rounds they take holdfasts from each other and from a player who seldom sends orders, and a
 round with only computer players often ends in a crown, though a careful player still beats them most of the time.
 
-It runs on RealmForge 0.7 and 0.8 and still waits for a first release of its own, tagged
-`dynasty-v<version>`. The family's design is in RealmForge's
+It is tagged `dynasty-v0.1.0`. The family's design is in RealmForge's
 [ORDERS_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/ORDERS_PLAN.md), and the game's first design is in
 [issue #182](https://github.com/Dragonsys/rf-modules/issues/182).
 
 ## Installing
 
-It has no release yet, so there is no package to download. Once it has one, the steps are the same as for every ruleset: check
-that the engine version falls inside the manifest's `engine` range (`^0.7 || ^0.8`), copy this folder to `rulesets/dynasty/` on your
-server, and install a new server with it.
+The steps are the same as for every ruleset: check that the engine version falls inside the manifest's `engine` range
+(`^0.7 || ^0.8`), copy this folder to `rulesets/dynasty/` on your server, and install a new server with it, or switch to
+it on the admin panel's **Ruleset** page between rounds.
 
 ## Files
 

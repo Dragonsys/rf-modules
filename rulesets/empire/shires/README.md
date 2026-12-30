@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `shires` |
-| Version | 0.2.0 |
+| Version | 0.2.1-dev (0.2.0 is the latest release) |
 | Family | empire |
 | Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | Daily turns (a month of 20 days each real day) |

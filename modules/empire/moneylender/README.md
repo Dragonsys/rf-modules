@@ -9,7 +9,7 @@ of the money where attacks and thieves cannot reach it.*
 | Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Module API | 2 |
 | Category | Economy (the group it sits in on the admin's Modules page) |
-| Engine | RealmForge 0.6 or later |
+| Engine | RealmForge 0.7 or later |
 | Families | empire |
 | Rulesets | all (`*`), but it loads only where the ruleset has a `modules.moneylender` entry |
 | License | CC BY-NC-SA 4.0 or later |
@@ -121,22 +121,20 @@ On the admin panel's **Modules** page. Rates are in hundredths of a percent: 100
 
 ## State
 
-This is the first release, 0.1.0, tagged `moneylender-v0.1.0`, and it is tested on RealmForge 0.6 and 0.7. Its checks
+This is the first release, 0.1.0, tagged `moneylender-v0.1.0`, and it is tested on RealmForge 0.7 and 0.8. Its checks
 are in `tests/empire/moneylender.php`: the rules on their own, and the module in a game of `sovereign` (given a
 `modules.moneylender` entry and a simple net worth for the test) on a test database.
 
 ## Installing
 
-1. It needs RealmForge 0.6 or later (module API 2, with its pictures) and a ruleset with a `modules.moneylender` entry; a
+1. It needs RealmForge 0.7 or later (module API 2, with its pictures) and a ruleset with a `modules.moneylender` entry; a
    ruleset with no entry leaves the module out.
 2. Copy this folder to `modules/moneylender/` on your server (without the `empire` folder it sits in here).
 3. On the admin panel's **Modules** page, **Install** it, then **Switch on**.
 
-From RealmForge 0.7 the module's own `module.json` decides whether it fits: the module is offered when its engine
-range takes your RealmForge and its game families and rulesets match your game, with no list of tested versions to
-keep. RealmForge 0.6 still keeps that list, so there you first copy the entry from the release's notes into
-`config/modules.php`, or turn off **Install only modules whose files match a tested version** in Settings while you
-try a changed copy.
+The module's own `module.json` decides whether it fits: the module is offered when its engine range
+(`^0.7 || ^0.8`) takes your RealmForge and its game families and rulesets match your game, with no list of tested
+versions to keep.
 
 To upgrade, replace the folder with the new version's files and choose **Upgrade** on the Modules page. Removing the
 module offers to keep its tables (`mod_moneylender_...`), so installing it again finds its accounts and ledger.

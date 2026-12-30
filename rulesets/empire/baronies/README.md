@@ -7,7 +7,7 @@
 | Key | `baronies` |
 | Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.6 \|\| ^0.7` |
+| Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | Daily turns (8 a day, each one a year) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -234,19 +234,16 @@ trademark of its owner; this project is not affiliated with or endorsed by John 
 ## State
 
 This is the first release, 0.1.0, tagged `baronies-v0.1.0`. The game is in `config.php` and its class, and it loads on
-RealmForge 0.6 and 0.7 (0.6 is the first with group attacks). No round has been played with people yet, so the numbers
+RealmForge 0.7 and 0.8. No round has been played with people yet, so the numbers
 may change, the newest most of all, the group attacks' window and share included. The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
+   (`^0.7 || ^0.8`: 0.7.x or 0.8.x).
 2. Copy this folder to `rulesets/baronies/` on your server.
-3. On RealmForge 0.6 only, add the tested-version entry for `baronies-v0.1.0`, which the release notes list, to
-   `config/rulesets.php`, or turn off **Install or switch to only rulesets whose files match a tested version** in
-   Settings while you try a changed copy. From 0.7 the manifest alone decides, so there is nothing to add.
-4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
+3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package
 format and every config section.
@@ -258,7 +255,7 @@ format and every config section.
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number |
 | `src/BaronyRuleset.php` | The rules of its own: ore ridges speeding the foundries (`region_bonuses`), the tech level, counted per land and also cutting the rations' spoilage (`tech`), win points for battles won (`win_points`, counted in the score and never sent as aid), coasts that fade with support (`support_output`), the tax drag on growth (`tax_drag`), sun flats that swing with the weather (`weather_output`), the army's morale (`army_morale`), guerrilla strength (`army_scaling`), the missiles' damage and the turrets that shoot them down (`missiles`, `interception`), an army-less barony overrun in battle, and a won battle taking nothing from a barony beneath the score range (`combat.min_score_ratio`) |
-| `src/BaronyStrategy.php` | How a computer baron plays (RealmForge 0.6 and later): the feast, the bounty, clearing waste, scouting a camp before a raid, no battles for land beneath the score range, and an assault when it has no missile to launch |
+| `src/BaronyStrategy.php` | How a computer baron plays: the feast, the bounty, clearing waste, scouting a camp before a raid, no battles for land beneath the score range, and an assault when it has no missile to launch |
 | `lang/en.php` | The barony's wording |
 | `README.md` | This page |
 | `assets/` | The pictures, WebP: `logo.webp`, `banner.webp`, `favicon.png` and one icon for each region, unit, op, attack and resource |

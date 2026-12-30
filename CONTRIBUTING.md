@@ -26,8 +26,8 @@ repeat them. Where this page and the engine's documents differ, the engine's doc
   `dev` becomes its next `-dev` version. Every release gets a dated entry in [CHANGELOG.md](CHANGELOG.md), newest
   first.
   A package's manifest carries everything an engine needs to decide whether it fits (`engine` in `ruleset.json` and
-  `module.json`, plus `api`, `families` and `rulesets` for a module). Since RealmForge 0.7 there are no lists of tested
-  versions or file hashes, so a release no longer comes with an entry for one.
+  `module.json`, plus `api`, `families` and `rulesets` for a module). RealmForge keeps no lists of tested
+  versions or file hashes, so a release does not come with an entry for one.
 - **Checks.** Every package has a file of checks, `tests/<family>/<key>.php` (`tests/all/<name>.php` for a module in
   `modules/all/`), written with `tests/lib/check.php`. It is run with:
 
@@ -91,12 +91,11 @@ package is a clean-room remake whose rules follow the original's mechanics while
 says the project is not affiliated with or endorsed by the original's authors. The rest of the README does not use the
 original's names. Where no original can be studied, the README says it is a new design on the same premise instead.
 
-**The engine range.** `engine` in `ruleset.json` and `module.json` is the range the package was tested on, now `^0.6 || ^0.7`. A package whose
-config uses a section that only a later engine knows (group attacks and nations, from 0.6) starts its range at that minor
-instead (`^0.6`), since an older engine would ignore the section and play the game without it; it gains the next minor like
-the rest. `seventh` goes a step further and takes only `^0.7`: its final battle in the last days of a round uses
-`round.end.days_left`, which 0.6 refuses. `dynasty` takes only `^0.7` as well, because the Orders family arrives in 0.7. A caret range before 1.0 takes only its own minor, and `^0.6` takes `0.6.0-dev` as well as 0.6.x. After every
-RealmForge release, every ruleset's and module's range gains the next minor (`|| ^0.8` after 0.7.0), in its manifest, in the README's
+**The engine range.** `engine` in `ruleset.json` and `module.json` is the range the package was tested on, now `^0.7 || ^0.8`. A package whose
+config uses a section that only a later engine knows starts its range at that minor instead, since an older engine would
+ignore the section and play the game without it (`seventh`, for one, uses `round.end.days_left`, which only 0.7 and later
+accept); it gains the next minor like the rest. A caret range before 1.0 takes only its own minor, and `^0.7` takes `0.7.0-dev` as well as 0.7.x. After every
+RealmForge release, every ruleset's and module's range moves up a minor: it starts at the minor just released and gains the next one (`^0.8 || ^0.9` after 0.8.0), in its manifest, in the README's
 Engine row and in its install step, on `dev` and on every open feature branch. I do this as its own change and then test.
 A range starts at the current minor: I do not support older engines while RealmForge is in development.
 
@@ -142,7 +141,7 @@ kept away from them. The checks cover the names (`computerNameChecks()`), that t
 through, that rival actions always carry a rival, and, with the strategy, a sweep over every personality, difficulty and
 seed (`computerSweep()`) showing it plays what it should and never what ends the round.
 
-**Group attacks and nations.** `combat.group` and `diplomacy.nations` (RealmForge 0.6) are the engine's sections. A ruleset
+**Group attacks and nations.** `combat.group` and `diplomacy.nations` are the engine's sections. A ruleset
 that turns them on sets only the numbers that suit its game (how long a group stays open, how large it grows, the share of
 the spoils each member keeps, a leader's term) and words the `news.group_*`, `done.*_group_attack` and `error.group_*`
 lines, and for nations `term.leader`, in its own voice. The engine's computer players join groups and vote on their own, so

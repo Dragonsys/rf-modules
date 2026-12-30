@@ -7,7 +7,7 @@
 | Key | `dynasty` |
 | Version | 0.1.0-dev |
 | Family | orders |
-| Engine | RealmForge `^0.7` |
+| Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | One turn a day, every order settled at 20:00 UTC |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -82,15 +82,15 @@ They go after every holdfast their dynasty doesn't claim yet, the two at the mid
 rival comes near. In test rounds they take holdfasts from each other and from a player who seldom sends orders, and a
 round with only computer players often ends in a crown, though a careful player still beats them most of the time.
 
-It still waits for RealmForge 0.7, which has not been released, and for a first release of its own, tagged
+It runs on RealmForge 0.7 and 0.8 and still waits for a first release of its own, tagged
 `dynasty-v<version>`. The family's design is in RealmForge's
 [ORDERS_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/ORDERS_PLAN.md), and the game's first design is in
 [issue #182](https://github.com/Dragonsys/rf-modules/issues/182).
 
 ## Installing
 
-Not yet: it needs RealmForge 0.7, which isn't out. Once it is, the steps are the same as for every ruleset: check
-that the engine version falls inside the manifest's `engine` range, copy this folder to `rulesets/dynasty/` on your
+It has no release yet, so there is no package to download. Once it has one, the steps are the same as for every ruleset: check
+that the engine version falls inside the manifest's `engine` range (`^0.7 || ^0.8`), copy this folder to `rulesets/dynasty/` on your
 server, and install a new server with it.
 
 ## Files

@@ -7,7 +7,7 @@
 | Key | `cornerkings` |
 | Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.6 \|\| ^0.7` |
+| Engine | RealmForge `^0.7 \|\| ^0.8` |
 | Turn model | Daily turns, counted as minutes of the evening |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -64,7 +64,7 @@ your place. Moving to a new stand loses only what the old one does not sell back
 price with it. The rankings show the number of cooks and the worth, and leave out the engine's Land and Population columns
 (`rankings.hide`, RealmForge 0.5.0).
 
-From RealmForge 0.6 the game's pages have street names (the `paths` section): your cart is at `/cart`, Street work at
+The game's pages have street names (the `paths` section): your cart is at `/cart`, Street work at
 `/cart/street`, starting out at `/cart/open`, giving up at `/cart/pack-up`, and the notes between vendors at `/notes`.
 The pages below the cart follow it (Diplomacy is at `/cart/diplomacy`), and the old `/empire` and `/messages` addresses
 redirect.
@@ -136,8 +136,8 @@ The log of what rivals did since the last night is not editable; the night's run
 
 ## Computer players
 
-From RealmForge 0.6 the server can run computer vendors here (older engines ignore the `computer` section of
-`config.php`). `src/CornerKingsStrategy.php` plays them the way a vendor plays a street:
+The server can run computer vendors here, from the `computer` section of `config.php`.
+`src/CornerKingsStrategy.php` plays them the way a vendor plays a street:
 
 - A computer vendor reads its own cart (its street, its style items, its cooks and the hires it has made today) and asks
   the game only for what it can pay and what the game allows, so it never tries a stand it cannot afford, a style item it
@@ -182,7 +182,7 @@ with or endorsed by Paul J. Martino, Ahpah Software or James Coyle.
 ## State
 
 This is the first release, 0.1.0, tagged `cornerkings-v0.1.0`. The game lives in `config.php` and its class, and it
-loads on RealmForge 0.6 and 0.7. Six computer vendors have played it through simulated rounds (the prices, the diner
+loads on RealmForge 0.7 and 0.8. Six computer vendors have played it through simulated rounds (the prices, the diner
 and the score were tuned against those), but no one has played it with people yet, so the numbers may still change.
 The casino of the original is not in this package: it is the shared `casino` module (`modules/empire/casino`), which
 this game turns on with its `modules.casino` entry (see "The back-room casino"). The design is in RealmForge's
@@ -191,12 +191,9 @@ this game turns on with its `modules.casino` entry (see "The back-room casino").
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.6 || ^0.7`: 0.6.x or 0.7.x).
+   (`^0.7 || ^0.8`: 0.7.x or 0.8.x).
 2. Copy this folder to `rulesets/cornerkings/` on your server.
-3. On RealmForge 0.6 only, add the tested-version entry for `cornerkings-v0.1.0`, which the release notes list, to
-   `config/rulesets.php`, or turn off **Install or switch to only rulesets whose files match a tested version** in
-   Settings while you try a changed copy. From 0.7 the manifest alone decides, so there is nothing to add.
-4. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
+3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package
 format and every config section.
@@ -208,7 +205,7 @@ format and every config section.
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license, and its class |
 | `config.php` | Every game number: the clock, the actions' minutes, the casino's entry in `modules`, the two themes, the pictures, and the `corner` section with the prices, the odds and the cooks' names |
 | `src/CornerKingsRuleset.php` | The rules of its own: stands, style, permits, hiring and letting go, the night's takings, theft, poaching, the inspector, the police, sabotage, looking up and buying the diner, the daily-profit score, going broke, and a check of the `corner` section |
-| `src/CornerKingsStrategy.php` | How a computer vendor plays (RealmForge 0.6 and later): the stand, permits, style, hiring and the rival actions |
+| `src/CornerKingsStrategy.php` | How a computer vendor plays: the stand, permits, style, hiring and the rival actions |
 | `lang/en.php` | The game's wording, with its words for the casino page |
 | `views/empire/show.php` | The Vendor page |
 | `views/empire/actions-actions.php` | The Street work page |

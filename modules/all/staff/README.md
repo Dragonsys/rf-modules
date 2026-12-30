@@ -9,7 +9,7 @@ every game and every game family.*
 | Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Module API | 2 |
 | Category | Community (the group it sits in on the admin's Modules page) |
-| Engine | RealmForge 0.6 or later |
+| Engine | RealmForge 0.7 or later |
 | Families | all (`*`) |
 | Rulesets | all (`*`) |
 | License | CC BY-NC-SA 4.0 or later |
@@ -57,22 +57,20 @@ the module has no language files.
 
 ## State
 
-This is the first release, 0.1.0, tagged `staff-v0.1.0`, and it is tested on RealmForge 0.6 and 0.7. Its checks are in
+This is the first release, 0.1.0, tagged `staff-v0.1.0`, and it is tested on RealmForge 0.7 and 0.8. Its checks are in
 `tests/all/staff.php`: its rules, its manifest in each game family through the engine's own checker, its migration, and
 the module in a game on a test database, with the admin sign-in and form token checks on every admin page.
 
 ## Installing
 
-1. It needs RealmForge 0.6 or later.
+1. It needs RealmForge 0.7 or later.
 2. Copy this folder to `modules/staff/` on your server (without the `all` folder it sits in here).
 3. On the admin panel's **Modules** page, **Install** it, then **Switch on**. Then open **Staff** in the admin menu to
    build the list.
 
-From RealmForge 0.7 the module's own `module.json` decides whether it fits: the module is offered when its engine
-range takes your RealmForge and its game families and rulesets match your game, with no list of tested versions to
-keep. RealmForge 0.6 still keeps that list, so there you first copy the entry from the release's notes into
-`config/modules.php`, or turn off **Install only modules whose files match a tested version** in Settings while you
-try a changed copy.
+The module's own `module.json` decides whether it fits: the module is offered when its engine range
+(`^0.7 || ^0.8`) takes your RealmForge and its game families and rulesets match your game, with no list of tested
+versions to keep.
 
 To upgrade, replace the folder with the new version's files and choose **Upgrade** on the Modules page. Removing the
 module offers to keep its table (`mod_staff_members`), so installing it again finds the list.

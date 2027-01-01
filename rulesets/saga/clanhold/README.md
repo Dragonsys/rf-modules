@@ -7,7 +7,7 @@
 | Key | `clanhold` |
 | Version | 0.1.0-dev |
 | Family | saga |
-| Engine | RealmForge `^0.7 \|\| ^0.8` |
+| Engine | RealmForge `^0.8 \|\| ^0.9` |
 | Turn model | Daily turns |
 | License | CC BY-NC-SA 4.0 or later |
 

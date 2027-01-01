@@ -7,7 +7,7 @@
 | Key | `cornerkings` |
 | Version | 0.2.1-dev (0.2.0 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.7 \|\| ^0.8` |
+| Engine | RealmForge `^0.6 \|\| ^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | Daily turns, counted as minutes of the evening |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -95,7 +95,7 @@ There are no alliances and no aid between vendors; players may write to each oth
 
 ### The back-room casino
 
-With the `casino` module installed (it needs RealmForge 0.7 or later, and this game turns it on in its `modules` section),
+With the `casino` module installed (it needs RealmForge 0.6 or later, and this game turns it on in its `modules` section),
 a vendor has a casino page with six games against the house: blackjack, dice blackjack, craps, roulette, slots and a dice
 duel. Each game costs 5 minutes of the evening, taken when it starts; the moves that follow in blackjack, dice blackjack
 and the duel cost nothing more. The top bet is 2.5% of the vendor's cash, rounded down, so a vendor with under $40 has
@@ -182,7 +182,7 @@ with or endorsed by Paul J. Martino, Ahpah Software or James Coyle.
 ## State
 
 This is version 0.2.0, tagged `cornerkings-v0.2.0`. It loads on RealmForge 0.7 and 0.8 and drops 0.6, which the first
-release, 0.1.0, still took. Since 0.1.0 the Daylight theme's colours reach 4.5:1 contrast, and the founding page, the
+release, 0.1.0, still took. The next version, now on dev, takes 0.6 again and adds 0.9. Since 0.1.0 the Daylight theme's colours reach 4.5:1 contrast, and the founding page, the
 notes and the home page use street words where the engine would say "realm". The game lives in `config.php` and its
 class. Six computer vendors have played it through simulated rounds (the prices, the diner
 and the score were tuned against those), but no one has played it with people yet, so the numbers may still change.
@@ -193,7 +193,7 @@ this game turns on with its `modules.casino` entry (see "The back-room casino").
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.7 || ^0.8`: 0.7.x or 0.8.x).
+   (`^0.6 || ^0.7 || ^0.8 || ^0.9`: 0.6.x to 0.9.x).
 2. Copy this folder to `rulesets/cornerkings/` on your server.
 3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 

@@ -7,7 +7,7 @@
 | Key | `sovereign` |
 | Version | 0.2.1-dev (0.2.0 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.7 \|\| ^0.8` |
+| Engine | RealmForge `^0.6 \|\| ^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | Daily turns (5 a day, each one a year) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -265,7 +265,7 @@ Amit Patel.
 ## State
 
 This is version 0.2.0, tagged `sovereign-v0.2.0`. The game lives in `config.php` and its class, and it loads on
-RealmForge 0.7 and 0.8; the first release, 0.1.0, also took 0.6, which 0.2.0 drops. It has had test rounds with computer rulers, and the numbers may still change. The start, prices, tax, upkeep, yields and the first two years' population follow
+RealmForge 0.7 and 0.8; the first release, 0.1.0, also took 0.6, which 0.2.0 drops. The next version, now on dev, takes 0.6 again and adds 0.9. It has had test rounds with computer rulers, and the numbers may still change. The start, prices, tax, upkeep, yields and the first two years' population follow
 the original, except the fuel floor and the climb in the price of planets, which the test rounds showed had to change. Combat, covert work, pollution, the
 ladder's effects, the pirate bands, the bombs, the bank, the overseer, the supply of planets and food, the protection
 and the craft in the score are my balance. The design is in RealmForge's
@@ -273,7 +273,7 @@ and the craft in the score are my balance. The design is in RealmForge's
 
 ## Installing
 
-1. Check that your RealmForge version fits the manifest's `engine` range (`^0.7 || ^0.8`, so 0.7.x or 0.8.x).
+1. Check that your RealmForge version fits the manifest's `engine` range (`^0.6 || ^0.7 || ^0.8 || ^0.9`, so 0.6.x to 0.9.x).
 2. Copy this folder to `rulesets/sovereign/` on your server.
 3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 

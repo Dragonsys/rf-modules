@@ -7,7 +7,7 @@
 | Key | `shires` |
 | Version | 0.2.1-dev (0.2.0 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.7 \|\| ^0.8` |
+| Engine | RealmForge `^0.6 \|\| ^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | Daily turns (a month of 20 days each real day) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -224,7 +224,7 @@ The Arcadian Legends belongs to its author; this project is not affiliated with 
 ## State
 
 This is version 0.2.0, tagged `shires-v0.2.0`. The game is in `config.php` and its class, and it runs on RealmForge 0.7 and
-0.8 (tested against both); the first release, 0.1.0, also took 0.6, which 0.2.0 drops. The Meadow theme's colours now
+0.8 (tested against both); the first release, 0.1.0, also took 0.6, which 0.2.0 drops. The next version, now on dev, takes 0.6 again and adds 0.9. The Meadow theme's colours now
 reach 4.5:1 contrast. It has had simulated rounds with six
 computer lords over 42 days on three seeds, which is what set the computer lords' hints, the assault's share, the limits on being hit, the troops' wage and the grain market; the simulation itself
 is not part of the repository. The start, the day model, prices, troops' strength, the harvest, the mines, food, taxes,
@@ -248,7 +248,7 @@ The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blo
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.7 || ^0.8`: 0.7.x or 0.8.x).
+   (`^0.6 || ^0.7 || ^0.8 || ^0.9`: 0.6.x to 0.9.x).
 2. Copy this folder to `rulesets/shires/` on your server.
 3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 

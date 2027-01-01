@@ -1,9 +1,27 @@
 # Changelog
 
 Each package here is versioned and released on its own, with a tag of the form `<key>-v<version>`. This file keeps
-every release in one place, newest first, and each GitHub release carries the same notes. The 0.1.0 releases
-also list each package's tested-version entry, which only RealmForge 0.6 needs; RealmForge 0.7 keeps no such list, so
-later releases have none.
+every release in one place, newest first, and each GitHub release carries the same notes. A release of a package that
+takes RealmForge 0.6 also carries its tested-version entry on GitHub, which a 0.6 server with the tested-version check
+on needs in `config/rulesets.php` or `config/modules.php`; RealmForge 0.7 and later keep no such list. The 0.2.0 and
+0.1.x releases of 2026-12-29 took no 0.6, so they have none.
+
+## 2027-01-01: every released package, for RealmForge 0.8
+
+RealmForge 0.8.0 is out, and all eleven released packages go out again with it. Nothing in the games or the modules
+changed. What changed is how their engine ranges work: a package now keeps every RealmForge version it still runs on,
+and each range only grows. So every package takes 0.9, the current `dev` minor, as well as 0.8, and the ones that still
+run on 0.6 take it back. Taking more engine versions breaks nothing, so these are patch releases. Each one was tested
+on 0.6.0, 0.7.0, 0.8.0 and the engine's `dev` branch, wherever its range takes that engine. The GitHub release of
+each package that takes 0.6 carries its tested-version entry for a 0.6 server.
+
+- **Ashen Baronies** (`baronies-v0.2.1`), **Corner Kings** (`cornerkings-v0.2.1`), **The Glass Falcon**
+  (`glassfalcon-v0.2.1`), **Shires of Arcady** (`shires-v0.2.1`) and **Sovereign Stars** (`sovereign-v0.2.1`) take
+  RealmForge 0.6 to 0.9 (`^0.6 || ^0.7 || ^0.8 || ^0.9`).
+- **Seventh Day** (`seventh-v0.1.2`) and **Once A Day Dynasty** (`dynasty-v0.1.1`) take 0.7 to 0.9
+  (`^0.7 || ^0.8 || ^0.9`). Seventh Day's final battle needs 0.7, and so does the Orders family Dynasty plays in.
+- **Staff list** (`staff-v0.2.1`), **Casino** (`casino-v0.2.1`), **Pick-five lottery** (`lottery-v0.2.1`) and
+  **Moneylender** (`moneylender-v0.2.1`) take RealmForge 0.6 to 0.9 (`^0.6 || ^0.7 || ^0.8 || ^0.9`).
 
 ## 2026-12-29: Once A Day Dynasty and the empire rulesets, for RealmForge 0.7
 

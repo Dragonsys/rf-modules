@@ -2,7 +2,7 @@
     "key": "dynasty",
     "name": "Once A Day Dynasty",
     "tagline": "Write your orders, seal them, and see who holds the holdfasts when the day is settled.",
-    "version": "0.1.1-dev",
+    "version": "0.1.1",
     "family": "orders",
     "engine": "^0.7 || ^0.8 || ^0.9",
     "author": "Dragonsys",

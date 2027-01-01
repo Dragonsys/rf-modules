@@ -8,7 +8,7 @@
 | Version | 0.1.0-dev |
 | Family | saga |
 | Engine | RealmForge `^0.8 \|\| ^0.9` |
-| Turn model | Daily turns |
+| Time | Daily budgets |
 | License | CC BY-NC-SA 4.0 or later |
 
 ## The game
@@ -29,26 +29,29 @@ affiliated with or endorsed by Michael Wilson.
 
 ## State
 
-Being forged. For now the package holds only its identity (`ruleset.json`) and a `config.php` that sets just the turn
-model. It belongs to the Saga family, which RealmForge doesn't have yet, so no server lists it until the engine gains
-that family. I'll build it on its own `feature/cafeteria` branch, and its first release will be tagged
-`cafeteria-v<version>`. The design is in RealmForge's
-[SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md), and the numbers will come with the
-build.
+Being forged. RealmForge 0.8.0 brought the Saga family, but this package holds no game yet: only its identity
+(`ruleset.json`) and a `config.php` with none of the family's game sections. A config becomes a game when
+it has a `day`, `budgets`, `stats`, `health`, `levels`, `places`, `characters` and `combat`. Until then
+a server that runs the Saga family on RealmForge 0.8 or later can list the package on the admin panel's
+**Ruleset** page, but the front page says the realm is being forged and no round can start. It is first in
+the plan's order, as the smallest game, so that it proves the engine end to end. I'll build it on its own
+`feature/cafeteria` branch, and its first release will be tagged `cafeteria-v<version>`. The design is in
+RealmForge's [SAGA_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/SAGA_PLAN.md), and the numbers
+will come with the build.
 
 ## Installing
 
-Not yet: it needs a RealmForge version with the Saga family. Once there is one, the steps are the same as for every
-ruleset: check that the engine version falls inside the manifest's `engine` range, copy this folder to
-`rulesets/cafeteria/` on your server, and install a
-new server with it.
+There is nothing to play yet. It needs RealmForge 0.8 or later, which has the Saga family. The steps are the
+same as for every ruleset: check that the engine version falls inside the manifest's `engine` range, copy this
+folder to `rulesets/cafeteria/` on your server, and install a new server with it (or switch a Saga server to it
+between rounds). Until the game is built, that shows the "being forged" page.
 
 ## Files
 
 | File | What it holds |
 |------|---------------|
 | `ruleset.json` | The manifest: key, name, tagline, version, family, engine range, author, license |
-| `config.php` | Every game number; for now only the turn model |
+| `config.php` | Every game number; none yet |
 | `README.md` | This page |
 
 ## License

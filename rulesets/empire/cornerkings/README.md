@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `cornerkings` |
-| Version | 0.2.1-dev (0.2.0 is the latest release) |
+| Version | 0.2.1 |
 | Family | empire |
 | Engine | RealmForge `^0.6 \|\| ^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | Daily turns, counted as minutes of the evening |
@@ -181,20 +181,22 @@ with or endorsed by Paul J. Martino, Ahpah Software or James Coyle.
 
 ## State
 
-This is version 0.2.0, tagged `cornerkings-v0.2.0`. It loads on RealmForge 0.7 and 0.8 and drops 0.6, which the first
-release, 0.1.0, still took. The next version, now on dev, takes 0.6 again and adds 0.9. Since 0.1.0 the Daylight theme's colours reach 4.5:1 contrast, and the founding page, the
-notes and the home page use street words where the engine would say "realm". The game lives in `config.php` and its
-class. Six computer vendors have played it through simulated rounds (the prices, the diner
-and the score were tuned against those), but no one has played it with people yet, so the numbers may still change.
-The casino of the original is not in this package: it is the shared `casino` module (`modules/empire/casino`), which
-this game turns on with its `modules.casino` entry (see "The back-room casino"). The design is in RealmForge's
+This is version 0.2.1, tagged `cornerkings-v0.2.1`. It runs on RealmForge 0.6, 0.7, 0.8 and 0.9. Version 0.2.0 had
+dropped 0.6, which the first release took; 0.2.1 takes it again and adds 0.9. The checks pass on RealmForge 0.6.0, 0.7.0,
+0.8.0 and the 0.9 development version. Since 0.1.0 the Daylight theme's colours reach 4.5:1 contrast, and the founding
+page, the notes and the home page use street words where the engine would say "realm". The game lives in `config.php` and
+its class. Six computer vendors have played it through simulated rounds (the prices, the diner and the score were tuned
+against those), but no one has played it with people yet, so the numbers may still change. The casino of the original
+is not in this package: it is the shared `casino` module (`modules/empire/casino`), which this game turns on with its
+`modules.casino` entry (see "The back-room casino"). The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
    (`^0.6 || ^0.7 || ^0.8 || ^0.9`: 0.6.x to 0.9.x).
-2. Copy this folder to `rulesets/cornerkings/` on your server.
+2. Copy this folder to `rulesets/cornerkings/` on your server. On RealmForge 0.6 with its tested-version check on, first
+   add the entry from this release's notes to `config/rulesets.php`; 0.7 and later keep no such list.
 3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 
 RealmForge's [RULESETS.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/RULESETS.md) describes the package

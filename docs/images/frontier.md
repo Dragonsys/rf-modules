@@ -17,8 +17,9 @@ Sources:
 ## Where RealmForge shows pictures
 
 The ruleset has no keys yet, so the slots below are the ones I expect it to use. They are decided when it is built.
-The traders family is not built in the engine yet, so its slots may change when it is built. Frontier may also become a
-game mode of Starlane Traders instead of a ruleset of its own, which would move its pictures to that ruleset.
+The traders family is not in the engine yet (RealmForge 0.9.0 is to bring it), so its slots may change when it
+is built. Frontier may also become a game mode of Starlane Traders instead of a ruleset of its own, which would
+move its pictures to that ruleset.
 
 | Slot | Where the engine shows it | Keys |
 |------|---------------------------|------|

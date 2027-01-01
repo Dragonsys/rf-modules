@@ -5,12 +5,14 @@ engine itself. This page records each change, why it is needed, and which packag
 work can pick them up. A change leaves this page once it is in a RealmForge release; a package that needs it then
 raises its `engine` range.
 
-Last checked on 2026-12-29 against RealmForge 0.7.0, the release these packages now go out with. The list covers
-the whole empire family, `baronies`, `glassfalcon`, `sovereign`, `shires`, and the optional `cornerkings` and `seventh`,
-and the first Orders game, `dynasty`. For each empire ruleset I went back over my notes from playing its original, the
-original's manuals and help text, and my screenshots of it (spec work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics
-and numbers only, no names, text or data). Where two rulesets need the same thing, it is written once, as a general
-feature.
+Last checked on 2027-01-01 against RealmForge 0.8.0, the release these packages now go out with (its `dev` branch, at
+0.9.0-dev, has the same engine code). The list covers the whole empire family, `baronies`, `glassfalcon`, `sovereign`,
+`shires`, and the optional `cornerkings` and `seventh`, and the first Orders game, `dynasty`. For each empire ruleset I
+went back over my notes from playing its original, the original's manuals and help text, and my screenshots of it (spec
+work under RealmForge's `docs/CLEAN_ROOM.md`: mechanics and numbers only, no names, text or data). Where two rulesets
+need the same thing, it is written once, as a general feature. Nothing in 0.8.0 closes one of the open items below, and
+the "Used by" notes still hold: every package's checks pass on each RealmForge version its range takes, from 0.6.0
+or 0.7.0 up to `dev`.
 
 Items 12, 25, 26, 27 and 29 (the daily clock, rounds that players end, defeat, offers and events, and modules that
 change an empire) are in RealmForge 0.4.0, and the part of item 30 that works inside one server is in 0.6.0. Their text
@@ -21,8 +23,10 @@ has left this page; item 30 keeps what is still open. Items 8, 13, 14, 16,
 Items 32 to 41 were added on 2026-12-16. They are the map gaps that the ideas in [RULESET_IDEAS.md](RULESET_IDEAS.md) (a
 LORD II-style explorer, Worldkampf '72, Dunewalker) run into, checked against the 0.5.0 plan's map (batches 3 and 4 in
 RealmForge's `docs/ENGINE_PLAN.md`) and the Saga plan's `MapService`. The 0.5.0 map is core and family-neutral (grid,
-hex or graph; places and occupants; limits of 2,500 cells, 500 places and 5,000 occupants), and Saga plans its own
-`MapService` for grid maps. Each item says which of the two it probably belongs to.
+hex or graph; places and occupants; limits of 2,500 cells, 500 places and 5,000 occupants), and Saga plans a
+`MapService` for moving and meeting things on that map, which waits for Saga parity (0.10.0), since 0.8.0 holds only
+the base. I checked them again on 2027-01-01: the map is as 0.5.0 left it, except that 0.7.0 added a `unit` occupant for
+the Orders family. Each item says which of the two it probably belongs to.
 
 **Required** means the ruleset can't play like its original without it; **optional** means it adds fidelity or
 flavour and the ruleset can ship without it. Each open item ends with where the engine's plan puts it, under the
@@ -37,7 +41,7 @@ plan's own names, and what a ruleset needs that the plan leaves out.
 | 32 | [Map size](#32-map-size) | LORD II-style explorer, Worldkampf '72, Vampires! The Dark Alleyway | Worlds of more than 2,500 cells | Not planned: 0.5.0 limits a map to 2,500 cells |
 | 33 | [Several maps per round, with warps](#33-several-maps-per-round-with-warps) | LORD II-style explorer | A world of linked screens | Not planned: one map per round |
 | 34 | [Terrain movement costs and roads](#34-terrain-movement-costs-and-roads) | Worldkampf '72, LORD II-style explorer | Marching speed by terrain; water and walls | Partly: batch 4 has one cost per step and `travelMinutes()` |
-| 35 | [Many positions per player](#35-many-positions-per-player) | Worldkampf '72 | Several towns and armies | Not planned: an empire is one place |
+| 35 | [Many positions per player](#35-many-positions-per-player) | Worldkampf '72 | Several towns and armies | Not planned for empires: an empire is one place (an Orders side has many `unit` occupants) |
 | 36 | [Owned tiles](#36-owned-tiles) | Worldkampf '72 | Claiming land tile by tile | Not planned: land is a number |
 | 37 | [Battles over time](#37-battles-over-time) | Worldkampf '72 | Volleys while both sides stay on a tile | Not planned: a battle is settled at once |
 | 38 | [Cells with contents](#38-cells-with-contents) | LORD II-style explorer, Vampires! The Dark Alleyway | Terrain per cell, hotspots, safe areas | Partly: generated terrain weights; nothing per cell |
@@ -146,8 +150,9 @@ tile. Today a realm is one place on the map.
 **What I need.** Several occupants per empire, each with its own place, a kind (town, army) and its own state (units,
 orders), and a way for the empire's own page to list and select them.
 
-**In the engine's plan:** nothing. The occupants already have kinds (`empire`, `camp`, `item`) but an empire holds one
-place. Core map.
+**In the engine's plan:** nothing for empires. The occupants have kinds (`empire`, `camp`, `item`, and since 0.7.0 `unit`)
+but an empire holds one place. The Orders family does have a side with many units, each on its own place, and a viewer
+made of several things, so part of this exists there; an empire ruleset would need the same on the core map.
 
 ## 36. Owned tiles
 
@@ -180,8 +185,8 @@ with no attacks on players.
 cell or per map that the attack rules check.
 
 **In the engine's plan:** batch 3 generates terrain from weights, and has places on a map; there is no data per cell
-beyond that, and no safe areas. Probably Saga's `MapService` ("tiles, movement, fog of war, map-bound encounters"),
-with the safe flag also available to the core map's attack rules.
+beyond that, and no safe areas. Probably Saga's planned `MapService` (movement and map-bound encounters on the core's
+map), with the safe flag also available to the core map's attack rules.
 
 ## 39. Seeing other players on the map
 
@@ -287,8 +292,17 @@ These items were open here and are now in a RealmForge release; their text left 
 - **The Orders family** (#239): sealed orders, settled all at once, with a turn report for every side, a settle hook that can
   change the game, extra order types of a ruleset's own, `sides.min_to_win`, `rankings.tiebreak`, the hooks `placeOwners()`
   and `beaten()`, and computer players. `dynasty`, the first Orders game, is built on it.
-- **A package decides for itself whether it suits the engine** (#327): there is no list of tested versions and no file
-  hashes, and a module's `module.json` must name an `engine` range, which is why the four modules here now carry one.
+- **A package decides for itself whether it suits the engine** (#327): from 0.7.0 there is no list of tested versions and
+  no file hashes (0.6 still has one), and a module's `module.json` must name an `engine` range, which is why the four
+  modules here now carry one.
+
+**RealmForge 0.8.0** (the Saga family's base, and two small features):
+
+- **The Saga family** (#241): characters, places, gear, shops, the bank and turn-based fights, with the demo Brackenmoor.
+  No ruleset here waits on it, since the Saga rulesets still hold only their identity. Quests, groups, maps and
+  encounters, which several of them need, wait for Saga parity in 0.10.0.
+- **`orderPlaces()`** (#359), a hook that narrows the places an Orders order may name, and **the Hall of Fame's line on how
+  a round ended** (#366), which a ruleset words in its own lang file. No package here uses either yet.
 
 **Used by `baronies`** (checked on 2026-12-16 against RealmForge dev, ac177f2, 0.5.0-dev; its README's "Still to come" list has
 nothing left that waits on the engine, group attacks (30) being on now; its use of 27, 29 and 30 was added on 2026-12-24):
@@ -460,6 +474,8 @@ What each ruleset still waits on:
   end from play and the module host (12, 25 and 29, all in 0.4.0).
 - **`seventh`:** nothing; what it needed from 0.7.0 (above) is in that release, and its range starts there.
 - **`dynasty`:** nothing; the Orders family is in 0.7.0 and the game plays on it.
+- **The Saga rulesets:** not built yet, so nothing is recorded as waiting. Each gets checked against the engine when its
+  build starts, since Saga's quests, groups, maps and encounters are still to come.
 - **A LORD II-style explorer and Worldkampf '72** (ideas, not yet planned as rulesets): the map items 32 to 39. A
   smaller Worldkampf could run on the 0.5.0 map with only items 34 and 35.
 

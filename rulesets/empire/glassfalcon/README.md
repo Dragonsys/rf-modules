@@ -7,7 +7,7 @@
 | Key | `glassfalcon` |
 | Version | 0.2.1-dev (0.2.0 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.7 \|\| ^0.8` |
+| Engine | RealmForge `^0.6 \|\| ^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | Daily turns (8 a day, each one a month) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -264,7 +264,7 @@ Software.
 ## State
 
 This is version 0.2.0, tagged `glassfalcon-v0.2.0`. The game lives in `config.php` and its class, and it loads on
-RealmForge 0.7 and 0.8. The first release, 0.1.0, also took 0.6, which 0.2.0 drops. It has had
+RealmForge 0.7 and 0.8. The first release, 0.1.0, also took 0.6, which 0.2.0 drops. The next version, now on dev, takes 0.6 again and adds 0.9. It has had
 simulated rounds with computer rulers but no round with real players yet, so the numbers may change, including the group
 attacks' window, size and share.
 
@@ -272,7 +272,7 @@ The design is in RealmForge's [plan](https://github.com/Dragonsys/realmforge/blo
 
 ## Installing
 
-1. Check that your RealmForge version fits the manifest's `engine` range (`^0.7 || ^0.8`, so 0.7.x or 0.8.x).
+1. Check that your RealmForge version fits the manifest's `engine` range (`^0.6 || ^0.7 || ^0.8 || ^0.9`, so 0.6.x to 0.9.x).
 2. Copy this folder to `rulesets/glassfalcon/` on your server.
 3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 

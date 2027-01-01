@@ -7,7 +7,7 @@
 | Key | `dynasty` |
 | Version | 0.1.1-dev (0.1.0 is the latest release) |
 | Family | orders |
-| Engine | RealmForge `^0.7 \|\| ^0.8` |
+| Engine | RealmForge `^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | One turn a day, every order settled at 20:00 UTC |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -64,7 +64,7 @@ this project is not affiliated with or endorsed by them.
 
 ## State
 
-This is the first release, 0.1.0. The game plays through, turn by turn, on RealmForge 0.7 and 0.8: the claims, the reckoning every fourth
+This is the first release, 0.1.0. The game plays through, turn by turn, on RealmForge 0.7 and 0.8 (the next version, now on dev, adds 0.9): the claims, the reckoning every fourth
 turn, raising and disbanding banners, the score and the crown. The config holds the turn schedule, the map,
 the banner, the five seats and the orders, `src/DynastyRuleset.php` holds the rules of the holdfasts, and
 `tests/orders/dynasty.php` checks them, down to a few turns played on a test database. The game has two colour themes,
@@ -89,7 +89,7 @@ It is tagged `dynasty-v0.1.0`. The family's design is in RealmForge's
 ## Installing
 
 The steps are the same as for every ruleset: check that the engine version falls inside the manifest's `engine` range
-(`^0.7 || ^0.8`), copy this folder to `rulesets/dynasty/` on your server, and install a new server with it, or switch to
+(`^0.7 || ^0.8 || ^0.9`), copy this folder to `rulesets/dynasty/` on your server, and install a new server with it, or switch to
 it on the admin panel's **Ruleset** page between rounds.
 
 ## Files

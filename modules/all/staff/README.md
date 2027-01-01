@@ -9,7 +9,7 @@ every game and every game family.*
 | Version | 0.2.1-dev (0.2.0 is the latest release) |
 | Module API | 2 |
 | Category | Community (the group it sits in on the admin's Modules page) |
-| Engine | RealmForge 0.7 or later |
+| Engine | RealmForge 0.6 or later |
 | Families | all (`*`) |
 | Rulesets | all (`*`) |
 | License | CC BY-NC-SA 4.0 or later |
@@ -59,19 +59,19 @@ the module has no language files.
 
 This is version 0.2.0, tagged `staff-v0.2.0`, and it is tested on RealmForge 0.7 and 0.8.
 Its manifest now names the `engine` range that RealmForge 0.7 requires, which the first release, 0.1.0, lacked, and it drops
-0.6. Its checks are in
+0.6. The next version, now on dev, takes 0.6 again and adds 0.9. Its checks are in
 `tests/all/staff.php`: its rules, its manifest in each game family through the engine's own checker, its migration, and
 the module in a game on a test database, with the admin sign-in and form token checks on every admin page.
 
 ## Installing
 
-1. It needs RealmForge 0.7 or later.
+1. It needs RealmForge 0.6 or later.
 2. Copy this folder to `modules/staff/` on your server (without the `all` folder it sits in here).
 3. On the admin panel's **Modules** page, **Install** it, then **Switch on**. Then open **Staff** in the admin menu to
    build the list.
 
 The module's own `module.json` decides whether it fits: the module is offered when its engine range
-(`^0.7 || ^0.8`) takes your RealmForge and its game families and rulesets match your game, with no list of tested
+(`^0.6 || ^0.7 || ^0.8 || ^0.9`) takes your RealmForge and its game families and rulesets match your game, with no list of tested
 versions to keep.
 
 To upgrade, replace the folder with the new version's files and choose **Upgrade** on the Modules page. Removing the

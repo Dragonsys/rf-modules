@@ -49,7 +49,7 @@ function groupSplit(array $gains, array $strengths, float $share): array
 
 /**
  * The checks every group-attack ruleset shares, for one ruleset: its settings as the engine reads them, the attack types that may
- * be grouped, the manifest's engine range (it takes 0.7.0-dev, a later 0.7 and 0.8, never 0.6 or 0.9), and the settings a ruleset may not
+ * be grouped, the manifest's engine range (it takes 0.6.0-dev and everything up to a later 0.9, never 0.5 or 0.10), and the settings a ruleset may not
  * have being refused (a window of no minutes, a share past 1, one member, a type that cannot be grouped, a setting the engine does
  * not know, and a group of nations with no nations).
  *
@@ -67,8 +67,8 @@ function groupSettingChecks(string $key, object $ruleset, string $dir, array $se
     $fits = class_exists(\RealmForge\Core\EngineRange::class)
         ? static fn(string $version): bool => \RealmForge\Core\EngineRange::fits($manifest['engine'], $version)
         : static fn(string $version): bool => \RealmForge\Core\Rulesets::engineFits($manifest['engine'], $version);
-    check("engine range: $key takes 0.7.0-dev, a later 0.7 and 0.8, not 0.6 or 0.9",
-        [$fits('0.7.0-dev'), $fits('0.7.4'), $fits('0.6.9'), $fits('0.8.0'), $fits('0.9.0')], [true, true, false, true, false]);
+    check("engine range: $key takes 0.6.0-dev, 0.7, 0.8 and a later 0.9, not 0.5 or 0.10",
+        [$fits('0.6.0-dev'), $fits('0.7.4'), $fits('0.8.0'), $fits('0.9.3'), $fits('0.5.9'), $fits('0.10.0')], [true, true, true, true, false, false]);
 
     $bad = static function (array $group) use ($key, $dir, $refused): array {
         $c = \RealmForge\Core\Rulesets::load($key, $dir);

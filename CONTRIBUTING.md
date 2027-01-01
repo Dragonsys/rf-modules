@@ -29,7 +29,8 @@ repeat them. Where this page and the engine's documents differ, the engine's doc
   `module.json`, plus `api`, `families` and `rulesets` for a module). RealmForge keeps no lists of tested
   versions or file hashes, so a release does not come with an entry for one.
   A range that drops an engine version breaks the package for servers on it, so it raises the minor before 1.0: the
-  empire rulesets and modules that dropped RealmForge 0.6 went from 0.1.x to 0.2.0.
+  empire rulesets and modules that dropped RealmForge 0.6 went from 0.1.x to 0.2.0. A range that takes another engine
+  version breaks nothing and raises only the patch.
 - **Checks.** Every package has a file of checks, `tests/<family>/<key>.php` (`tests/all/<name>.php` for a module in
   `modules/all/`), written with `tests/lib/check.php`. It is run with:
 
@@ -93,13 +94,15 @@ package is a clean-room remake whose rules follow the original's mechanics while
 says the project is not affiliated with or endorsed by the original's authors. The rest of the README does not use the
 original's names. Where no original can be studied, the README says it is a new design on the same premise instead.
 
-**The engine range.** `engine` in `ruleset.json` and `module.json` is the range the package was tested on, now `^0.7 || ^0.8`. A package whose
-config uses a section that only a later engine knows starts its range at that minor instead, since an older engine would
-ignore the section and play the game without it (`seventh`, for one, uses `round.end.days_left`, which only 0.7 and later
-accept); it gains the next minor like the rest. A caret range before 1.0 takes only its own minor, and `^0.7` takes `0.7.0-dev` as well as 0.7.x. After every
-RealmForge release, every ruleset's and module's range moves up a minor: it starts at the minor just released and gains the next one (`^0.8 || ^0.9` after 0.8.0), in its manifest, in the README's
-Engine row and in its install step, on `dev` and on every open feature branch. I do this as its own change and then test.
-A range starts at the current minor: I do not support older engines while RealmForge is in development.
+**The engine range.** `engine` in `ruleset.json` and `module.json` lists every RealmForge minor the package has been
+tested on and works with, such as `^0.6 || ^0.7 || ^0.8 || ^0.9`. A package whose config uses a section that only a later
+engine knows starts at that minor instead, since an older engine would refuse the section or play the game without it
+(`seventh`, for one, uses `round.end.days_left`, which only 0.7 and later accept, and an Orders or Saga game needs the
+engine that brought its family: 0.7 for Orders, 0.8 for Saga). A caret range before 1.0 takes only its own minor, and
+`^0.9` takes `0.9.0-dev` as well as 0.9.x. After every RealmForge release, every ruleset and module gains the next minor
+(`^0.10` after 0.9.0), in its manifest, in the README's Engine row and in its install step, on `dev` and on every open
+feature branch. I do this as its own change and test it against every minor in the range. A package keeps every engine
+version it still works with: one leaves the range only when I decide it should.
 
 **The config.** `config.php` holds the game's numbers in the engine's sections. Every top-level section in the table of
 "The config file" in the engine's RULESETS.md belongs to the engine (`bank`, `pools`, `shared_tax`, `upkeep`,

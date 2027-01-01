@@ -7,7 +7,7 @@
 | Key | `baronies` |
 | Version | 0.2.1-dev (0.2.0 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.7 \|\| ^0.8` |
+| Engine | RealmForge `^0.6 \|\| ^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | Daily turns (8 a day, each one a year) |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -234,14 +234,14 @@ trademark of its owner; this project is not affiliated with or endorsed by John 
 ## State
 
 This is version 0.2.0, tagged `baronies-v0.2.0`. The game is in `config.php` and its class, and it loads on RealmForge 0.7
-and 0.8. The first release, 0.1.0, also took 0.6, which 0.2.0 drops. No round has been played with people yet, so the numbers
+and 0.8. The first release, 0.1.0, also took 0.6, which 0.2.0 drops. The next version, now on dev, takes 0.6 again and adds 0.9. No round has been played with people yet, so the numbers
 may change, the newest most of all, the group attacks' window and share included. The design is in RealmForge's
 [plan](https://github.com/Dragonsys/realmforge/blob/dev/docs/REALMFORGE_PLAN.md).
 
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.7 || ^0.8`: 0.7.x or 0.8.x).
+   (`^0.6 || ^0.7 || ^0.8 || ^0.9`: 0.6.x to 0.9.x).
 2. Copy this folder to `rulesets/baronies/` on your server.
 3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 

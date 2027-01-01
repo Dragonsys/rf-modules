@@ -7,7 +7,7 @@
 | Key | `seventh` |
 | Version | 0.1.2-dev (0.1.1 is the latest release) |
 | Family | empire |
-| Engine | RealmForge `^0.7 \|\| ^0.8` |
+| Engine | RealmForge `^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | Daily turns |
 | License | CC BY-NC-SA 4.0 or later |
 
@@ -175,7 +175,7 @@ project is not affiliated with or endorsed by Randy Schad or ArenaSoft.
 ## State
 
 Released as 0.1.1, tagged `seventh-v0.1.1`. The game lives in `config.php` and its class, and it runs on RealmForge 0.7 and 0.8:
-the final battle in the last days (`round.end.days_left`) arrived with 0.7. Since 0.1.0, which ran only on an engine
+the final battle in the last days (`round.end.days_left`) arrived with 0.7. The next version, now on dev, adds 0.9. Since 0.1.0, which ran only on an engine
 built from RealmForge's `dev` branch, a newcomer has its own news line ("A new god is worshipped in the world") and the
 founding page, the notices and the home page use the game's own words (the heavens, a god) wherever the engine would
 speak of a realm. Simulated
@@ -197,7 +197,7 @@ the game who is left (after a fall, and every day in the round's last days), the
 ## Installing
 
 1. Check that your RealmForge version is one the manifest's `engine` takes
-   (`^0.7 || ^0.8`: 0.7.x or 0.8.x).
+   (`^0.7 || ^0.8 || ^0.9`: 0.7.x to 0.9.x).
 2. Copy this folder to `rulesets/seventh/` on your server.
 3. Install a new server with it, or switch to it on the admin panel's **Ruleset** page between rounds.
 

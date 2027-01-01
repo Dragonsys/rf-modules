@@ -1,8 +1,9 @@
 # Starlane Traders: images
 
 What pictures the originals had, which RealmForge slots Starlane Traders is likely to use, and prompts to generate its
-own pictures. The ruleset is not built yet (its `config.php` is empty, because the turn model comes with the Traders family, which is
-not in the engine), so the prompts use provisional keys taken from its README and RealmForge's Traders plan.
+own pictures. The ruleset is not built yet (its `config.php` is empty, because the turn model comes with the
+Traders family, which is not in the engine), so the prompts use provisional keys taken from its README and
+RealmForge's Traders plan.
 
 My own bnt-enhanced already has a generated art set, listed in its `docs/ARTWORK.md` (ships, stations, planets and
 space backdrops). It is a related set only. The prompts below are written for Starlane on its own.
@@ -34,7 +35,7 @@ Sources:
 ## Where RealmForge shows pictures
 
 The ruleset has no keys yet, so the slots below are the ones I expect it to use. They are decided when it is built.
-The traders family is not in the engine yet, so its slots may change when it is built.
+The traders family is not in the engine yet (RealmForge 0.9.0 is to bring it), so its slots may change when it is built.
 
 | Slot | Where the engine shows it | Keys |
 |------|---------------------------|------|

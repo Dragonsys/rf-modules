@@ -33,18 +33,17 @@ to its authors; this project is not affiliated with or endorsed by them.
 ## State
 
 Being forged. For now the package holds only its identity (`ruleset.json`) and an empty `config.php`. It belongs to
-the Traders family, which RealmForge doesn't have yet, so no server lists it until the engine gains that family. I'll
-build it on its own `feature/starlane` branch, and its first release will be tagged
-`starlane-v<version>`. The design is in RealmForge's
-[TRADERS_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md), and the numbers will come
-with the build.
+the Traders family, which no RealmForge has yet: version 0.8.0 has the Empire, Orders and Saga families, and Traders
+is planned for 0.9.0. Until then no server lists it, since a server accepts only a ruleset whose family it has. I'll
+build it on its own `feature/starlane` branch, and its first release will be tagged `starlane-v<version>`. The
+design is in RealmForge's [TRADERS_PLAN.md](https://github.com/Dragonsys/realmforge/blob/dev/docs/TRADERS_PLAN.md),
+and the numbers will come with the build.
 
 ## Installing
 
-Not yet: it needs a RealmForge version with the Traders family. Once there is one, the steps are the same as for every
-ruleset: check that the engine version falls inside the manifest's `engine` range, copy this folder to
-`rulesets/starlane/` on your server, and install a
-new server with it.
+Not yet: it needs a RealmForge version with the Traders family, which is planned for 0.9.0. Once there is one,
+the steps are the same as for every ruleset: check that the engine version falls inside the manifest's `engine`
+range, copy this folder to `rulesets/starlane/` on your server, and install a new server with it.
 
 ## Files
 

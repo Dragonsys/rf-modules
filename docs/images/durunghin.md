@@ -1,8 +1,8 @@
 # Throne of Durunghin: images
 
-What pictures the original had, which RealmForge slots Throne of Durunghin is likely to use, and prompts to generate
-its own pictures. The ruleset is not built yet (`config.php` holds only its turn model, and the Saga family is not in
-the engine), so the prompts use provisional keys taken from its README and RealmForge's Saga plan.
+What pictures the original had, which RealmForge slots Throne of Durunghin is likely to use, and prompts to generate its
+own pictures. The ruleset is not built yet (`config.php` holds no game, though the Saga family has been in the engine
+since RealmForge 0.8.0), so the prompts use provisional keys taken from its README and RealmForge's Saga plan.
 
 ## The original's pictures
 
@@ -28,7 +28,9 @@ Sources:
 ## Where RealmForge shows pictures
 
 The ruleset has no keys yet, so the slots below are the ones I expect it to use. They are decided when it is built.
-The saga family is not in the engine yet, so its slots may change when it is built.
+Since 0.8.0 the Saga family's pages show the logo, the banner and the favicon, but they have no slots yet for pictures
+beside items, monsters, places or classes. The slots below are the empire family's, which fit best for now, and the Saga
+ones may differ once its pages show pictures.
 
 | Slot | Where the engine shows it | Keys |
 |------|---------------------------|------|

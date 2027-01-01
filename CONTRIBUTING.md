@@ -8,8 +8,8 @@ repeat them. Where this page and the engine's documents differ, the engine's doc
 
 ## Every package
 
-- **Place.** A package sits in its game family's folder (`empire`, `orders`, `saga`, `traders`), as the README's "Layout" shows:
-  `rulesets/<family>/<key>/`, `modules/<family>/<name>/`, `modules/<family>/<key>/<name>/` for one game, and
+- **Place.** A package sits in its game family's folder (`empire`, `orders`, `saga`, `traders`), as the README's
+  "Layout" shows: `rulesets/<family>/<key>/`, `modules/<family>/<name>/`, `modules/<family>/<key>/<name>/` for one game, and
   `modules/all/<name>/` for every game of every family. The family and game folders exist only here: on a server the
   package goes straight into the engine's own folder.
 - **A README of its own.** It says what the package is, its state, the engine versions it needs, how to install it, what
@@ -26,10 +26,15 @@ repeat them. Where this page and the engine's documents differ, the engine's doc
   `dev` becomes its next `-dev` version. Every release gets a dated entry in [CHANGELOG.md](CHANGELOG.md), newest
   first.
   A package's manifest carries everything an engine needs to decide whether it fits (`engine` in `ruleset.json` and
-  `module.json`, plus `api`, `families` and `rulesets` for a module). RealmForge keeps no lists of tested
-  versions or file hashes, so a release does not come with an entry for one.
+  `module.json`, plus `api`, `families` and `rulesets` for a module). RealmForge 0.7 and later keep no lists of tested
+  versions or file hashes. RealmForge 0.6 does: with its tested-version check on, a server loads a ruleset or module
+  only if its entry, a SHA-256 of every file made by the engine's `scripts/ruleset_hashes.php` or `module_hashes.php`, is
+  in `config/rulesets.php` or `config/modules.php`. So the GitHub release of a package whose range includes `^0.6` comes
+  with its 0.6 entry, made with RealmForge 0.6's script against the released commit, and a package that takes only 0.7
+  and later has none.
   A range that drops an engine version breaks the package for servers on it, so it raises the minor before 1.0: the
-  empire rulesets and modules that dropped RealmForge 0.6 went from 0.1.x to 0.2.0.
+  empire rulesets and modules that dropped RealmForge 0.6 went from 0.1.x to 0.2.0. A range that takes another engine
+  version breaks nothing and raises only the patch, as 0.2.1 did when it took 0.6 again and added 0.9.
 - **Checks.** Every package has a file of checks, `tests/<family>/<key>.php` (`tests/all/<name>.php` for a module in
   `modules/all/`), written with `tests/lib/check.php`. It is run with:
 
@@ -79,8 +84,8 @@ real build then happens on `feature/<key>`, and the game is released once it is 
 - `ruleset.json`: key, name, tagline, version `0.1.0-dev`, family, engine range, author and license (see the engine's
   RULESETS.md, "The manifest"), and `class` only once there is one;
 - `config.php`: no game numbers yet, only the family's turn model if it has one (`'turn_model' => 'DailyTurns'` for the
-  Saga rulesets and `frontier`; `starlane` leaves it out, since the Traders engine will choose it; an Orders ruleset holds nothing, since `turns` counts as part of its game there); a server shows such a
-  game as "being forged";
+  Saga rulesets and `frontier`; `starlane` leaves it out, since the Traders engine will choose it; an Orders ruleset
+  holds nothing, since `turns` counts as part of its game there); a server shows such a game as "being forged";
 - `README.md`, with its State saying "being forged";
 - a row in the README's table of rulesets.
 
@@ -93,13 +98,15 @@ package is a clean-room remake whose rules follow the original's mechanics while
 says the project is not affiliated with or endorsed by the original's authors. The rest of the README does not use the
 original's names. Where no original can be studied, the README says it is a new design on the same premise instead.
 
-**The engine range.** `engine` in `ruleset.json` and `module.json` is the range the package was tested on, now `^0.7 || ^0.8`. A package whose
-config uses a section that only a later engine knows starts its range at that minor instead, since an older engine would
-ignore the section and play the game without it (`seventh`, for one, uses `round.end.days_left`, which only 0.7 and later
-accept); it gains the next minor like the rest. A caret range before 1.0 takes only its own minor, and `^0.7` takes `0.7.0-dev` as well as 0.7.x. After every
-RealmForge release, every ruleset's and module's range moves up a minor: it starts at the minor just released and gains the next one (`^0.8 || ^0.9` after 0.8.0), in its manifest, in the README's
-Engine row and in its install step, on `dev` and on every open feature branch. I do this as its own change and then test.
-A range starts at the current minor: I do not support older engines while RealmForge is in development.
+**The engine range.** `engine` in `ruleset.json` and `module.json` lists every RealmForge minor the package has been
+tested on and works with, such as `^0.6 || ^0.7 || ^0.8 || ^0.9`. A package whose config uses a section that only a later
+engine knows starts at that minor instead, since an older engine would refuse the section or play the game without it
+(`seventh`, for one, uses `round.end.days_left`, which only 0.7 and later accept, and an Orders or Saga game needs the
+engine that brought its family: 0.7 for Orders, 0.8 for Saga). A caret range before 1.0 takes only its own minor, and
+`^0.9` takes `0.9.0-dev` as well as 0.9.x. After every RealmForge release, every ruleset and module gains the next minor
+(`^0.10` after 0.9.0), in its manifest, in the README's Engine row and in its install step, on `dev` and on every open
+feature branch. I do this as its own change and test it against every minor in the range. A package keeps every engine
+version it still works with: one leaves the range only when I decide it should.
 
 **The config.** `config.php` holds the game's numbers in the engine's sections. Every top-level section in the table of
 "The config file" in the engine's RULESETS.md belongs to the engine (`bank`, `pools`, `shared_tax`, `upkeep`,
@@ -109,7 +116,8 @@ rejects a ruleset that uses one for something else: glassfalcon keeps its bank b
 the ruleset's own gets a name the engine does not use, with the key as a prefix if in doubt.
 
 **Rules of its own.** Write a class in `src/` (named in the manifest's `class`, extending `ConfigRuleset`) only for a rule
-that the config cannot express (`ConfigOrdersRuleset` in place of `ConfigRuleset` for an Orders game, as `src/DynastyRuleset.php` does). It keeps its numbers in config sections of its own and checks them itself, listing every
+that the config cannot express (`ConfigOrdersRuleset` in place of `ConfigRuleset` for an Orders game, as
+`src/DynastyRuleset.php` does). It keeps its numbers in config sections of its own and checks them itself, listing every
 problem and throwing `InvalidRulesetException`, as `src/CornerKingsRuleset.php` does for `corner`. The checks cover each
 rule worked out by hand with known dice, and that bad values in the section are refused. A rule the engine cannot support
 without a change goes into [docs/ENGINE_CHANGES.md](docs/ENGINE_CHANGES.md), with the package that waits on it.
@@ -122,10 +130,10 @@ an original's art, and two colour themes (`themes` and `default_theme`, each wit
 `lang/en.php`). `docs/images/<key>.md` records whether the original had pictures, the engine slots the game really uses
 (a game with only `ruleset_actions` gets a logo, a banner, a favicon and resources), the style block and one prompt for
 each picture. Following `docs/images/README.md`, icons are square and scaled to 256 px, the logo to 512 px, the favicon
-is a 256 px PNG, and the banner is 3:1 at the width it was generated (about 2172 x 724, never over 2400), all as WebP except the favicon. The `images` section names them.
-The checks call `themeProblems()` and `\RealmForge\Core\Images::warnings()` and expect no problems: no missing file and no
-limit passed (512 KB, 1024 px a side, 2400 px for a banner or logo, 300 pictures). The README says the pictures are
-generated and links the prompts.
+is a 256 px PNG, and the banner is 3:1 at the width it was generated (about 2172 x 724, never over 2400), all as WebP
+except the favicon. The `images` section names them. The checks call `themeProblems()` and
+`\RealmForge\Core\Images::warnings()` and expect no problems: no missing file and no limit passed (512 KB, 1024 px a
+side, 2400 px for a banner or logo, 300 pictures). The README says the pictures are generated and links the prompts.
 
 **Computer players.** The server can run computer players in a ruleset, and they must be able to play like a person:
 everything a regular player can do, through the game's own actions, with one exception. A computer player never makes a

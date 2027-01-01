@@ -6,10 +6,10 @@ ticket.*
 | | |
 |---|---|
 | Name | `lottery` |
-| Version | 0.2.0 |
+| Version | 0.2.1 |
 | Module API | 2 |
 | Category | Economy (the group it sits in on the admin's Modules page) |
-| Engine | RealmForge 0.7 or later |
+| Engine | RealmForge 0.6 or later |
 | Families | empire |
 | Rulesets | all (`*`), but it loads only where the ruleset has a `modules.lottery` entry |
 | License | CC BY-NC-SA 4.0 or later |
@@ -82,20 +82,22 @@ On the admin panel's **Modules** page:
 
 ## State
 
-This is version 0.2.0, tagged `lottery-v0.2.0`, and it is tested on RealmForge 0.7 and 0.8.
-Its manifest now names the `engine` range that RealmForge 0.7 requires, which the first release, 0.1.0, lacked, and it drops
-0.6. Its checks are in
+This is version 0.2.1, released on 2027-01-01 and tagged `lottery-v0.2.1`. It changes only the `engine` range, to
+`^0.6 || ^0.7 || ^0.8 || ^0.9`: version 0.2.0 had dropped RealmForge 0.6, and this one takes it again and adds 0.9. It is
+tested on RealmForge 0.6, 0.7 and 0.8, and on 0.9 from RealmForge's dev branch. Its checks are in
 `tests/empire/lottery.php`: the rules on their own, and the module in a game of `sovereign` on a test database.
 
 ## Installing
 
-1. It needs RealmForge 0.7 or later (module API 2, with its pictures) and a ruleset with a `modules.lottery` entry.
+1. It needs RealmForge 0.6 or later (module API 2, with its pictures) and a ruleset with a `modules.lottery` entry.
 2. Copy this folder to `modules/lottery/` on your server (without the `empire` folder it sits in here).
-3. On the admin panel's **Modules** page, **Install** it, then **Switch on**.
+3. On RealmForge 0.6, if its tested-version check is on, add the entry from the release's notes to
+   `config/modules.php` first; RealmForge 0.7 and later need no entry.
+4. On the admin panel's **Modules** page, **Install** it, then **Switch on**.
 
-The module's own `module.json` decides whether it fits: the module is offered when its engine range
-(`^0.7 || ^0.8`) takes your RealmForge and its game families and rulesets match your game, with no list of tested
-versions to keep.
+From RealmForge 0.7 the module's own `module.json` decides whether it fits: the module is offered when its engine range
+(`^0.6 || ^0.7 || ^0.8 || ^0.9`) takes your RealmForge and its game families and rulesets match your game, with no
+list of tested versions to keep. RealmForge 0.6 reads no engine range and keeps that list (step 3).
 
 To upgrade, replace the folder with the new version's files and choose **Upgrade** on the Modules page. Removing the
 module offers to keep its tables (`mod_lottery_...`), so installing it again finds its tickets and draws.

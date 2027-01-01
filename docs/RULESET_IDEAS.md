@@ -13,7 +13,7 @@ covers the code, which we don't copy. Where no original can be studied, a game h
 premise, and its README says so instead of "Based on". Games I looked at and set aside are in
 [RULED_OUT.md](RULED_OUT.md), with the reason and the kind of framework that would suit them.
 
-Last reviewed 2026-12-29. After the table come game families that RealmForge doesn't have yet, feature ideas for the
+Last reviewed 2027-01-01. After the table come game families that RealmForge doesn't have yet, feature ideas for the
 RPG and Traders families, and then what a world built as data, as in LORD II, would look like in RealmForge.
 
 ## The ideas
@@ -46,7 +46,7 @@ RPG and Traders families, and then what a world built as data, as in LORD II, wo
 ## Ruleset or game mode
 
 A **ruleset** is a whole game with its own setting. A **game mode** or **modifier** changes how one ruleset plays for a
-round, and a server picks it when the round starts. `starlane` has pluggable modes and modifiers already
+round, and a server picks it when the round starts. `starlane` is planned with pluggable modes and modifiers
 (TRADERS_PLAN.md: Blitz, Citadel Control, Pirate Havens, Smuggling, Scarcity and more). The empire family has modules,
 which can add a mode. An idea earns its own ruleset when its setting and its core loop both differ; otherwise it's a
 mode.
@@ -54,7 +54,7 @@ mode.
 **Better as `starlane` modes or modifiers (the Trade Wars 2002 and bnt-enhanced remake):**
 
 - **Solarister** → a *Haulage* mode: flights in real time instead of turns, hauling and bounty contracts, police
-  checks. `starlane` already has the law, bounties and contraband, so the mode is mostly the clock and the contracts.
+  checks. `starlane` is planned with the law, bounties and contraband, so the mode is mostly the clock and the contracts.
 - **Space Merchant Realms** → it plays much like `starlane`. Its races with their own ships, gang-held planets and
   alliance wars could each be a `starlane` mode or modifier. It earns its own ruleset only if, read in full, its loop
   turns out clearly different.
@@ -81,7 +81,7 @@ mode.
 **Rulesets already built or planned:**
 
 - **`dynasty`** (Once A Day Dynasty) → sealed orders settled together at a fixed hour turned out to be a family, not a turn
-  mode of an empire ruleset, so it is the first game of Orders. It was built on RealmForge 0.7.0.
+  mode of an empire ruleset, so it is the first game of Orders. It was built on RealmForge 0.7.0 and released with it.
 - **`frontier`** (Planets: TEOS) → a mode of `starlane`; TRADERS_PLAN.md already leaves that open.
 - **Dragon Knight**, if done, → a mode of `wyrmhaven` (a smaller, classic dragon quest), not its own ruleset.
 - **`baronies` and `sovereign`** (Barren Realms Elite and Solar Realms Elite, by the same author) share a design but
@@ -90,19 +90,25 @@ mode.
   spending a day differ, so they stay separate. `shires` is where medieval modes (parishes) would go.
 - **`cornerkings` and `seventh`** have no near neighbour and stay rulesets.
 
-## Possible new families
+## A family of its own
 
-RealmForge has the empire family and, since 0.7.0, the Orders family (sealed orders settled together, where Once A Day
-Dynasty was the first game), and it plans saga and traders. Most games still fit one of them: crime and energy RPGs (Torn,
-Vampire Wars) and idle or creature-raising games (Dagen Life) are Saga; markets of goods are Traders; farm and town
-builders are Empire; play-by-mail games such as *Diplomacy* and *VGA Planets* are Orders. The two kinds of game below would
-each need a family of their own. None is planned; each would get its own plan in RealmForge, as Saga and Traders did, if I
-decide to build it.
+RealmForge has the empire family, the Orders family since 0.7.0 (sealed orders settled together, where Once A Day
+Dynasty was the first game) and the Saga family since 0.8.0, and it plans Traders (0.9.0). Most games still fit one of
+them: crime and energy RPGs (Torn, Vampire Wars) and idle or creature-raising games (Dagen Life) are Saga; markets of
+goods are Traders; farm and town builders are Empire; play-by-mail games such as *Diplomacy* and *VGA Planets* are
+Orders. The kind of game below needs a family of its own. RealmForge has it filed as the Manager family (0.11.0,
+[#244](https://github.com/Dragonsys/realmforge/issues/244)), and it gets its own plan when its turn comes, as Saga and
+Traders did.
 
 | Family | What it is | Games of the kind | Why it fits RealmForge | What would be new |
 |--------|------------|-------------------|------------------------|-------------------|
 | Manager | Run a sports club: a squad of players with skills that grow with training and age, a youth team, transfers bought and sold between players, a ground and its income, and matches the server plays out a few times a week in leagues with promotion and relegation | online football managers such as *Hattrick*, and managers for other sports | A visit or two a day to set the line-up and training, then the results at a set hour. A league season is a round, and a season's table goes to the Hall of Fame | Simulating a match from two line-ups and tactics; leagues and divisions with fixtures, promotion and relegation; a squad of many people for each player; a transfer market with bids and deadlines |
-| Tabletop | Turn-based board and card games played in matches: each player moves when they log in, and a match lasts days. Many matches run at once, with ladders and tournaments | correspondence chess and other board games by mail, and asynchronous card duels | Each move is one short visit, and the engine's accounts, messages, ranking and seasons carry over | A match as the unit of play instead of a round-long world; a rules engine for each game; turns between two or a few players; matchmaking, ladders and tournaments. Its fit is the weakest of the three |
+
+I also weighed a Tabletop family, for board and card games played in matches over days, and dropped it. A match
+between a few players moves only as fast as its slowest player, which sits badly with a game you visit once a day, and
+it would have needed a rules engine for every game. The part worth keeping, two players challenging each other inside
+an Empire round, is planned as a module instead
+([#230](https://github.com/Dragonsys/rf-modules/issues/230)).
 
 ## Feature ideas for the RPG and Traders families
 
@@ -110,7 +116,9 @@ These are features for the Saga (RPG) and Traders families, not games. The first
 for my own games. Those designs are mine, so they can be reused as designs; names from the original LotGD and BlackNova
 Traders are not. The rows marked "seen in" are features common to the genre that I noticed in another game. They are
 written here as general ideas, and anything built from them takes nothing from that game: none of its names, text or
-numbers. Each would be a module that a server can turn off, so any ruleset in the family can offer it.
+numbers. Each would be a module that a server can turn off, so any ruleset in the family can offer it. In RealmForge
+0.8.0 a Saga game's module host has no calls yet, so a module cannot change a character; the Saga half of these waits for
+that.
 
 | Idea | From | Saga (RPG) | Traders |
 |------|------|------------|---------|

@@ -23,6 +23,7 @@ The ruleset names these slots in its `config.php`, and the engine's Orders pages
 |------|---------------------------|------|
 | `logo` | In the header, before the game's name | none (one picture) |
 | `banner` | Top of the front page and the Round page | none |
+| `favicon` | The icon in the browser's tab: the logo, scaled to a 256 px PNG | none (`favicon.png`) |
 | `units` | Beside a unit on the map and in the order lists | `banner` |
 | `terrain` | The map's cells | `plain`, `forest`, `hill`, `marsh`, `mountain` |
 
@@ -110,4 +111,4 @@ terrain tiles, which the map draws. The three scenes wait for a page that shows 
 
 ## Later
 
-Nothing is left over.
+Only the three scenes above, which wait for an engine page that shows them. Nothing else is left over.

@@ -61,7 +61,9 @@ logo), and about more than 300 pictures in one package. A thing without a pictur
 
 The rulesets of the saga and traders families are not built yet, so their prompts use provisional keys, and the file
 names follow the ruleset's keys once it is built. They also include scenes (`scene-<key>.webp`, opaque, 3:2 at
-1536 x 1024) that wait for a page to show them. The engine's slots for those families may change when they are built.
+1536 x 1024) that wait for a page to show them. The Saga family has been in the engine since RealmForge 0.8.0, but its
+pages show only the logo, the banner and the favicon so far, with no slots for items, monsters, places or classes. The
+Traders family is planned for 0.9.0. The slots these prompts name may change when the families get their pictures.
 
 ## The logo in the header
 

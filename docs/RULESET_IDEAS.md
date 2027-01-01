@@ -13,7 +13,7 @@ covers the code, which we don't copy. Where no original can be studied, a game h
 premise, and its README says so instead of "Based on". Games I looked at and set aside are in
 [RULED_OUT.md](RULED_OUT.md), with the reason and the kind of framework that would suit them.
 
-Last reviewed 2026-12-29. After the table come game families that RealmForge doesn't have yet, feature ideas for the
+Last reviewed 2027-01-01. After the table come game families that RealmForge doesn't have yet, feature ideas for the
 RPG and Traders families, and then what a world built as data, as in LORD II, would look like in RealmForge.
 
 ## The ideas
@@ -92,17 +92,22 @@ mode.
 
 ## Possible new families
 
-RealmForge has the empire family and, since 0.7.0, the Orders family (sealed orders settled together, where Once A Day
-Dynasty was the first game), and it plans saga and traders. Most games still fit one of them: crime and energy RPGs (Torn,
+RealmForge has the empire family, the Orders family since 0.7.0 (sealed orders settled together, where Once A Day
+Dynasty was the first game) and the Saga family since 0.8.0, and it plans Traders. Most games still fit one of them: crime and energy RPGs (Torn,
 Vampire Wars) and idle or creature-raising games (Dagen Life) are Saga; markets of goods are Traders; farm and town
-builders are Empire; play-by-mail games such as *Diplomacy* and *VGA Planets* are Orders. The two kinds of game below would
-each need a family of their own. None is planned; each would get its own plan in RealmForge, as Saga and Traders did, if I
+builders are Empire; play-by-mail games such as *Diplomacy* and *VGA Planets* are Orders. The kind of game below would
+need a family of its own. It isn't planned; it would get its own plan in RealmForge, as Saga and Traders did, if I
 decide to build it.
 
 | Family | What it is | Games of the kind | Why it fits RealmForge | What would be new |
 |--------|------------|-------------------|------------------------|-------------------|
 | Manager | Run a sports club: a squad of players with skills that grow with training and age, a youth team, transfers bought and sold between players, a ground and its income, and matches the server plays out a few times a week in leagues with promotion and relegation | online football managers such as *Hattrick*, and managers for other sports | A visit or two a day to set the line-up and training, then the results at a set hour. A league season is a round, and a season's table goes to the Hall of Fame | Simulating a match from two line-ups and tactics; leagues and divisions with fixtures, promotion and relegation; a squad of many people for each player; a transfer market with bids and deadlines |
-| Tabletop | Turn-based board and card games played in matches: each player moves when they log in, and a match lasts days. Many matches run at once, with ladders and tournaments | correspondence chess and other board games by mail, and asynchronous card duels | Each move is one short visit, and the engine's accounts, messages, ranking and seasons carry over | A match as the unit of play instead of a round-long world; a rules engine for each game; turns between two or a few players; matchmaking, ladders and tournaments. Its fit is the weakest of the three |
+
+I also weighed a Tabletop family, for board and card games played in matches over days, and dropped it. A match
+between a few players moves only as fast as its slowest player, which sits badly with a game you visit once a day, and
+it would have needed a rules engine for every game. The part worth keeping, two players challenging each other inside
+an Empire round, is planned as a module instead
+([#230](https://github.com/Dragonsys/rf-modules/issues/230)).
 
 ## Feature ideas for the RPG and Traders families
 

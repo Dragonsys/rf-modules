@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `baronies` |
-| Version | 0.2.1 |
+| Version | 0.2.2-dev (0.2.1 is the latest release) |
 | Family | empire |
 | Engine | RealmForge `^0.6 \|\| ^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | Daily turns (8 a day, each one a year) |

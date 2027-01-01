@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Key | `dynasty` |
-| Version | 0.1.1 |
+| Version | 0.1.2-dev (0.1.1 is the latest release) |
 | Family | orders |
 | Engine | RealmForge `^0.7 \|\| ^0.8 \|\| ^0.9` |
 | Turn model | One turn a day, every order settled at 20:00 UTC |
